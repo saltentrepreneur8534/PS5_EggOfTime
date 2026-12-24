@@ -1,13 +1,12 @@
 # Egg of Time PS5 Port v0.2.0 (All-in-One Builder Kit)
 
-- **Fix #1 baked in:** 4x `scale2x` minimap runtime objects compiled into `prebuilt/runtime/*.o` (no separate patch step).
-- **Fix #2 staged:** 3840x2160 BC7 `pic0.dds` and `pic1.dds` included in `ps5/sce_sys/`.
+- **Fix #1 (single-screen world map):** Fixes the blurry world map when switched to single-screen mode by baking the 4x `scale2x` runtime objects into `prebuilt/runtime/*.o` (no separate patch step).
+- **Fix #2 (PS5 dashboard art):** Updates the game icon and background title screen (`3840x2160` BC7 `pic0.dds` and `pic1.dds` in `ps5/sce_sys/`) when the game is highlighted on the PS5 main menu.
 - **Clean-room kit:** Zero ROMs, generated C files, or binaries inside `PS5_EggOfTime-BuilderKit-v0.2.0.zip`.
 
 ## Build & Install (Windows + WSL2)
-1. Extract `PS5_EggOfTime-BuilderKit-v0.2.0.zip` (use the inner folder containing `build.cmd`).
-2. Place your *Chrono Trigger* DS ROM in that folder as `CT.nds` (or drag-and-drop onto `build.cmd`).
-3. Run `build.cmd` (ensure the `wsl` invocation uses `wslpath` cleanly with no broken quotes).
-4. Wait for `Build complete!` (exit code `0`). The output bundle is generated automatically at `dist\PPSA99395`.
-5. Upload `dist\PPSA99395` (`eboot.bin` and `sce_sys/`) over LAN via PS5Upload to `/data/homebrew/PPSA99395` without overwriting `/data/eggoftime/`.
-6. Refresh or re-mount `PPSA99395` in ShadowMountPlus so dashboard art reloads, then verify `SCENE_MAP_VIEW` in-game (close and reopen twice if a first-boot black screen occurs after shader prep).
+1. Extract `PS5_EggOfTime-BuilderKit-v0.2.0.zip` (open the inner folder containing `build.cmd`).
+2. Place your *Chrono Trigger* DS ROM in that folder named `CT.nds`.
+3. Double-click `build.cmd` (do not drag-and-drop `CT.nds` onto it—it automatically detects `CT.nds` in the folder and runs the WSL2 build).
+4. Wait for `Build complete!` (exit code `0`). The output bundle is created at `dist\PPSA99395`.
+5. Upload `dist\PPSA99395` (`eboot.bin` and `sce_sys/`) over LAN via PS5Upload to `/data/homebrew/PPSA99395`. **Do not overwrite `/data/eggoftime/`**—that folder holds your ROM data, saves, and cached state, so replacing it wipes your progress or forces re-extraction.
