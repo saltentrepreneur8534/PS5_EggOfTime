@@ -82,3 +82,7 @@ If you prefer not to use the prebuilt Builder Kit:
 - **drakmor** - `ShadowMountPlus`
 
 Licensed under **GPL-3.0-or-later**. See `LICENSE` and `LICENSING.md` for full details.
+
+## Releases & Fixes
+- **v0.1.0**: Initial clean-room PS5 Builder Kit (`PPSA99395`).
+- **v0.2.0 / v0.2.1**: Includes Fix #2 (`3840x2160` BC7 `pic0.dds`/`pic1.dds` + `package-builder-kit.sh`) and Fix #1 (4x `scale2x` minimap patch in `patches/egg-of-time-fix1-runtime.patch` for `egg-of-time/runtime/`).

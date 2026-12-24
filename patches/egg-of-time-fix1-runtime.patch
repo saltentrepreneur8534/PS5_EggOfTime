@@ -1,0 +1,160 @@
+diff --git a/runtime/boot.c b/runtime/boot.c
+index 46a951c..0f2c6b3 100644
+--- a/runtime/boot.c
++++ b/runtime/boot.c
+@@ -32,8 +32,18 @@ int rt_load_rom(const char *path) {
+     size_t n = strlen(path);
+     const char *dot = strrchr(path, '.');
+     if (dot && strpbrk(dot, "/\\") == NULL) n = (size_t)(dot - path);
++#ifdef EGG_PS5
++    const char *slash = strrchr(path, '/');
++    const char *base = slash ? slash + 1 : path;
++    size_t bn = strlen(base);
++    const char *bdot = strrchr(base, '.');
++    if (bdot) bn = (size_t)(bdot - base);
++    snprintf(rt_rom.save_path, sizeof rt_rom.save_path, "%ssaves/%.*s.sav", rt_data_dir(), (int)bn, base);
++    snprintf(rt_rom.state_path, sizeof rt_rom.state_path, "%ssaves/%.*s.state", rt_data_dir(), (int)bn, base);
++#else
+     snprintf(rt_rom.save_path, sizeof rt_rom.save_path, "%.*s.sav", (int)n, path);
+     snprintf(rt_rom.state_path, sizeof rt_rom.state_path, "%.*s.state", (int)n, path);
++#endif
+     memcpy(rt_rom.code, rt_rom.data + 0x0C, 4);
+     rt_rom.code[4] = 0;
+     return 1;
+diff --git a/runtime/display.c b/runtime/display.c
+index 9372515..73091aa 100644
+--- a/runtime/display.c
++++ b/runtime/display.c
+@@ -1136,7 +1136,7 @@ static void upload(View *v, int tex, const uint32_t *px, int shown) {
+         px = clear;
+     }
+     SDL_UpdateTexture(v->native[tex], &(SDL_Rect){0, 0, w, h}, px, w * 4);
+-    if (SETTING(SET_FILTER) == FILTER_SMOOTH) {
++    if (SETTING(SET_FILTER) == FILTER_SMOOTH || (tex == 2 && ss_in_map_view())) {
+         scale2x(px, w, h, scale2x_tmp);
+         scale2x(scale2x_tmp, w * 2, h * 2, scaled);
+         SDL_UpdateTexture(v->smooth[tex], &(SDL_Rect){0, 0, w * SMOOTH_SCALE, h * SMOOTH_SCALE}, scaled,
+@@ -1220,7 +1220,7 @@ static int draw_shaded(const SDL_FRect *shown, const int *screens, int nshown, i
+ 
+ /* Draws part s (native pixels) of screen `tex` at d: the screen, then its HD art over it. */
+ static void draw_tex(const View *v, int tex, SDL_FRect s, SDL_FRect d) {
+-    int k = !view_shader(v) && SETTING(SET_FILTER) == FILTER_SMOOTH ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
++    int k = !view_shader(v) && (SETTING(SET_FILTER) == FILTER_SMOOTH || (tex == 2 && ss_in_map_view())) ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
+     SDL_RenderTexture(v->ren, k > 1 ? v->smooth[tex] : v->native[tex], &(SDL_FRect){s.x * k, s.y * k, s.w * k, s.h * k}, &d);
+     if (hk) SDL_RenderTexture(v->ren, v->hd_tex[tex], &(SDL_FRect){s.x * hk, s.y * hk, s.w * hk, s.h * hk}, &d);
+ }
+diff --git a/runtime/game_build.c b/runtime/game_build.c
+index dc6bf69..b5fd68b 100644
+--- a/runtime/game_build.c
++++ b/runtime/game_build.c
+@@ -383,6 +383,12 @@ static int load_rom(const char *rom_arg, int release) {
+     data_path(rom, sizeof rom, DEFAULT_ROM);
+     if (rom_arg) snprintf(rom, sizeof rom, "%s", rom_arg);
+     int ok = rt_load_rom(rom) || (!rom_arg && rt_load_rom(DEFAULT_ROM));
++#ifdef EGG_PS5
++    if (!ok && !rom_arg) {
++        kit_path(rom, sizeof rom, DEFAULT_ROM);
++        ok = rt_load_rom(rom);
++    }
++#endif
+     if (!release) {
+         if (!ok) {
+             char msg[1200];
+diff --git a/runtime/main.c b/runtime/main.c
+index d33d22b..1e113f0 100644
+--- a/runtime/main.c
++++ b/runtime/main.c
+@@ -104,6 +104,12 @@ static void find_dirs(void) {
+ }
+ #else
+ static void find_dirs(void) {
++#ifdef EGG_PS5
++    snprintf(install_dir, sizeof install_dir, "/app0/");
++    snprintf(data_dir, sizeof data_dir, "/data/eggoftime/");
++    make_mod_folders();
++    return;
++#endif
+     const char *base = SDL_GetBasePath();
+     snprintf(install_dir, sizeof install_dir, "%s", base ? base : "");
+     snprintf(data_dir, sizeof data_dir, "%s", install_dir);
+diff --git a/runtime/resume.c b/runtime/resume.c
+index 2007524..6db3a4b 100644
+--- a/runtime/resume.c
++++ b/runtime/resume.c
+@@ -30,9 +30,14 @@ static uint64_t written_at_frame; /* rt_frame_count at the last resume write */
+ static int offered;               /* this run started with a resume state that may still be refused */
+ 
+ void resume_paths(char *resume, char *sav_id, size_t n) {
+-    const char *dot = strrchr(rt_rom.path, '.');
+-    int stem = dot ? (int)(dot - rt_rom.path) : (int)strlen(rt_rom.path);
+-    snprintf(resume, n, "%.*s.resume", stem, rt_rom.path);
++#ifdef EGG_PS5
++    const char *src = rt_rom.save_path;
++#else
++    const char *src = rt_rom.path;
++#endif
++    const char *dot = strrchr(src, '.');
++    int stem = dot ? (int)(dot - src) : (int)strlen(src);
++    snprintf(resume, n, "%.*s.resume", stem, src);
+     snprintf(sav_id, n, "%s.sav-id", resume);
+ }
+ 
+diff --git a/runtime/rt_dispatch.c b/runtime/rt_dispatch.c
+index 266a8d1..885a780 100644
+--- a/runtime/rt_dispatch.c
++++ b/runtime/rt_dispatch.c
+@@ -21,7 +21,12 @@ static void *runtime_symbol(const char *name) {
+ #endif
+ 
+ int rt_game_load(const char *path, const char **error) {
+-#ifdef __ANDROID__
++#ifdef EGG_PS5
++    (void)path;
++    extern const RtGame egg_game;
++    const RtGame *g = &egg_game;
++#define UNLOAD(lib) ((void)0)
++#elif defined(__ANDROID__)
+     static char why[512];
+     ElfLib *lib = elf_load(path, runtime_symbol, why, sizeof why);
+     if (!lib) {
+diff --git a/runtime/single_screen.c b/runtime/single_screen.c
+index 2d4fb38..7634517 100644
+--- a/runtime/single_screen.c
++++ b/runtime/single_screen.c
+@@ -2611,7 +2611,7 @@ int ss_bottom_shift(int *rows) {
+     return ss_enabled() && current().kind == SCENE_AGES ? AGES_SHIFT : 0;
+ }
+ 
+-static SDL_AtomicInt menu_place, minimap_rows;
++static SDL_AtomicInt menu_place, minimap_rows, map_view_on;
+ 
+ int ss_menu_place(void) { return SDL_GetAtomicInt(&menu_place); }
+ static SDL_AtomicInt pad_wanted, battle_ui_wanted, battle_results;
+@@ -2636,6 +2636,7 @@ int ss_select_opens_menu(void) {
+     return !ss_enabled() ? 0 : sc.kind == SCENE_SETTINGS ? SS_SELECT_NEW_GAME : sc.kind == SCENE_OPTIONS ? SS_SELECT_MENU : 0;
+ }
+ int ss_minimap_rows(void) { return SDL_GetAtomicInt(&minimap_rows); }
++int ss_in_map_view(void) { return SDL_GetAtomicInt(&map_view_on); }
+ 
+ /* The map panel is on the bottom screen: black just outside it, its parchment inside (red over blue whatever the
+  * map, and through a fade until it is nearly black). */
+@@ -2694,6 +2695,7 @@ int ss_compose(uint32_t *main, uint32_t *top, uint32_t *bottom, const uint32_t *
+     int map_ok = ss_enabled() && (sc.kind == SCENE_FIELD || sc.kind == SCENE_OVERWORLD) &&
+                  !rt_overlay_resident(3) /* a battle */ && map_panel_shown(bottom);
+     SDL_SetAtomicInt(&minimap_rows, map_ok ? video_box_top() : 0);
++    SDL_SetAtomicInt(&map_view_on, sc.kind == SCENE_MAP_VIEW);
+     int play = sc.kind == SCENE_FIELD || sc.kind == SCENE_WARP || sc.kind == SCENE_OVERWORLD || sc.kind == SCENE_RACE ||
+                sc.kind == SCENE_EPOCH_RIDE || sc.kind == SCENE_LAVOS_FALL;
+     uint32_t cfg = rt_r32(CONFIG);
+diff --git a/runtime/single_screen.h b/runtime/single_screen.h
+index c33af0d..d9da2b9 100644
+--- a/runtime/single_screen.h
++++ b/runtime/single_screen.h
+@@ -63,6 +63,7 @@ int ss_battle_results(void);
+  * map panel. Any thread: the rows at the top of the main screen the map may cover now (0: it is not shown). */
+ enum { SS_MAP_X = 26, SS_MAP_Y = 26, SS_MAP_W = 204, SS_MAP_H = 140 };
+ int ss_minimap_rows(void);
++int ss_in_map_view(void);
+ /* Builds the main screen from both screens of a finished frame (each 256x192 ABGR8888) and the top screen
+  * with its widescreen margins (wide_w columns), and the bottom screen with sprites moved and the same margins
+  * (ss_bottom_shift; NULL when not drawn) with which of its pixels are sprites; returns the main screen's width
