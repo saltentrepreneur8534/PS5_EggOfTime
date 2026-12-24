@@ -85,7 +85,6 @@ Licensed under **GPL-3.0-or-later**. See `LICENSE` and `LICENSING.md` for full d
 
 ## Releases & Fixes
 - **v0.1.0**: Initial clean-room PS5 Builder Kit (`PPSA99395`).
-- **v0.2.0 / v0.2.1**: Includes Fix #2 (`3840x2160` BC7 `pic0.dds`/`pic1.dds` + `package-builder-kit.sh`) and Fix #1 (4x `scale2x` minimap patch in `patches/egg-of-time-fix1-runtime.patch` for `egg-of-time/runtime/`).
 # Egg of Time PS5 Port v0.2.0 (All-in-One Builder Kit)
 
 - **Fix #1 baked in:** 4x `scale2x` minimap runtime objects compiled into `prebuilt/runtime/*.o` (no separate patch step).
