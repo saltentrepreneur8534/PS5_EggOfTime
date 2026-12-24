@@ -9,4 +9,4 @@
 2. Place your *Chrono Trigger* DS ROM in that folder named `CT.nds`.
 3. Double-click `build.cmd` (do not drag-and-drop `CT.nds` onto it—it automatically detects `CT.nds` in the folder and runs the WSL2 build).
 4. Wait for `Build complete!` (exit code `0`). The output bundle is created at `dist\PPSA99395`.
-5. Upload `dist\PPSA99395` (`eboot.bin` and `sce_sys/`) over LAN via PS5Upload to `/data/homebrew/PPSA99395`. **Do not overwrite `/data/eggoftime/`**—that folder holds your ROM data, saves, and cached state, so replacing it wipes your progress or forces re-extraction.
+5. Upload `dist\PPSA99395` (`eboot.bin` and `sce_sys/`) via PS5Upload over LAN or Wi-Fi to `/data/homebrew/PPSA99395`. If you are updating an existing install, avoid overwriting `/data/eggoftime/`—that folder holds your ROM data, saves, and cached state, so replacing it wipes progress or forces re-extraction.
