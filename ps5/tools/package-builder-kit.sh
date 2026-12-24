@@ -279,17 +279,16 @@ if "%ROM%"=="" (
 )
 if "%ROM%"=="" (
     echo Place CT.nds in this folder and double-click build.cmd,
-    echo or drag and drop CT.nds onto build.cmd.
     echo.
     pause
     exit /b 1
 )
 echo Launching WSL2 to build Egg of Time for PS5 (PPSA99395)...
 echo.
-set "KIT_DIR_WIN=%~dp0."
+for %%I in ("%~dp0.") do set "KIT_DIR_WIN=%%~fI"
 set "ROM_WIN=%ROM%"
 set "WSLENV=KIT_DIR_WIN/p:ROM_WIN/p"
-wsl -e bash -lc 'cd "$KIT_DIR_WIN" && bash build.sh "$ROM_WIN"'
+wsl -e bash -lc "set -efu; IFS=; cd -- ${KIT_DIR_WIN:?}; exec bash build.sh ${ROM_WIN:?}"
 set "RC=%ERRORLEVEL%"
 echo.
 if %RC% EQU 0 (

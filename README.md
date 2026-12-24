@@ -8,13 +8,13 @@ An unofficial PlayStation 5 homebrew port of [`power-pudu/egg-of-time`](https://
 
 ---
 
-## Features & Status (v0.1.0)
+## Features & Status (v0.2.0)
 - Native PS5 execution via Mesa RADV Vulkan + patched SDL3 (`-march=znver2`).
 - Single-screen SNES-style layout enabled by default (`EGG_SINGLE_SCREEN=ON`).
 - Built-in DS Mobiclip anime cutscenes supported out of the box.
 - Clean read/write separation: ROM loads read-only from `/app0/rom/CT.nds`; saves (`.sav`), quick states (`.state`), auto-resume (`.resume`), settings (`.ini`), mods, and logs are stored in `/data/eggoftime/` so they survive title updates and work on read-only `/app0/` mounts.
 - Tested on base Disc Edition PS5 (FW 13.42, Y2JB, `kstuff-lite`, `elfldr`, `ShadowMountPlus`).
-- **Not yet enabled in v0.1.0:** External FFmpeg media packs (`EGG_MEDIA`) and RetroAchievements (`EGG_RETROACHIEVEMENTS`).
+- **Not yet enabled in v0.2.0:** External FFmpeg media packs (`EGG_MEDIA`) and RetroAchievements (`EGG_RETROACHIEVEMENTS`).
 
 ---
 
@@ -33,12 +33,12 @@ sudo apt update && sudo apt install -y clang lld llvm python3 unzip
 - Your own verified *Chrono Trigger* DS dump (`CT.nds` - USA `YQUE`, Europe `YQUP`, or Japan `YQUJ`).
 
 ### Build Steps
-1. Download and extract **`PS5_EggOfTime-BuilderKit-v0.1.0.zip`** from Releases.
-2. **Windows (WSL2):** Place `CT.nds` inside the extracted folder and double-click **`build.cmd`** (or drag and drop `CT.nds` onto `build.cmd`).
+1. Download and extract **`PS5_EggOfTime-BuilderKit-v0.2.0.zip`** from Releases.
+2. **Windows (WSL2):** Place `CT.nds` inside the extracted folder and double-click **`build.cmd`**.
    **Linux / Ubuntu terminal:**
 
 ~~~bash
-cd PS5_EggOfTime-BuilderKit-v0.1.0
+cd PS5_EggOfTime-BuilderKit-v0.2.0
 bash build.sh /path/to/CT.nds
 ~~~
 
