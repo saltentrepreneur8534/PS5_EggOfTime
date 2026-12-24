@@ -1,0 +1,25 @@
+# Build outputs & dependencies
+.deps/
+build/
+dist/
+*.zip
+*.tar.gz
+
+# Never commit ROMs, extracted/generated game code, binaries, or saves
+rom/
+extract/
+gen/
+saves/
+*.nds
+*.sav
+*.sav-id
+*.state
+*.resume
+*.bin
+*.elf
+*.prx
+*.a
+*.o
+*.so
+__pycache__/
+.DS_Store

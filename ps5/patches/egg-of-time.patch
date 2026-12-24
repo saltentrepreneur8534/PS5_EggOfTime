@@ -1,0 +1,140 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 21b69c5..6443ba5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -404,7 +404,10 @@ if(EGG_RUNTIME_ONLY OR ANDROID) # Android: the phone builds the game library (ru
+     return()
+ endif()
+ 
++set(_egg_saved_prog_mode "${CMAKE_FIND_ROOT_PATH_MODE_PROGRAM}")
++set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+ find_package(Python3 REQUIRED COMPONENTS Interpreter)
++set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM "${_egg_saved_prog_mode}")
+ 
+ # Recompiled game code. Needs the dsd project (extract/ + config/) from NOTES.md. EGG_EXTRACT picks the extraction:
+ # the game library is built for the version of the game it holds, and refuses to start with another's ROM.
+@@ -424,11 +427,19 @@ include(${GEN_DIR}/sources.cmake)
+ 
+ # The game library: the recompiled code, in game/ next to the executable, loaded at start (rt_game_load). Release
+ # builds make it on the player's machine instead (runtime/game_build.c); this target is the same build.
+-add_library(eggoftime_game MODULE ${GEN_SOURCES})
+-set_target_properties(eggoftime_game PROPERTIES PREFIX "" OUTPUT_NAME "eggoftime_game"
+-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
+-target_include_directories(eggoftime_game PRIVATE ${CMAKE_SOURCE_DIR}/runtime ${GEN_DIR})
+-target_compile_definitions(eggoftime_game PRIVATE RT_GAME_LIB)
+-# Generated code: huge functions with many labels; keep optimisation moderate so builds stay fast.
+-target_compile_options(eggoftime_game PRIVATE -O1 -w -fwrapv)
+-target_link_libraries(eggoftime_game PRIVATE eggoftime)
++if(PS5)
++    add_library(eggoftime_game OBJECT ${GEN_SOURCES})
++    target_include_directories(eggoftime_game PRIVATE ${CMAKE_SOURCE_DIR}/runtime ${GEN_DIR})
++    target_compile_definitions(eggoftime_game PRIVATE RT_GAME_LIB)
++    target_compile_options(eggoftime_game PRIVATE -O1 -w -fwrapv)
++    target_sources(eggoftime PRIVATE $<TARGET_OBJECTS:eggoftime_game>)
++else()
++    add_library(eggoftime_game MODULE ${GEN_SOURCES})
++    set_target_properties(eggoftime_game PROPERTIES PREFIX "" OUTPUT_NAME "eggoftime_game"
++        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
++    target_include_directories(eggoftime_game PRIVATE ${CMAKE_SOURCE_DIR}/runtime ${GEN_DIR})
++    target_compile_definitions(eggoftime_game PRIVATE RT_GAME_LIB)
++    # Generated code: huge functions with many labels; keep optimisation moderate so builds stay fast.
++    target_compile_options(eggoftime_game PRIVATE -O1 -w -fwrapv)
++    target_link_libraries(eggoftime_game PRIVATE eggoftime)
++endif()
+diff --git a/runtime/boot.c b/runtime/boot.c
+index 46a951c..0f2c6b3 100644
+--- a/runtime/boot.c
++++ b/runtime/boot.c
+@@ -32,8 +32,18 @@ int rt_load_rom(const char *path) {
+     size_t n = strlen(path);
+     const char *dot = strrchr(path, '.');
+     if (dot && strpbrk(dot, "/\\") == NULL) n = (size_t)(dot - path);
++#ifdef EGG_PS5
++    const char *slash = strrchr(path, '/');
++    const char *base = slash ? slash + 1 : path;
++    size_t bn = strlen(base);
++    const char *bdot = strrchr(base, '.');
++    if (bdot) bn = (size_t)(bdot - base);
++    snprintf(rt_rom.save_path, sizeof rt_rom.save_path, "%ssaves/%.*s.sav", rt_data_dir(), (int)bn, base);
++    snprintf(rt_rom.state_path, sizeof rt_rom.state_path, "%ssaves/%.*s.state", rt_data_dir(), (int)bn, base);
++#else
+     snprintf(rt_rom.save_path, sizeof rt_rom.save_path, "%.*s.sav", (int)n, path);
+     snprintf(rt_rom.state_path, sizeof rt_rom.state_path, "%.*s.state", (int)n, path);
++#endif
+     memcpy(rt_rom.code, rt_rom.data + 0x0C, 4);
+     rt_rom.code[4] = 0;
+     return 1;
+diff --git a/runtime/game_build.c b/runtime/game_build.c
+index dc6bf69..b5fd68b 100644
+--- a/runtime/game_build.c
++++ b/runtime/game_build.c
+@@ -383,6 +383,12 @@ static int load_rom(const char *rom_arg, int release) {
+     data_path(rom, sizeof rom, DEFAULT_ROM);
+     if (rom_arg) snprintf(rom, sizeof rom, "%s", rom_arg);
+     int ok = rt_load_rom(rom) || (!rom_arg && rt_load_rom(DEFAULT_ROM));
++#ifdef EGG_PS5
++    if (!ok && !rom_arg) {
++        kit_path(rom, sizeof rom, DEFAULT_ROM);
++        ok = rt_load_rom(rom);
++    }
++#endif
+     if (!release) {
+         if (!ok) {
+             char msg[1200];
+diff --git a/runtime/main.c b/runtime/main.c
+index d33d22b..1e113f0 100644
+--- a/runtime/main.c
++++ b/runtime/main.c
+@@ -104,6 +104,12 @@ static void find_dirs(void) {
+ }
+ #else
+ static void find_dirs(void) {
++#ifdef EGG_PS5
++    snprintf(install_dir, sizeof install_dir, "/app0/");
++    snprintf(data_dir, sizeof data_dir, "/data/eggoftime/");
++    make_mod_folders();
++    return;
++#endif
+     const char *base = SDL_GetBasePath();
+     snprintf(install_dir, sizeof install_dir, "%s", base ? base : "");
+     snprintf(data_dir, sizeof data_dir, "%s", install_dir);
+diff --git a/runtime/resume.c b/runtime/resume.c
+index 2007524..6db3a4b 100644
+--- a/runtime/resume.c
++++ b/runtime/resume.c
+@@ -30,9 +30,14 @@ static uint64_t written_at_frame; /* rt_frame_count at the last resume write */
+ static int offered;               /* this run started with a resume state that may still be refused */
+ 
+ void resume_paths(char *resume, char *sav_id, size_t n) {
+-    const char *dot = strrchr(rt_rom.path, '.');
+-    int stem = dot ? (int)(dot - rt_rom.path) : (int)strlen(rt_rom.path);
+-    snprintf(resume, n, "%.*s.resume", stem, rt_rom.path);
++#ifdef EGG_PS5
++    const char *src = rt_rom.save_path;
++#else
++    const char *src = rt_rom.path;
++#endif
++    const char *dot = strrchr(src, '.');
++    int stem = dot ? (int)(dot - src) : (int)strlen(src);
++    snprintf(resume, n, "%.*s.resume", stem, src);
+     snprintf(sav_id, n, "%s.sav-id", resume);
+ }
+ 
+diff --git a/runtime/rt_dispatch.c b/runtime/rt_dispatch.c
+index 266a8d1..885a780 100644
+--- a/runtime/rt_dispatch.c
++++ b/runtime/rt_dispatch.c
+@@ -21,7 +21,12 @@ static void *runtime_symbol(const char *name) {
+ #endif
+ 
+ int rt_game_load(const char *path, const char **error) {
+-#ifdef __ANDROID__
++#ifdef EGG_PS5
++    (void)path;
++    extern const RtGame egg_game;
++    const RtGame *g = &egg_game;
++#define UNLOAD(lib) ((void)0)
++#elif defined(__ANDROID__)
+     static char why[512];
+     ElfLib *lib = elf_load(path, runtime_symbol, why, sizeof why);
+     if (!lib) {
