@@ -85,6 +85,7 @@ Licensed under **GPL-3.0-or-later**. See `LICENSE` and `LICENSING.md` for full d
 
 ## Releases & Fixes
 - **v0.1.0**: Initial clean-room PS5 Builder Kit (`PPSA99395`).
+- **v0.2.0**: All-in-one builder kit (`build.cmd` auto-detects `CT.nds` and outputs `dist\PPSA99395`), Fix #1 (single-screen world map clarity), and Fix #2 (4K BC7 `pic0.dds`/`pic1.dds` dashboard art).
 # Egg of Time PS5 Port v0.2.0 (All-in-One Builder Kit)
 
 - **Fix #1 (single-screen world map):** Fixes the blurry world map when switched to single-screen mode by baking the 4x `scale2x` runtime objects into the kit (no separate patch step).
