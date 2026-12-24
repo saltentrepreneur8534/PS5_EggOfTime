@@ -288,7 +288,8 @@ echo Launching WSL2 to build Egg of Time for PS5 (PPSA99395)...
 echo.
 set "KIT_DIR_WIN=%~dp0."
 set "ROM_WIN=%ROM%"
-wsl -e bash -lc "cd \"$(wslpath \"$KIT_DIR_WIN\")\" && bash build.sh \"$(wslpath \"$ROM_WIN\")\""
+set "WSLENV=KIT_DIR_WIN/p:ROM_WIN/p"
+wsl -e bash -lc 'cd "$KIT_DIR_WIN" && bash build.sh "$ROM_WIN"'
 set "RC=%ERRORLEVEL%"
 echo.
 if %RC% EQU 0 (
