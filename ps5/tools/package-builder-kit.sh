@@ -286,7 +286,7 @@ if "%ROM%"=="" (
 )
 echo Launching WSL2 to build Egg of Time for PS5 (PPSA99395)...
 echo.
-wsl -- bash -c 'cd "$(wslpath "$1")" && bash build.sh "$(wslpath "$2")"' -- "%~dp0." "%ROM%"
+wsl -e bash -lc "cd \"$(wslpath '$1')\" && bash build.sh \"$(wslpath '$2')\"" _ "%~dp0." "%ROM%"
 set "RC=%ERRORLEVEL%"
 echo.
 if %RC% EQU 0 (
