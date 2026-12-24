@@ -73,6 +73,8 @@ cp "$ps5/tools/link-title.sh" "$ps5/tools/cc-init-array.sh" "$stage/ps5/tools/"
 cp "$ps5/stubs/libSceMouse_stub.c" "$stage/ps5/stubs/"
 cp "$ps5/sce_sys/param.json" "$ps5/sce_sys/icon0.png" "$stage/ps5/sce_sys/"
 for f in pic0.dds pic1.dds; do [ -f "$ps5/sce_sys/$f" ] && cp "$ps5/sce_sys/$f" "$stage/ps5/sce_sys/"; done
+mkdir -p "$stage/patches"
+[ -d "$root/patches" ] && cp -r "$root/patches/." "$stage/patches/"
 
 # 5. Minimal PS5_Vulkan + RADV + SDK subset needed to compile gen/*.c and sign eboot.bin
 cp "$vulkan/LICENSE" "$stage/toolchain/vulkan/"
