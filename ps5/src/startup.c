@@ -6,6 +6,8 @@
 #include <unistd.h>
 #include "platform.h"
 
+void ps5_crashlog_install(void);
+
 static void set_env_both(const char *name, const char *value, int overwrite) {
     setenv(name, value, overwrite);
     SDL_SetEnvironmentVariable(SDL_GetEnvironment(), name, value, overwrite != 0);
@@ -33,6 +35,7 @@ __attribute__((constructor)) static void ps5_startup(void) {
     mkdir("/data/eggoftime/saves", 0777);
     mkdir("/data/eggoftime/mods", 0777);
     mkdir("/data/eggoftime/steam", 0777);
+    ps5_crashlog_install();
 
     load_env_file("/app0/env.txt");
     load_env_file("/data/eggoftime/env.txt");

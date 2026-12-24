@@ -2,6 +2,24 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.4.0] — 2026-12-24
+
+### Added
+- **Built-in offline PS5 trophy system (32 trophies + Platinum):** Activated and customized *Egg of Time*'s internal offline achievement tracker (`runtime/local_achievements.c`) natively for PlayStation 5 with zero account login or network sign-in required:
+  - **32 trophies total:** 10 story milestones, 8 side quests, all 13 endings (synced from `ENDINGS_SEEN`), plus the PS5-exclusive 32nd Platinum trophy (**Master of Time** — automatically unlocks once all 31 base trophies are earned).
+  - **Bronze / Silver / Gold / Platinum tiers:** Mapped achievement tiers (`5 / 10 / 25 / Platinum`) to **Bronze**, **Silver**, **Gold**, and **Platinum** labels with tier-colored stripes in the Achievements list (`runtime/touch_menu.c`) and matching accent bars on sliding top-right PS5-navy unlock banners (`runtime/display.c`).
+  - **ROM-extracted & Platinum artwork:** Extracts all 31 square (`29×29`) gallery/ending art badges directly from the player's own `CT.nds` alongside a procedural Platinum trophy emblem for **Master of Time**.
+  - **Synthesized trophy unlock chimes:** Added an atomic SPU mixer hook (`runtime/spu.c`, guarded against `SPU_CAPTURE`) that mixes a glassy two-note bell chime for Bronze/Silver/Gold and a 5-note ascending shimmer arpeggio for Platinum directly into the PS5 audio stream, honoring Master volume and mute settings.
+  - **Console-native Achievements menu:** Stripped the 4 dead RetroAchievements login/text-input rows on PS5 (`runtime/system_menu.c`), added live `X / 32` progress on the System Settings row, landed the cursor safely on the first trophy below **Reset all trophies**, and added an offline RTC guard (`time(NULL) <= 0`) for `/data/eggoftime/local_achievements.ini`.
+- **Built-in PS5 crash & setting diagnostics (`ps5/src/crashlog.c`):** Added an async-signal-safe `sigaction` handler (`SIGSEGV`, `SIGBUS`, `SIGILL`, `SIGFPE`, `SIGABRT`) that writes `/data/eggoftime/crash.log` with signal details, faulting address, PIE-relative `rip` offset, `rbp` backtrace, and the last 8 log lines, plus flushed `setting:` transition traces in `/data/eggoftime/eggoftime.log`.
+
+### Verification
+- **Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-v0.4.0.zip` (`103.4 MiB`)
+- **Builder Kit SHA-256:** `1375fd3d3561fcbbcfee9640d5ace01147d627e7bff4e10956cad8bb4f322da7`
+- **Clean-Room Verification:** Isolated `/tmp` extraction + build verified (`eboot.bin` `68368554` bytes, SHA-256 `3a14ec1249cfef2ac16fe6f32cc44be08a78efc3b95a1027415819cb6c5df295`); all 71 prebuilt `runtime/*.o` objects confirmed free of `gen/` dependencies; zero ROMs, generated C files, or binaries in repository or archive.
+
+---
+
 ## [v0.3.0] — 2026-12-24
 
 ### Added

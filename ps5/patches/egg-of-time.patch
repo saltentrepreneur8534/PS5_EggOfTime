@@ -65,7 +65,7 @@ index 46a951c..0f2c6b3 100644
      rt_rom.code[4] = 0;
      return 1;
 diff --git a/runtime/display.c b/runtime/display.c
-index 9372515..38fc582 100644
+index 9372515..b9e49b0 100644
 --- a/runtime/display.c
 +++ b/runtime/display.c
 @@ -45,6 +45,9 @@
@@ -116,7 +116,43 @@ index 9372515..38fc582 100644
      [SET_SHADER] = {"shader", "Shader", 1, 0, off_names, NULL}, /* the list: list_shaders */
      [SET_COLOR] = {"color", "Color", 4, 1, color_names, color_labels},
      [SET_MODS] = {"mods", "Mods", 2, 1, onoff_names, onoff_labels}, /* replacement cutscenes and music (movie.c, music.c) */
-@@ -1136,12 +1152,25 @@ static void upload(View *v, int tex, const uint32_t *px, int shown) {
+@@ -404,6 +420,11 @@ static void draw_code_hint(void) {
+     SDL_RenderTexture(ren, tex, &(SDL_FRect){0, 0, (float)w, (float)h}, &(SDL_FRect){4 * k, wh - (h + 4) * k, w * k, h * k});
+ }
+ 
++#ifdef EGG_PS5
++static uint32_t ps5_popup_accent = 0xFFADC618u;
++void display_popup_accent(uint32_t abgr) { ps5_popup_accent = abgr ? abgr : 0xFFADC618u; }
++#endif
++
+ void display_popup(const uint32_t *image, int size, const char *line1, const char *line2, unsigned ms) {
+     enum { PAD = 6, GAP = 6 };
+     size = image ? SDL_min(size, POPUP_H - 2 * PAD) : 0;
+@@ -414,12 +435,23 @@ void display_popup(const uint32_t *image, int size, const char *line1, const cha
+     for (char *t = a; ui_text_width(t) > tw;) t[strlen(t) - 1] = 0; /* cut to the widest popup */
+     for (char *t = b; ui_text_width(t) > tw;) t[strlen(t) - 1] = 0;
+     popup_w = tx + SDL_max(ui_text_width(a), ui_text_width(b)) + PAD;
++#ifdef EGG_PS5
++    uint32_t accent = ps5_popup_accent;
++    ps5_popup_accent = 0xFFADC618u;
++    for (int y = 0; y < POPUP_H; y++) {
++        for (int x = 0; x < popup_w; x++) {
++            int rim = x == 0 || y == 0 || x == popup_w - 1 || y == POPUP_H - 1;
++            popup_px[y * popup_w + x] = y < 3 ? accent : rim ? 0xF0707070u : 0xE6261814u;
++        }
++    }
++#else
+     for (int y = 0; y < POPUP_H; y++) { /* a dark translucent panel with a light rim and a teal line at the top */
+         for (int x = 0; x < popup_w; x++) {
+             int rim = x == 0 || y == 0 || x == popup_w - 1 || y == POPUP_H - 1;
+             popup_px[y * popup_w + x] = y < 2 ? 0xFFADC618u : rim ? 0xF0707070u : 0xE0201C18u;
+         }
+     }
++#endif
+     for (int y = 0; y < size; y++) {
+         for (int x = 0; x < size; x++) {
+             uint32_t c = image[y * size + x], *d = &popup_px[(PAD + 1 + y) * popup_w + PAD + x], al = c >> 24, out = 0;
+@@ -1136,12 +1168,25 @@ static void upload(View *v, int tex, const uint32_t *px, int shown) {
          px = clear;
      }
      SDL_UpdateTexture(v->native[tex], &(SDL_Rect){0, 0, w, h}, px, w * 4);
@@ -143,7 +179,7 @@ index 9372515..38fc582 100644
  }
  
  /* LCD (DS) filter: the DS screen's pixel grid, after Gigaherz's lcd3x shader (public domain): within each
-@@ -1220,7 +1249,11 @@ static int draw_shaded(const SDL_FRect *shown, const int *screens, int nshown, i
+@@ -1220,7 +1265,11 @@ static int draw_shaded(const SDL_FRect *shown, const int *screens, int nshown, i
  
  /* Draws part s (native pixels) of screen `tex` at d: the screen, then its HD art over it. */
  static void draw_tex(const View *v, int tex, SDL_FRect s, SDL_FRect d) {
@@ -156,7 +192,7 @@ index 9372515..38fc582 100644
      SDL_RenderTexture(v->ren, k > 1 ? v->smooth[tex] : v->native[tex], &(SDL_FRect){s.x * k, s.y * k, s.w * k, s.h * k}, &d);
      if (hk) SDL_RenderTexture(v->ren, v->hd_tex[tex], &(SDL_FRect){s.x * hk, s.y * hk, s.w * hk, s.h * hk}, &d);
  }
-@@ -1364,6 +1397,8 @@ void display_steam_pick(void) {
+@@ -1364,6 +1413,8 @@ void display_steam_pick(void) {
      pick_open = 1;
  #ifdef __ANDROID__
      android_pick_folder();
@@ -165,7 +201,7 @@ index 9372515..38fc582 100644
  #else
      SDL_ShowOpenFolderDialog(steam_folder_chosen, NULL, primary.win, steam_path[0] ? steam_path : NULL, false);
  #endif
-@@ -1523,6 +1558,13 @@ int display_init(void) {
+@@ -1523,6 +1574,13 @@ int display_init(void) {
              if (fps_values[i] == fps) SETTING(SET_FRAMERATE) = i;
          rt_log("display: screen up to %d Hz, framerate %d", hz, fps);
      }
@@ -179,7 +215,7 @@ index 9372515..38fc582 100644
  #endif
      se_init(steam_path); /* the Steam copy: the menu lists its settings */
      list_steam_languages();
-@@ -1608,7 +1650,14 @@ static void submit_second(const uint32_t *bottom) {
+@@ -1608,7 +1666,14 @@ static void submit_second(const uint32_t *bottom) {
      static size_t hd_have;
      int filter = SETTING(SET_FILTER), w = SCREEN_W, h = SCREEN_H;
      const uint32_t *px = color_corrected(bottom, w, h), *base = px;
@@ -194,7 +230,7 @@ index 9372515..38fc582 100644
          scale2x(px, w, h, scale2x_tmp);
          scale2x(scale2x_tmp, w * 2, h * 2, scaled);
          base = scaled, w *= SMOOTH_SCALE, h *= SMOOTH_SCALE;
-@@ -1627,7 +1676,11 @@ static void submit_second(const uint32_t *bottom) {
+@@ -1627,7 +1692,11 @@ static void submit_second(const uint32_t *bottom) {
          }
      }
      /* Sharp and LCD: the Internal resolution, Auto for this display's own size (internal_scale) */
@@ -206,6 +242,30 @@ index 9372515..38fc582 100644
      second_display_submit(base, w, h, enlarge, hd, k, part, filter == FILTER_LCD);
      reupload_second = 0;
  }
+@@ -1886,6 +1955,9 @@ void display_setting_set(int id, int v) {
+         return;
+     }
+     settings[id].value = v;
++#ifdef EGG_PS5
++    rt_log("setting: %s = %s (%d)", settings[id].key, display_setting_label(id, v), v);
++#endif
+     switch (id) {
+     case SET_WINDOW:
+         if (v != WINDOW_WINDOWED) last_full = v;
+diff --git a/runtime/display.h b/runtime/display.h
+index f06460e..f24b233 100644
+--- a/runtime/display.h
++++ b/runtime/display.h
+@@ -51,6 +51,9 @@ void display_hint(const char *text, unsigned ms);
+ /* Shows a popup in the window's top right corner for ms milliseconds (replacing any current one), sliding in and out:
+  * an image (size pixels square, ABGR8888 with alpha; NULL: none) left of two lines of text, the first bright. */
+ void display_popup(const uint32_t *image, int size, const char *line1, const char *line2, unsigned ms);
++#ifdef EGG_PS5
++void display_popup_accent(uint32_t abgr);
++#endif
+ /* Starts (1) or stops (0) text input in the main window: SDL_EVENT_TEXT_INPUT events, and the on-screen keyboard
+  * where the system has one. */
+ void display_text_input(int on);
 diff --git a/runtime/game_build.c b/runtime/game_build.c
 index dc6bf69..b5fd68b 100644
 --- a/runtime/game_build.c
@@ -223,8 +283,271 @@ index dc6bf69..b5fd68b 100644
      if (!release) {
          if (!ok) {
              char msg[1200];
+diff --git a/runtime/local_achievements.c b/runtime/local_achievements.c
+index f82c096..6346f3d 100644
+--- a/runtime/local_achievements.c
++++ b/runtime/local_achievements.c
+@@ -31,6 +31,9 @@
+ #include "gfx_rom.h"
+ #include "local_achievements.h"
+ #include "rt.h"
++#ifdef EGG_PS5
++#include "sound.h"
++#endif
+ #include "ui_text.h"
+ 
+ #define POPUP_MS 5000
+@@ -83,7 +86,19 @@ STORY(yakra, 0x1B) STORY(prison, 0x30) STORY(robo, 0x3C) STORY(masamune, 0x81) S
+ STORY(azala, 0x99) STORY(mt_woe, 0xB7) STORY(ocean_palace, 0xCB) STORY(epoch_wings, 0xD2) STORY(crono, 0xD5)
+ STORY(black_omen, 0xD6)
+ 
++#ifdef EGG_PS5
++static int platinum_done(void) { return 0; }
++#define LA_PLATINUM_IDX 0
++#define LA_BASE_START 1
++#else
++#define LA_BASE_START 0
++#endif
++
+ static const Entry set[LA_COUNT] = {
++#ifdef EGG_PS5
++    /* Platinum */
++    {"platinum_master", "Master of Time", "Unlock all 31 story, side quest, and ending achievements.", 100, platinum_done, -1},
++#endif
+     /* Story */
+     {"story_yakra", "A Queen Returned", "Defeat Yakra and bring Marle back from 600 AD.", 5, yakra, ILLUST(12)},
+     {"story_prison", "Breakout", "Escape Guardia's prison.", 5, prison, ILLUST(0)},
+@@ -125,7 +140,9 @@ static SDL_Mutex *lock;      /* everything below */
+ static int64_t when[LA_COUNT]; /* unix time of the unlock; 0 = locked */
+ static int dirty;            /* the file needs writing */
+ static uint8_t held[LA_COUNT]; /* game thread only: frames in a row each locked check has held */
++#ifndef EGG_PS5
+ static uint8_t rl_held[LA_COUNT], rl_sent[LA_COUNT]; /* game thread only: the same, and sent, for the launcher */
++#endif
+ #define HOLD_FRAMES 30 /* half a second: memory read while a save or state is still being laid out never counts */
+ typedef struct Batch { int count, first; } Batch; /* one frame's unlocks: how many, and the first one's index */
+ static Batch queue[QUEUE_LEN];
+@@ -183,10 +200,73 @@ static int build_badge(int i) {
+     return ok;
+ }
+ 
++#ifdef EGG_PS5
++static uint32_t ps5_abgr(unsigned r, unsigned g, unsigned b) {
++    return 0xFF000000u | (b << 16) | (g << 8) | r;
++}
++
++static int build_platinum_badge(int idx) {
++    static const char *const glyph[29] = {
++        ".............................",
++        ".............................",
++        "....*...................*....",
++        "...*+*.................*+*...",
++        "....*.....CCCCCCCCC.....*....",
++        ".........CHHHHHHHHHCC........",
++        "......CCCCHHHHHHHHSSCCCC.....",
++        ".....C..CCHHHHHHHSSCC..C.....",
++        "....C...CCHHHHHHHSSCC...C....",
++        "....C...CCHHHHHHHSSCC...C....",
++        "....C...CCHHHHHHHSSCC...C....",
++        ".....C...CHHHHHHSSCC...C.....",
++        "......CC..CHHHHHSSC..CC......",
++        "........CCCCHHHSSCCCC........",
++        "..........CCHHHSSCC..........",
++        "...........CHHHSSC...........",
++        "............CHHSC............",
++        "............CHHSC............",
++        "............CHHSC............",
++        "...........CCHHSCC...........",
++        "..........CHHHHHSSC..........",
++        "........CCCHHHHHSSCCC........",
++        ".......CHHHHHHHHHHSSCC.......",
++        ".......CSSSSSSSSSSSSCC.......",
++        ".......CCCCCCCCCCCCCCC.......",
++        ".............................",
++        ".............................",
++        ".............................",
++        ".............................",
++    };
++    for (int y = 0; y < LA_BADGE; y++) {
++        for (int x = 0; x < LA_BADGE; x++) {
++            int border = x == 0 || y == 0 || x == LA_BADGE - 1 || y == LA_BADGE - 1;
++            unsigned br = 12 + (unsigned)(y * 12 / LA_BADGE);
++            unsigned bg = 22 + (unsigned)(y * 26 / LA_BADGE);
++            unsigned bb = 52 + (unsigned)(y * 46 / LA_BADGE);
++            uint32_t col = border ? ps5_abgr(128, 224, 255) : ps5_abgr(br, bg, bb);
++            char ch = glyph[y][x];
++            if (ch == 'H') col = ps5_abgr(240, 250, 255);
++            else if (ch == 'C') col = ps5_abgr(128, 232, 255);
++            else if (ch == 'S') col = ps5_abgr(156, 184, 212);
++            else if (ch == '+') col = ps5_abgr(255, 255, 255);
++            else if (ch == '*') col = ps5_abgr(140, 236, 255);
++            badges[idx][y * LA_BADGE + x] = col;
++        }
++    }
++    return 1;
++}
++#endif
++
+ static void build_badges(void) {
+     if (!gfx_find("menu/Extra/illust/bg_pct_illust_nsc.bin")) gfx_list_files();
+     int made = 0;
+     for (int i = 0; i < LA_COUNT; i++) {
++#ifdef EGG_PS5
++        if (set[i].art < 0) {
++            if (build_platinum_badge(i)) items[i].badge = badges[i], made++;
++            continue;
++        }
++#endif
+         if (build_badge(i)) items[i].badge = badges[i], made++;
+     }
+     if (made < LA_COUNT) rt_log("local achievements: %d of %d badges read from the ROM", made, LA_COUNT);
+@@ -232,10 +312,13 @@ void la_init(int (*active)(void)) {
+     load();
+     build_badges();
+     lock = SDL_CreateMutex();
++#ifndef EGG_PS5
+     rl_ach_set_info("egg-of-time", EGG_VERSION);
+     if (rl_ach_init("", NULL, NULL)) rt_log("local achievements: started by RecompLauncher, events go to it");
++#endif
+ }
+ 
++#ifndef EGG_PS5
+ static int cheats_on(void) {
+     for (int s = SET_CHEATS; s < SET_COUNT; s++) {
+         if (display_setting_get(s)) return 1;
+@@ -259,33 +342,67 @@ static void launcher_frame(void) {
+     }
+ }
+ 
++#endif
++
+ void la_state_loaded(void) {
++#ifndef EGG_PS5
+     rl_ach_save_loaded();
+     rl_ach_casual("save_state");
++#endif
+ }
+ 
+ void la_frame(void) {
+     if (!lock) return;
++#ifndef EGG_PS5
+     launcher_frame();
++#endif
+     if (!in_use || in_use()) return;
+     int locked[LA_COUNT], found[LA_COUNT], n = 0;
+     SDL_LockMutex(lock);
+     for (int i = 0; i < LA_COUNT; i++) locked[i] = !when[i];
+     SDL_UnlockMutex(lock);
+-    for (int i = 0; i < LA_COUNT; i++) { /* the checks read only the game's memory: outside the lock */
++    for (int i = LA_BASE_START; i < LA_COUNT; i++) { /* the checks read only the game's memory: outside the lock */
+         if (!locked[i] || !set[i].done()) held[i] = 0;
+         else if (++held[i] >= HOLD_FRAMES) held[i] = 0, found[n++] = i;
+     }
++#ifdef EGG_PS5
++    int plat_now = 0;
++    if (locked[LA_PLATINUM_IDX]) {
++        int rem = 0;
++        for (int i = LA_BASE_START; i < LA_COUNT; i++) rem += locked[i];
++        if (rem == n) {
++            if (n > 0) held[LA_PLATINUM_IDX] = 0, plat_now = 1;
++            else if (++held[LA_PLATINUM_IDX] >= HOLD_FRAMES) held[LA_PLATINUM_IDX] = 0, plat_now = 1;
++        } else {
++            held[LA_PLATINUM_IDX] = 0;
++        }
++    }
++    if (!n && !plat_now) return;
++#else
+     if (!n) return;
++#endif
+     int64_t now = (int64_t)time(NULL);
++#ifdef EGG_PS5
++    if (now <= 0) now = 1;
++#endif
+     SDL_LockMutex(lock);
+-    for (int k = 0; k < n; k++) {
+-        when[found[k]] = now;
+-        rt_log("local achievements: unlocked %s", set[found[k]].id);
++    if (n > 0) {
++        for (int k = 0; k < n; k++) {
++            when[found[k]] = now;
++            rt_log("local achievements: unlocked %s", set[found[k]].id);
++        }
++        if (queue_count == QUEUE_LEN) queue_head = (queue_head + 1) % QUEUE_LEN, queue_count--;
++        queue[(queue_head + queue_count++) % QUEUE_LEN] = (Batch){n, found[0]};
++    }
++#ifdef EGG_PS5
++    if (plat_now && !when[LA_PLATINUM_IDX]) {
++        when[LA_PLATINUM_IDX] = now;
++        rt_log("local achievements: unlocked %s", set[LA_PLATINUM_IDX].id);
++        if (queue_count == QUEUE_LEN) queue_head = (queue_head + 1) % QUEUE_LEN, queue_count--;
++        queue[(queue_head + queue_count++) % QUEUE_LEN] = (Batch){1, LA_PLATINUM_IDX};
+     }
++#endif
+     dirty = 1;
+-    if (queue_count == QUEUE_LEN) queue_head = (queue_head + 1) % QUEUE_LEN, queue_count--; /* the oldest popup goes */
+-    queue[(queue_head + queue_count++) % QUEUE_LEN] = (Batch){n, found[0]};
+     SDL_UnlockMutex(lock);
+ }
+ 
+@@ -312,16 +429,40 @@ void la_poll(void) {
+         SDL_UnlockMutex(lock);
+         retry_at = now + 5000;
+     }
++#ifndef EGG_PS5
+     if (rl_ach_quiet_toasts()) b.count = 0; /* the launcher shows its own */
++#endif
+     if (b.count == 1) {
+         const Entry *e = &set[b.first];
++#ifdef EGG_PS5
++        int is_plat = e->points >= 50;
++        const char *tier = is_plat ? "Platinum Trophy"
++                         : e->points >= 25 ? "Gold Trophy"
++                         : e->points >= 10 ? "Silver Trophy"
++                                           : "Bronze Trophy";
++        uint32_t accent = is_plat ? 0xFFFFE880u
++                        : e->points >= 25 ? 0xFF3FD2FFu
++                        : e->points >= 10 ? 0xFFE0D4C8u
++                                          : 0xFF488AD8u;
++        display_popup_accent(accent);
++        display_popup(items[b.first].badge, LA_BADGE, e->title, tier, POPUP_MS);
++        spu_play_trophy_chime(is_plat);
++#else
+         char line2[64];
+         snprintf(line2, sizeof line2, ui_text("Achievement unlocked  %u pts"), e->points);
+         display_popup(items[b.first].badge, LA_BADGE, e->title, line2, POPUP_MS);
++#endif
+     } else if (b.count > 1) {
+         char line1[64];
++#ifdef EGG_PS5
++        snprintf(line1, sizeof line1, "%d trophies unlocked", b.count);
++        display_popup_accent(0xFFE0D4C8u);
++        display_popup(NULL, LA_BADGE, line1, "Synced from your save", POPUP_MS);
++        spu_play_trophy_chime(0);
++#else
+         snprintf(line1, sizeof line1, ui_text("%d achievements unlocked"), b.count);
+         display_popup(NULL, LA_BADGE, line1, ui_text("from your save"), POPUP_MS);
++#endif
+     }
+ }
+ 
+diff --git a/runtime/local_achievements.h b/runtime/local_achievements.h
+index ce223e5..9b8d163 100644
+--- a/runtime/local_achievements.h
++++ b/runtime/local_achievements.h
+@@ -3,7 +3,11 @@
+ #pragma once
+ #include <stdint.h>
+ 
++#ifdef EGG_PS5
++#define LA_COUNT 32
++#else
+ #define LA_COUNT 31
++#endif
+ #define LA_BADGE 29 /* badge size in pixels, square: the size display_popup and the System Settings list draw */
+ 
+ /* Host thread, before the game starts: reads the unlocks file in the data folder. active returns nonzero while
 diff --git a/runtime/main.c b/runtime/main.c
-index d33d22b..1e113f0 100644
+index d33d22b..17da22b 100644
 --- a/runtime/main.c
 +++ b/runtime/main.c
 @@ -104,6 +104,12 @@ static void find_dirs(void) {
@@ -240,6 +563,26 @@ index d33d22b..1e113f0 100644
      const char *base = SDL_GetBasePath();
      snprintf(install_dir, sizeof install_dir, "%s", base ? base : "");
      snprintf(data_dir, sizeof data_dir, "%s", install_dir);
+@@ -139,6 +145,9 @@ const char *rt_data_dir(void) {
+ 
+ /* The log also goes to eggoftime.log in the data folder, new each start: a program started from a desktop or
+  * file manager has no terminal to show stderr. */
++#ifdef EGG_PS5
++void ps5_crash_note(const char *line);
++#endif
+ static FILE *log_file;
+ static SDL_LogOutputFunction default_log_output;
+ static void *default_log_userdata;
+@@ -152,6 +161,9 @@ static void SDLCALL log_output(void *userdata, int category, SDL_LogPriority pri
+     };
+     char line[4096];
+     snprintf(line, sizeof line, "%s%s\n", priority > 0 && priority < SDL_LOG_PRIORITY_COUNT && prefix[priority] ? prefix[priority] : "", message);
++#ifdef EGG_PS5
++    ps5_crash_note(line);
++#endif
+     fputs(line, log_file); /* one call per line: stdio locks the stream, so threads' lines do not interleave */
+     fflush(log_file);
+ }
 diff --git a/runtime/movie.c b/runtime/movie.c
 index 98675bb..ce3a0c4 100644
 --- a/runtime/movie.c
@@ -337,8 +680,96 @@ index c33af0d..d9da2b9 100644
  /* Builds the main screen from both screens of a finished frame (each 256x192 ABGR8888) and the top screen
   * with its widescreen margins (wide_w columns), and the bottom screen with sprites moved and the same margins
   * (ss_bottom_shift; NULL when not drawn) with which of its pixels are sprites; returns the main screen's width
+diff --git a/runtime/sound.h b/runtime/sound.h
+index dbd6d9e..3dc6afd 100644
+--- a/runtime/sound.h
++++ b/runtime/sound.h
+@@ -38,6 +38,9 @@ typedef struct SpuMod {
+ extern SpuMod spu_mod[SPU_CHANNELS];
+ 
+ void spu_open_output(void);    /* host thread, once at startup */
++#ifdef EGG_PS5
++void spu_play_trophy_chime(int platinum);
++#endif
+ void spu_reset(void);
+ void spu_start(int ch);        /* key on: restart playback with the channel's current settings */
+ /* Game thread: mix this much output (host time) and queue it. Fast forward: channels play `speed` times faster
+diff --git a/runtime/spu.c b/runtime/spu.c
+index bbacfc7..680990b 100644
+--- a/runtime/spu.c
++++ b/runtime/spu.c
+@@ -44,6 +44,59 @@ static void wav_header(void) {
+     fseek(wav, 0, SEEK_END);
+ }
+ 
++#if defined(EGG_PS5) && !defined(SPU_CAPTURE)
++static SDL_AtomicInt ps5_chime_req;
++static int ps5_chime_mode;
++static uint32_t ps5_chime_pos, ps5_chime_len;
++
++void spu_play_trophy_chime(int platinum) {
++    SDL_SetAtomicInt(&ps5_chime_req, platinum ? 2 : 1);
++}
++
++static float ps5_bell(float dt, float freq, float decay, float amp) {
++    if (dt < 0.0f) return 0.0f;
++    float atk = dt < 0.004f ? dt / 0.004f : 1.0f;
++    float env = atk * SDL_expf(-dt * decay);
++    const float tau = 6.2831853f;
++    float s = 0.72f * SDL_sinf(tau * freq * dt)
++            + 0.20f * SDL_sinf(tau * freq * 2.0f * dt) * SDL_expf(-dt * decay * 0.8f)
++            + 0.08f * SDL_sinf(tau * freq * 3.0f * dt) * SDL_expf(-dt * decay * 1.5f);
++    return s * env * amp;
++}
++
++static void ps5_mix_trophy_chime(float *buf, uint32_t frames) {
++    int req = SDL_GetAtomicInt(&ps5_chime_req);
++    if (req && SDL_CompareAndSwapAtomicInt(&ps5_chime_req, req, 0)) {
++        ps5_chime_mode = req;
++        ps5_chime_pos = 0;
++        ps5_chime_len = (uint32_t)(SPU_RATE * (req == 2 ? 1.15f : 0.70f));
++    }
++    if (!ps5_chime_mode) return;
++    for (uint32_t i = 0; i < frames && ps5_chime_pos < ps5_chime_len; i++, ps5_chime_pos++) {
++        float t = (float)ps5_chime_pos / (float)SPU_RATE;
++        float l = 0.0f, r = 0.0f;
++        if (ps5_chime_mode == 2) {
++            float n1 = ps5_bell(t, 659.25f, 7.0f, 0.20f);
++            float n2 = ps5_bell(t - 0.07f, 987.77f, 6.5f, 0.22f);
++            float n3 = ps5_bell(t - 0.14f, 1318.51f, 5.5f, 0.26f);
++            float n4 = ps5_bell(t - 0.21f, 1661.22f, 4.5f, 0.24f);
++            float n5 = ps5_bell(t - 0.28f, 1975.53f, 4.0f, 0.16f);
++            l = n1 * 1.08f + n2 * 0.96f + n3 + n4 * 0.94f + n5 * 1.06f;
++            r = n1 * 0.92f + n2 * 1.04f + n3 + n4 * 1.06f + n5 * 0.94f;
++        } else {
++            float n1 = ps5_bell(t, 880.00f, 9.0f, 0.26f);
++            float n2 = ps5_bell(t - 0.085f, 1318.51f, 6.5f, 0.30f);
++            float n3 = ps5_bell(t - 0.085f, 1760.00f, 9.0f, 0.09f);
++            l = n1 * 1.05f + n2 * 0.96f + n3;
++            r = n1 * 0.95f + n2 * 1.04f + n3;
++        }
++        buf[i * 2] += l;
++        buf[i * 2 + 1] += r;
++    }
++    if (ps5_chime_pos >= ps5_chime_len) ps5_chime_mode = 0;
++}
++#endif
++
+ void spu_open_output(void) {
+     const char *path = getenv("EGG_WAV");
+     if (path && (wav = fopen(path, "wb")) != NULL) wav_header();
+@@ -258,6 +311,9 @@ void spu_render(double seconds, int speed, uint16_t normal, uint16_t music, floa
+         else mix_pcm(c, buf, frames, gl, gr, step);
+     }
+     music_mix(buf, frames, music_speed, speed, music_gain, effects_gain);
++#if defined(EGG_PS5) && !defined(SPU_CAPTURE)
++    ps5_mix_trophy_chime(buf, frames);
++#endif
+     for (uint32_t i = 0; i < frames * 2; i++) buf[i] = SDL_clamp(buf[i] * spu_master, -1.0f, 1.0f);
+     output(buf, frames);
+ }
 diff --git a/runtime/system_menu.c b/runtime/system_menu.c
-index 8585c78..e2d29fb 100644
+index 8585c78..9dedf0a 100644
 --- a/runtime/system_menu.c
 +++ b/runtime/system_menu.c
 @@ -106,7 +106,11 @@ static const char *const descriptions[ROW_COUNT] = {
@@ -353,7 +784,63 @@ index 8585c78..e2d29fb 100644
      [SET_MINIMAP] = "The bottom screen's map, at the top left.",
      [SET_MINIMAP_SIZE] = "How much of the screen the map takes.",
      [SET_MINIMAP_BG] = "Behind the map: its parchment or a shadow.",
-@@ -534,7 +538,11 @@ uint32_t sysmenu_input(uint32_t keys) {
+@@ -144,7 +148,11 @@ static const char *const descriptions[ROW_COUNT] = {
+     [ROW_AUDIO] = "Volume of the music and sound effects.",
+     [ROW_CONTROLS] = "Keyboard keys and gamepad buttons.",
+     [ROW_CHEATS] = "EXP and TP multipliers, infinite HP, MP, money, turn-based battles.",
++#ifdef EGG_PS5
++    [ROW_CHEEVOS] = "Built-in offline trophies (story, quests, endings).",
++#else
+     [ROW_CHEEVOS] = "Achievements, here or on retroachievements.org.",
++#endif
+     [ROW_DUMP] = "Saves the graphics for mods, as PNG.",
+     [ROW_DUMP_AUDIO] = "Saves the sounds for mods, as WAV.",
+     [ROW_QUIT] = "Back to the title screen. Deletes the resume point.",
+@@ -245,6 +253,11 @@ static int load_asked;
+ static volatile int load_ask_pending;
+ static int ch_rows(int *rows) {
+     int n = 0;
++#ifdef EGG_PS5
++    rows[n++] = CH_LOCAL;
++    rows[n++] = CH_RESET;
++    return n;
++#else
+     rows[n++] = CH_RA;
+     rows[n++] = CH_NAME;
+     if (cheevos_state() == CHEEVOS_LOGGED_IN) {
+@@ -256,6 +269,7 @@ static int ch_rows(int *rows) {
+         rows[n++] = CH_RESET;
+     }
+     return n;
++#endif
+ }
+ 
+ /* The page's rows: ch_rows', then, from row *fixed on, the game's achievements: RetroAchievements' (*items) when
+@@ -318,7 +332,11 @@ static void cheevos_input(uint32_t act) {
+         reset_asked = 0;
+         if (a && ch_cursor < fixed && rows[ch_cursor] == CH_RESET) {
+             la_reset();
++#ifdef EGG_PS5
++            display_message("Offline trophies reset", 2500);
++#else
+             display_message(ui_text("Egg of Time achievements reset"), 2500);
++#endif
+         }
+         return;
+     }
+@@ -493,7 +511,11 @@ static void apply(uint32_t act, uint32_t keys, int left, Uint64 now) {
+     } else if (cursor == ROW_CHEATS) {
+         if (act & KEY_A) settings_cursor = cursor, settings_top = top, cheats_page = 1, cursor = SET_CHEATS, top = 0;
+     } else if (cursor == ROW_CHEEVOS) {
++#ifdef EGG_PS5
++        if (act & KEY_A) cheevos_page = 1, ch_cursor = 2, ch_top = reset_asked = 0; /* first achievement, past heading & Reset */
++#else
+         if (act & KEY_A) cheevos_page = 1, ch_cursor = 1, ch_top = reset_asked = 0; /* on the name, below the heading */
++#endif
+     } else if (cursor == ROW_DUMP) {
+         if (act & KEY_A) confirm = CONFIRM_DUMP, yes = 0;
+     } else if (cursor == ROW_DUMP_AUDIO) {
+@@ -534,7 +556,11 @@ uint32_t sysmenu_input(uint32_t keys) {
      }
      int ok;
      if (display_steam_picked(&ok)) {
@@ -365,7 +852,7 @@ index 8585c78..e2d29fb 100644
          if (ok) rt_menu_cursor_sound();
      }
      int was = cursor_at();
-@@ -618,7 +626,11 @@ static const char *row_value(int i, int w) {
+@@ -618,7 +644,11 @@ static const char *row_value(int i, int w) {
      int done, total;
      float share;
      if (i == ROW_STEAM || i == ROW_AUDIO) return ui_text("{A} Go to Config");
@@ -377,3 +864,122 @@ index 8585c78..e2d29fb 100644
      if (i == ROW_CONTROLS) return ui_text("{A} change");
      if (i == ROW_CHEATS) { /* On while any cheat is */
          int on = 0;
+@@ -627,8 +657,13 @@ static const char *row_value(int i, int w) {
+     }
+     if (i == ROW_QUIT || i == ROW_EXIT) return fit(ui_text(quit_asked && cursor == i ? "Sure?" : i == ROW_EXIT ? "{A} exit" : "{A} quit"), w);
+     if (i == ROW_CHEEVOS) {
++#ifdef EGG_PS5
++        SDL_snprintf(buf, sizeof buf, "%d / %d", la_unlocked_count(), LA_COUNT);
++        return buf;
++#else
+         int st = cheevos_state();
+         return st == CHEEVOS_LOGGED_IN ? fit(cheevos_user(), w) : ui_text(st == CHEEVOS_LOGGING_IN ? "Logging in..." : "{A} log in");
++#endif
+     }
+     if (i != ROW_DUMP && i != ROW_DUMP_AUDIO) return fit(ui_text(display_setting_label(i, display_setting_get(i))), w);
+     if (!(i == ROW_DUMP ? gfxdump_running() : sounddump_running())) return ui_text("{A} dump");
+@@ -702,8 +737,13 @@ static const char *cheevos_footer(void) {
+     }
+     switch (rows[ch_cursor]) {
+     case CH_RA: return ui_text("Achievements of retroachievements.org.");
++#ifdef EGG_PS5
++    case CH_LOCAL: return "Tracked offline in /data/eggoftime/local_achievements.ini";
++    case CH_RESET: return reset_asked ? "{A} reset all trophies. {B} keep them." : "Reset all unlocked trophies on this PS5.";
++#else
+     case CH_LOCAL: return ui_text("Kept on this computer, while logged out.");
+     case CH_RESET: return ui_text(reset_asked ? "{A} forget them all. {B} keep them." : "Forget every Egg of Time achievement.");
++#endif
+     case CH_NAME:
+         return ui_text(cheevos_state() == CHEEVOS_LOGGED_IN ? "Achievements unlock as you play." : "Your retroachievements.org name.");
+     case CH_PASSWORD: return ui_text("Only a login token is saved.");
+@@ -805,8 +845,16 @@ SmRow sysmenu_row(int row, int value_w) {
+         if (row >= fixed) {
+             Achievement a = ch_item(items, local, row - fixed);
+             static char right[32];
++#ifdef EGG_PS5
++            const char *tier = a.points >= 50 ? "Platinum"
++                             : a.points >= 25 ? "Gold"
++                             : a.points >= 10 ? "Silver"
++                                              : "Bronze";
++            SDL_snprintf(right, sizeof right, "%s", tier);
++#else
+             if (a.progress[0]) SDL_snprintf(right, sizeof right, "%s", a.progress);
+             else SDL_snprintf(right, sizeof right, "%u %s", a.points, a.points == 1 ? "pt" : "pts");
++#endif
+             r.kind = SM_ROW_ACHIEVEMENT, r.title = a.title, r.value = right, r.value2 = a.description;
+             r.badge = a.badge, r.unlocked = a.unlocked, r.grey = a.grey;
+             return r;
+@@ -815,7 +863,11 @@ SmRow sysmenu_row(int row, int value_w) {
+         case CH_RA: r.kind = SM_ROW_HEADING, r.title = "RetroAchievements"; break;
+         case CH_LOCAL: {
+             static char head[96];
++#ifdef EGG_PS5
++            SDL_snprintf(head, sizeof head, "Trophies unlocked: %d of %d", la_unlocked_count(), LA_COUNT);
++#else
+             SDL_snprintf(head, sizeof head, ui_text("Egg of Time achievements: %d of %d"), la_unlocked_count(), LA_COUNT);
++#endif
+             r.kind = SM_ROW_HEADING, r.title = head;
+             break;
+         }
+@@ -827,10 +879,14 @@ SmRow sysmenu_row(int row, int value_w) {
+             r.current = typing == ch[row];
+             break;
+         default:
++#ifdef EGG_PS5
++            r.title = ch[row] == CH_RESET ? "Reset all trophies" : "";
++#else
+             r.title = ui_text(ch[row] == CH_RESET ? "Reset Egg of Time achievements"
+                               : ch[row] == CH_LOGOUT ? "Log out"
+                               : cheevos_state() == CHEEVOS_LOGGING_IN ? "Logging in..."
+                                                                       : "Log in");
++#endif
+         }
+         return r;
+     }
+@@ -895,7 +951,11 @@ int sysmenu_question(const char **lines, int max, int *yes_chosen) {
+         return 2;
+     }
+     if (reset_asked && cheevos_page) {
++#ifdef EGG_PS5
++        lines[0] = "Reset all unlocked trophies?";
++#else
+         lines[0] = ui_text("Reset all Egg of Time achievements?");
++#endif
+         return 1;
+     }
+     return 0;
+diff --git a/runtime/touch_menu.c b/runtime/touch_menu.c
+index 329eb86..57d3359 100644
+--- a/runtime/touch_menu.c
++++ b/runtime/touch_menu.c
+@@ -224,12 +224,30 @@ static void draw_row(int id, const SmRow *r, int rw, int x, int y) {
+         return;
+     }
+     case SM_ROW_ACHIEVEMENT: {
++#ifdef EGG_PS5
++        uint32_t tc = UI_WHITE;
++        if (!SDL_strcmp(r->value, "Platinum")) tc = r->unlocked ? 0xFFFFE880u : 0xFF998C4Du;
++        else if (!SDL_strcmp(r->value, "Gold")) tc = r->unlocked ? 0xFF3FD2FFu : 0xFF287C99u;
++        else if (!SDL_strcmp(r->value, "Silver")) tc = r->unlocked ? 0xFFE0D4C8u : 0xFF888078u;
++        else if (!SDL_strcmp(r->value, "Bronze")) tc = r->unlocked ? 0xFF488AD8u : 0xFF2E5480u;
++        for (int py = 2; py < rh - 2; py++) {
++            scratch[py * rw + 1] = tc;
++            scratch[py * rw + 2] = tc;
++        }
++        badge(scratch, rw, r->badge, r->grey, 4, 3);
++        int tx = BADGE + 9, rwid = ui_text_width(r->value);
++        uint32_t c = r->unlocked ? (r->lit ? UI_YELLOW : UI_WHITE) : (r->lit ? UI_WHITE : UI_GREY);
++        text(scratch, rw, r->title, tx, 5, rw - tx - rwid - 12, c);
++        ui_draw_text_in(scratch, rw, r->value, rw - rwid - 6, 5, tc);
++        text(scratch, rw, r->value2, tx, 19, rw - tx - 6, r->lit ? UI_WHITE : UI_GREY);
++#else
+         badge(scratch, rw, r->badge, r->grey, 3, 3);
+         int tx = BADGE + 8, rwid = ui_text_width(r->value);
+         uint32_t c = r->unlocked ? (r->lit ? UI_YELLOW : UI_WHITE) : (r->lit ? UI_WHITE : UI_GREY);
+         text(scratch, rw, r->title, tx, 5, rw - tx - rwid - 12, c);
+         ui_draw_text_in(scratch, rw, r->value, rw - rwid - 6, 5, c);
+         text(scratch, rw, r->value2, tx, 19, rw - tx - 6, r->lit ? UI_WHITE : UI_GREY);
++#endif
+         break;
+     }
+     default: { /* an action: its value, and an arrow */
