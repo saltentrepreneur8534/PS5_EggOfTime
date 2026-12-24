@@ -2,6 +2,24 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.3.0] — 2026-12-24
+
+### Added
+* **Multi-threaded Zen 2 `xBRZ 4x` real-time upscaling:** Integrated Zenju's **xBRZ 1.9** (`libxbrz.a`) with a 4-thread `pthread` pool, `ABGR8888` channel order, alpha-aware blending on sprite/UI layers (with empty-row fast-skip), and opaque `0xFF` alpha preservation. Added **`xBRZ 4x`** to **System Settings → Graphics filter** (default on fresh installs) and upgraded the single-screen world map to 4× xBRZ.
+* **FFmpeg 8.1.4 media playback (`EGG_MEDIA=ON`):** Cross-compiled minimal LGPLv2.1 static Zen 2 libraries (`libavformat`, `libavcodec`, `libavutil`, `libswscale`, `libswresample`) with `nasm` x86-64 AVX2/SSE SIMD and 6-thread video decoding. Unlocks 1080p/4K H.264 & H.265 MP4 replacement cutscenes (`/data/eggoftime/mods/cutscenes/`), Steam 1080p HD cutscenes/audio, and custom music/SFX mods (`/data/eggoftime/mods/music/` & `sounds/`).
+* **PS5 Steam auto-connect folder:** Pre-creates `/data/eggoftime/steam/` on startup and automatically connects `resources.bin` + `001.dat`–`008.dat` when present.
+* **Complete license bundling:** Added `FFmpeg-LGPL-2.1.txt` and `xBRZ-License.txt` to the repository, Builder Kit, and built `dist/PPSA99395/licenses/`.
+
+### Fixed
+* **PS5 "Connect Steam version" crash:** Replaced the unsupported desktop `SDL_ShowOpenFolderDialog()` call under `#ifdef EGG_PS5` with a direct scan of `/data/eggoftime/steam/` and updated the in-game menu labels and status toasts for PS5.
+* **Clean-room kit hygiene:** Guarded `package-builder-kit.sh` against stale `media_stubs.c.o` objects and removed separate `patches/` staging so everything ships in one all-in-one Builder Kit.
+
+### Verification
+* **Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-v0.3.0.zip` (`103.4 MiB`)
+* **SHA-256:** `4ece7bda3666d541ef57b65552beee0cf7744398ac561bae223536a28f70fbe0`
+
+---
+
 ## [v0.2.0] — 2026-12-24
 
 ### Added

@@ -13,6 +13,8 @@ vulkan=${PS5_VULKAN_DIR:-$root/../PS5_Vulkan}
 sdk="$vulkan/.deps/native/ps5-payload-sdk"
 radv="$vulkan/.deps/native/radv-release"
 game_build="$root/build/game"
+ffmpeg="${FFMPEG_DIR:-$root/.deps/ffmpeg-ps5}"
+xbrz="${XBRZ_DIR:-$root/.deps/xbrz-ps5}"
 
 kit_name="PS5_EggOfTime-BuilderKit-v${version}"
 stage="$root/build/kit-stage/$kit_name"
@@ -28,6 +30,12 @@ for req in \
     "$game_build/libps5_platform.a" \
     "$game_build/_deps/sdl3-build/libSDL3.a" \
     "$game_build/librl_achievements.a" \
+    "$ffmpeg/lib/libavformat.a" \
+    "$ffmpeg/lib/libavcodec.a" \
+    "$ffmpeg/lib/libswscale.a" \
+    "$ffmpeg/lib/libswresample.a" \
+    "$ffmpeg/lib/libavutil.a" \
+    "$xbrz/lib/libxbrz.a" \
     "$ps5/sce_sys/icon0.png" \
     "$ps5/sce_sys/pic0.dds" \
     "$ps5/sce_sys/pic1.dds"; do
@@ -40,6 +48,7 @@ mkdir -p \
     "$stage/tools/recomp" \
     "$stage/include/runtime/third_party" \
     "$stage/prebuilt/runtime" \
+    "$stage/prebuilt/ffmpeg" \
     "$stage/ps5/tools" \
     "$stage/ps5/stubs" \
     "$stage/ps5/sce_sys" \
@@ -64,17 +73,22 @@ cp "$egg"/runtime/third_party/*.h "$stage/include/runtime/third_party/" 2>/dev/n
 
 # 3. Non-copyrighted prebuilt runtime objects & libraries (verified zero gen/ dependency)
 cp "$game_build"/CMakeFiles/eggoftime.dir/runtime/*.o "$stage/prebuilt/runtime/"
+rm -f "$stage/prebuilt/runtime/media_stubs.c.o"
+for req_obj in movie.c.o music.c.o sound_mod.c.o display.c.o; do
+    [[ -f "$stage/prebuilt/runtime/$req_obj" ]] || { echo "missing runtime object: $req_obj" >&2; exit 2; }
+done
 cp "$game_build/libps5_platform.a" "$stage/prebuilt/"
 cp "$game_build/_deps/sdl3-build/libSDL3.a" "$stage/prebuilt/"
 cp "$game_build/librl_achievements.a" "$stage/prebuilt/"
+cp "$xbrz/lib/libxbrz.a" "$stage/prebuilt/"
+cp "$ffmpeg/lib/libavformat.a" "$ffmpeg/lib/libavcodec.a" "$ffmpeg/lib/libswscale.a" \
+   "$ffmpeg/lib/libswresample.a" "$ffmpeg/lib/libavutil.a" "$stage/prebuilt/ffmpeg/"
 
 # 4. PS5_EggOfTime link tools, stubs & original metadata/icon
 cp "$ps5/tools/link-title.sh" "$ps5/tools/cc-init-array.sh" "$stage/ps5/tools/"
 cp "$ps5/stubs/libSceMouse_stub.c" "$stage/ps5/stubs/"
 cp "$ps5/sce_sys/param.json" "$ps5/sce_sys/icon0.png" "$stage/ps5/sce_sys/"
 for f in pic0.dds pic1.dds; do [ -f "$ps5/sce_sys/$f" ] && cp "$ps5/sce_sys/$f" "$stage/ps5/sce_sys/"; done
-mkdir -p "$stage/patches"
-[ -d "$root/patches" ] && cp -r "$root/patches/." "$stage/patches/"
 
 # 5. Minimal PS5_Vulkan + RADV + SDK subset needed to compile gen/*.c and sign eboot.bin
 cp "$vulkan/LICENSE" "$stage/toolchain/vulkan/"
@@ -107,10 +121,14 @@ End users supply their own legally dumped Chrono Trigger DS ROM to build PPSA993
 
 Source Provenance:
 - PS5_EggOfTime (GPL-3.0-or-later):
-  https://github.com/SaltEntrepreneur8534/PS5_EggOfTime
+  https://github.com/saltentrepreneur8534/PS5_EggOfTime
 - Egg of Time (MIT, with ps5/patches/egg-of-time.patch):
   https://github.com/power-pudu/egg-of-time
   commit: $(git -C "$egg" rev-parse HEAD)
+- xBRZ 1.9 (GPL-3.0, Zenju - 4x pixel-art upscaler for PS5):
+  https://sourceforge.net/projects/xbrz/
+- FFmpeg 8.1.4 (LGPL-2.1-or-later, minimal Zen 2 static build for cutscenes/audio):
+  https://ffmpeg.org/
 - SDL3 (Zlib, with PS5 drivers from PS5_DevilutionX):
   https://github.com/libsdl-org/SDL
   tag: $(sed -n 's/^tag=//p' "$ps5/tools/setup-sdl.sh")
@@ -223,7 +241,7 @@ set -euo pipefail
 src="$1"
 base=$(basename "$src")
 CFLAGS=(
-    -DEGG_PS5=1 -DEGG_SINGLE_SCREEN=1 -DRT_GAME_LIB -D_longjmp=longjmp -D_setjmp=setjmp
+    -DEGG_PS5=1 -DEGG_MEDIA=1 -DEGG_SINGLE_SCREEN=1 -DRT_GAME_LIB -D_longjmp=longjmp -D_setjmp=setjmp
     -DNDEBUG -std=c11 -fPIC -g1 -ffunction-sections -fdata-sections -fno-omit-frame-pointer
     -march=znver2 -O1 -w -fwrapv
     "-I$KIT/include/runtime" "-I$WORK/gen"
@@ -244,7 +262,10 @@ while IFS= read -r f; do RT_OBJS+=("$f"); done < <(find "$KIT/prebuilt/runtime" 
 LINK_ARGS=(
     --whole-archive "$KIT/prebuilt/libps5_platform.a" --no-whole-archive
     "${GEN_OBJS[@]}" "${RT_OBJS[@]}"
-    "$KIT/prebuilt/libSDL3.a" "$KIT/prebuilt/librl_achievements.a"
+    "$KIT/prebuilt/libSDL3.a" "$KIT/prebuilt/librl_achievements.a" "$KIT/prebuilt/libxbrz.a"
+    "$KIT/prebuilt/ffmpeg/libavformat.a" "$KIT/prebuilt/ffmpeg/libavcodec.a"
+    "$KIT/prebuilt/ffmpeg/libswscale.a" "$KIT/prebuilt/ffmpeg/libswresample.a"
+    "$KIT/prebuilt/ffmpeg/libavutil.a"
 )
 bash "$KIT/ps5/tools/link-title.sh" "$WORK/link" "$VULKAN" "$SDK" "${LINK_ARGS[@]}"
 

@@ -32,6 +32,7 @@ __attribute__((constructor)) static void ps5_startup(void) {
     mkdir("/data/eggoftime/rom", 0777);
     mkdir("/data/eggoftime/saves", 0777);
     mkdir("/data/eggoftime/mods", 0777);
+    mkdir("/data/eggoftime/steam", 0777);
 
     load_env_file("/app0/env.txt");
     load_env_file("/data/eggoftime/env.txt");

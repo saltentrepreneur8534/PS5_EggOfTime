@@ -1,6 +1,6 @@
 # Licensing & Third-Party Notices
 
-**PS5_EggOfTime** (`PPSA99395`) is distributed as a whole under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)** because it links against `GPL-3.0` PS5 toolchain, runtime, and payload SDK components. Individual components retain their original upstream licenses as summarized below.
+**PS5_EggOfTime** (`PPSA99395`) is distributed as a whole under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)** because it links against `GPL-3.0` PS5 toolchain, runtime, upscaler, and payload SDK components. Individual components retain their original upstream licenses as summarized below.
 
 Full license texts are bundled in `licenses/` (and copied into every built `dist/PPSA99395/licenses/` package).
 
@@ -10,6 +10,8 @@ Full license texts are bundled in `licenses/` (and copied into every built `dist
 | :--- | :--- | :--- | :--- |
 | **PS5_EggOfTime** (wrapper, patches, Builder Kit scripts) | `saltentrepreneur8534` | GPL-3.0-or-later | `LICENSE` / `licenses/GPL-3.0.txt` |
 | **Egg of Time** (recompiler, DS runtime, `minicoro`, `stb_truetype`) | [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) | MIT (third-party headers MIT / Public Domain) | `licenses/EggOfTime-LICENSE.md` |
+| **xBRZ 1.9** (`libxbrz.a` 4× pixel-art upscaler) | [Zenju](https://sourceforge.net/projects/xbrz/) | GPL-3.0 | `licenses/xBRZ-License.txt` |
+| **FFmpeg 8.1.4** (`libavformat`, `libavcodec`, `libavutil`, `libswscale`, `libswresample`) | [FFmpeg Developers](https://ffmpeg.org/) | LGPL-2.1-or-later | `licenses/FFmpeg-LGPL-2.1.txt` |
 | **PixelMplus10** (Japanese UI glyphs) | M+ FONTS PROJECT (Copyright 2002–2013) | Free Software / M+ Font License | `licenses/EggOfTime-LICENSE.md` |
 | **Fusion Pixel Font 10px** (CJK UI glyphs) | TakWolf (with Ark Pixel Font, BoutiqueBitmap9x9, Galmuri) | SIL Open Font License 1.1 | `licenses/fusion-pixel-font.txt` |
 | **dsd** (Nintendo DS ROM extractor) | [AetiasHax/ds-decomp](https://github.com/AetiasHax/ds-decomp) | MIT | `licenses/MIT.txt` |

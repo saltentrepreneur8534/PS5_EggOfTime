@@ -64,6 +64,148 @@ index 46a951c..0f2c6b3 100644
      memcpy(rt_rom.code, rt_rom.data + 0x0C, 4);
      rt_rom.code[4] = 0;
      return 1;
+diff --git a/runtime/display.c b/runtime/display.c
+index 9372515..38fc582 100644
+--- a/runtime/display.c
++++ b/runtime/display.c
+@@ -45,6 +45,9 @@
+ #include "steam_edges.h"
+ #include "steam_presence.h"
+ #include "shader.h"
++#ifdef EGG_PS5
++#include "ps5_xbrz.h"
++#endif
+ #include "single_screen.h"
+ #include "system_menu.h"
+ #include "ui_font.h"
+@@ -76,7 +79,11 @@ enum { LAYOUT_TOP, LAYOUT_STACKED, LAYOUT_SIDE, LAYOUT_PORTRAIT, LAYOUT_COUNT };
+ #define LAYOUT_CHOICES LAYOUT_PORTRAIT /* Portrait turns a phone upright: Android's alone */
+ #endif
+ enum { WINDOW_WINDOWED, WINDOW_BORDERLESS, WINDOW_FULLSCREEN };
++#ifdef EGG_PS5
++enum { FILTER_PIXEL, FILTER_SHARP, FILTER_SMOOTH, FILTER_XBRZ, FILTER_LCD };
++#else
+ enum { FILTER_PIXEL, FILTER_SHARP, FILTER_SMOOTH, FILTER_LCD };
++#endif
+ enum { ASPECT_ORIGINAL, ASPECT_5_3, ASPECT_16_9 };
+ static const char *const layout_names[LAYOUT_COUNT] = {"top", "stacked", "side", "portrait"};
+ static const char *const layout_labels[LAYOUT_COUNT] = {"Top screen only", "Screens stacked", "Screens side by side", "Portrait"};
+@@ -116,8 +123,13 @@ static const char *const second_labels[] = {"Auto", "Bottom screen", "Game (TV)"
+ #endif
+ static const char *const yesno_names[] = {"no", "yes"};
+ static const char *const yesno_labels[] = {"No", "Yes"};
++#ifdef EGG_PS5
++static const char *const filter_names[] = {"pixel", "sharp", "smooth", "xbrz", "lcd"};
++static const char *const filter_labels[] = {"Off (Pixel)", "Sharp", "Smooth", "xBRZ 4x", "LCD (DS)"};
++#else
+ static const char *const filter_names[] = {"pixel", "sharp", "smooth", "lcd"};
+ static const char *const filter_labels[] = {"Off (Pixel)", "Sharp", "Smooth", "LCD (DS)"};
++#endif
+ static const char *const color_names[] = {"ds", "light", "moderate", "strong"};
+ static const char *const color_labels[] = {"Original (DS)", "SNES light", "SNES moderate", "SNES strong"};
+ /* SNES gamma: the DS version's palette was brightened for the DS screen, so on a PC display it looks washed out.
+@@ -189,7 +201,11 @@ static Setting settings[SET_COUNT] = {
+ #else
+     [SET_FRAMESKIP] = {"frameskip", "Frame skip", 5, 0, frameskip_names, frameskip_labels},
+ #endif
++#ifdef EGG_PS5
++    [SET_FILTER] = {"filter", "Graphics filter", 5, FILTER_XBRZ, filter_names, filter_labels},
++#else
+     [SET_FILTER] = {"filter", "Graphics filter", 4, FILTER_SHARP, filter_names, filter_labels},
++#endif
+     [SET_SHADER] = {"shader", "Shader", 1, 0, off_names, NULL}, /* the list: list_shaders */
+     [SET_COLOR] = {"color", "Color", 4, 1, color_names, color_labels},
+     [SET_MODS] = {"mods", "Mods", 2, 1, onoff_names, onoff_labels}, /* replacement cutscenes and music (movie.c, music.c) */
+@@ -1136,12 +1152,25 @@ static void upload(View *v, int tex, const uint32_t *px, int shown) {
+         px = clear;
+     }
+     SDL_UpdateTexture(v->native[tex], &(SDL_Rect){0, 0, w, h}, px, w * 4);
+-    if (SETTING(SET_FILTER) == FILTER_SMOOTH) {
++#ifdef EGG_PS5
++    if (SETTING(SET_FILTER) == FILTER_XBRZ || (SETTING(SET_FILTER) != FILTER_SMOOTH && tex == 2 && ss_in_map_view())) {
++        ps5_xbrz_scale4(px, w, h, scaled, tex >= 2);
++        SDL_UpdateTexture(v->smooth[tex], &(SDL_Rect){0, 0, w * SMOOTH_SCALE, h * SMOOTH_SCALE}, scaled,
++                          w * SMOOTH_SCALE * 4);
++    } else if (SETTING(SET_FILTER) == FILTER_SMOOTH) {
+         scale2x(px, w, h, scale2x_tmp);
+         scale2x(scale2x_tmp, w * 2, h * 2, scaled);
+         SDL_UpdateTexture(v->smooth[tex], &(SDL_Rect){0, 0, w * SMOOTH_SCALE, h * SMOOTH_SCALE}, scaled,
+                           w * SMOOTH_SCALE * 4);
+     }
++#else
++    if (SETTING(SET_FILTER) == FILTER_SMOOTH || (tex == 2 && ss_in_map_view())) {
++        scale2x(px, w, h, scale2x_tmp);
++        scale2x(scale2x_tmp, w * 2, h * 2, scaled);
++        SDL_UpdateTexture(v->smooth[tex], &(SDL_Rect){0, 0, w * SMOOTH_SCALE, h * SMOOTH_SCALE}, scaled,
++                          w * SMOOTH_SCALE * 4);
++    }
++#endif
+ }
+ 
+ /* LCD (DS) filter: the DS screen's pixel grid, after Gigaherz's lcd3x shader (public domain): within each
+@@ -1220,7 +1249,11 @@ static int draw_shaded(const SDL_FRect *shown, const int *screens, int nshown, i
+ 
+ /* Draws part s (native pixels) of screen `tex` at d: the screen, then its HD art over it. */
+ static void draw_tex(const View *v, int tex, SDL_FRect s, SDL_FRect d) {
+-    int k = !view_shader(v) && SETTING(SET_FILTER) == FILTER_SMOOTH ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
++#ifdef EGG_PS5
++    int k = !view_shader(v) && (SETTING(SET_FILTER) == FILTER_SMOOTH || SETTING(SET_FILTER) == FILTER_XBRZ || (tex == 2 && ss_in_map_view())) ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
++#else
++    int k = !view_shader(v) && (SETTING(SET_FILTER) == FILTER_SMOOTH || (tex == 2 && ss_in_map_view())) ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
++#endif
+     SDL_RenderTexture(v->ren, k > 1 ? v->smooth[tex] : v->native[tex], &(SDL_FRect){s.x * k, s.y * k, s.w * k, s.h * k}, &d);
+     if (hk) SDL_RenderTexture(v->ren, v->hd_tex[tex], &(SDL_FRect){s.x * hk, s.y * hk, s.w * hk, s.h * hk}, &d);
+ }
+@@ -1364,6 +1397,8 @@ void display_steam_pick(void) {
+     pick_open = 1;
+ #ifdef __ANDROID__
+     android_pick_folder();
++#elif defined(EGG_PS5)
++    steam_folder_chosen(NULL, (const char *const[]){"/data/eggoftime/steam", NULL}, 0);
+ #else
+     SDL_ShowOpenFolderDialog(steam_folder_chosen, NULL, primary.win, steam_path[0] ? steam_path : NULL, false);
+ #endif
+@@ -1523,6 +1558,13 @@ int display_init(void) {
+             if (fps_values[i] == fps) SETTING(SET_FRAMERATE) = i;
+         rt_log("display: screen up to %d Hz, framerate %d", hz, fps);
+     }
++#endif
++#ifdef EGG_PS5
++    if (!steam_path[0]) {
++        SDL_PathInfo st_info;
++        if (SDL_GetPathInfo("/data/eggoftime/steam/resources.bin", &st_info) && st_info.type == SDL_PATHTYPE_FILE)
++            snprintf(steam_path, sizeof steam_path, "/data/eggoftime/steam");
++    }
+ #endif
+     se_init(steam_path); /* the Steam copy: the menu lists its settings */
+     list_steam_languages();
+@@ -1608,7 +1650,14 @@ static void submit_second(const uint32_t *bottom) {
+     static size_t hd_have;
+     int filter = SETTING(SET_FILTER), w = SCREEN_W, h = SCREEN_H;
+     const uint32_t *px = color_corrected(bottom, w, h), *base = px;
++#ifdef EGG_PS5
++    if (filter == FILTER_XBRZ) {
++        ps5_xbrz_scale4(px, w, h, scaled, 0);
++        base = scaled, w *= SMOOTH_SCALE, h *= SMOOTH_SCALE;
++    } else if (filter == FILTER_SMOOTH) { /* as the main window's smooth texture */
++#else
+     if (filter == FILTER_SMOOTH) { /* as the main window's smooth texture */
++#endif
+         scale2x(px, w, h, scale2x_tmp);
+         scale2x(scale2x_tmp, w * 2, h * 2, scaled);
+         base = scaled, w *= SMOOTH_SCALE, h *= SMOOTH_SCALE;
+@@ -1627,7 +1676,11 @@ static void submit_second(const uint32_t *bottom) {
+         }
+     }
+     /* Sharp and LCD: the Internal resolution, Auto for this display's own size (internal_scale) */
++#ifdef EGG_PS5
++    int enlarge = filter == FILTER_PIXEL ? 0 : (filter == FILTER_SMOOTH || filter == FILTER_XBRZ) ? 1 : SETTING(SET_RESOLUTION) ? SETTING(SET_RESOLUTION) : SD_AUTO;
++#else
+     int enlarge = filter == FILTER_PIXEL ? 0 : filter == FILTER_SMOOTH ? 1 : SETTING(SET_RESOLUTION) ? SETTING(SET_RESOLUTION) : SD_AUTO;
++#endif
+     second_display_submit(base, w, h, enlarge, hd, k, part, filter == FILTER_LCD);
+     reupload_second = 0;
+ }
 diff --git a/runtime/game_build.c b/runtime/game_build.c
 index dc6bf69..b5fd68b 100644
 --- a/runtime/game_build.c
@@ -98,6 +240,22 @@ index d33d22b..1e113f0 100644
      const char *base = SDL_GetBasePath();
      snprintf(install_dir, sizeof install_dir, "%s", base ? base : "");
      snprintf(data_dir, sizeof data_dir, "%s", install_dir);
+diff --git a/runtime/movie.c b/runtime/movie.c
+index 98675bb..ce3a0c4 100644
+--- a/runtime/movie.c
++++ b/runtime/movie.c
+@@ -264,7 +264,11 @@ static AVCodecContext *open_decoder(Player *p, int stream, int video) {
+             c->hw_device_ctx = av_buffer_ref(p->hw_device);
+             c->get_format = get_format;
+         } else {
++#ifdef EGG_PS5
++            c->thread_count = 6; /* Zen 2: fast multi-core decode within console RAM budget */
++#else
+             c->thread_count = 0; /* one per core */
++#endif
+         }
+     }
+     if (avcodec_open2(c, codec, NULL) < 0) avcodec_free_context(&c);
 diff --git a/runtime/resume.c b/runtime/resume.c
 index 2007524..6db3a4b 100644
 --- a/runtime/resume.c
@@ -138,3 +296,84 @@ index 266a8d1..885a780 100644
      static char why[512];
      ElfLib *lib = elf_load(path, runtime_symbol, why, sizeof why);
      if (!lib) {
+diff --git a/runtime/single_screen.c b/runtime/single_screen.c
+index 2d4fb38..7634517 100644
+--- a/runtime/single_screen.c
++++ b/runtime/single_screen.c
+@@ -2611,7 +2611,7 @@ int ss_bottom_shift(int *rows) {
+     return ss_enabled() && current().kind == SCENE_AGES ? AGES_SHIFT : 0;
+ }
+ 
+-static SDL_AtomicInt menu_place, minimap_rows;
++static SDL_AtomicInt menu_place, minimap_rows, map_view_on;
+ 
+ int ss_menu_place(void) { return SDL_GetAtomicInt(&menu_place); }
+ static SDL_AtomicInt pad_wanted, battle_ui_wanted, battle_results;
+@@ -2636,6 +2636,7 @@ int ss_select_opens_menu(void) {
+     return !ss_enabled() ? 0 : sc.kind == SCENE_SETTINGS ? SS_SELECT_NEW_GAME : sc.kind == SCENE_OPTIONS ? SS_SELECT_MENU : 0;
+ }
+ int ss_minimap_rows(void) { return SDL_GetAtomicInt(&minimap_rows); }
++int ss_in_map_view(void) { return SDL_GetAtomicInt(&map_view_on); }
+ 
+ /* The map panel is on the bottom screen: black just outside it, its parchment inside (red over blue whatever the
+  * map, and through a fade until it is nearly black). */
+@@ -2694,6 +2695,7 @@ int ss_compose(uint32_t *main, uint32_t *top, uint32_t *bottom, const uint32_t *
+     int map_ok = ss_enabled() && (sc.kind == SCENE_FIELD || sc.kind == SCENE_OVERWORLD) &&
+                  !rt_overlay_resident(3) /* a battle */ && map_panel_shown(bottom);
+     SDL_SetAtomicInt(&minimap_rows, map_ok ? video_box_top() : 0);
++    SDL_SetAtomicInt(&map_view_on, sc.kind == SCENE_MAP_VIEW);
+     int play = sc.kind == SCENE_FIELD || sc.kind == SCENE_WARP || sc.kind == SCENE_OVERWORLD || sc.kind == SCENE_RACE ||
+                sc.kind == SCENE_EPOCH_RIDE || sc.kind == SCENE_LAVOS_FALL;
+     uint32_t cfg = rt_r32(CONFIG);
+diff --git a/runtime/single_screen.h b/runtime/single_screen.h
+index c33af0d..d9da2b9 100644
+--- a/runtime/single_screen.h
++++ b/runtime/single_screen.h
+@@ -63,6 +63,7 @@ int ss_battle_results(void);
+  * map panel. Any thread: the rows at the top of the main screen the map may cover now (0: it is not shown). */
+ enum { SS_MAP_X = 26, SS_MAP_Y = 26, SS_MAP_W = 204, SS_MAP_H = 140 };
+ int ss_minimap_rows(void);
++int ss_in_map_view(void);
+ /* Builds the main screen from both screens of a finished frame (each 256x192 ABGR8888) and the top screen
+  * with its widescreen margins (wide_w columns), and the bottom screen with sprites moved and the same margins
+  * (ss_bottom_shift; NULL when not drawn) with which of its pixels are sprites; returns the main screen's width
+diff --git a/runtime/system_menu.c b/runtime/system_menu.c
+index 8585c78..e2d29fb 100644
+--- a/runtime/system_menu.c
++++ b/runtime/system_menu.c
+@@ -106,7 +106,11 @@ static const char *const descriptions[ROW_COUNT] = {
+     [SET_STEAM_TEXT] = "Steam release's text. Applies at next start.",
+     [SET_STEAM_LANG] = "Steam text language. Applies at next start.",
+     [ROW_STEAM] = "Use your copy of the Steam release.",
++#ifdef EGG_PS5
++    [ROW_STEAM_PATH] = "Place Steam files in /data/eggoftime/steam/",
++#else
+     [ROW_STEAM_PATH] = "Where the Steam release's resources.bin is.",
++#endif
+     [SET_MINIMAP] = "The bottom screen's map, at the top left.",
+     [SET_MINIMAP_SIZE] = "How much of the screen the map takes.",
+     [SET_MINIMAP_BG] = "Behind the map: its parchment or a shadow.",
+@@ -534,7 +538,11 @@ uint32_t sysmenu_input(uint32_t keys) {
+     }
+     int ok;
+     if (display_steam_picked(&ok)) {
++#ifdef EGG_PS5
++        display_message(ok ? "Steam version connected (/data/eggoftime/steam)" : "No resources.bin in /data/eggoftime/steam", 3500);
++#else
+         display_message(ui_text(ok ? "Steam version connected" : "No Steam resources.bin there"), 3000);
++#endif
+         if (ok) rt_menu_cursor_sound();
+     }
+     int was = cursor_at();
+@@ -618,7 +626,11 @@ static const char *row_value(int i, int w) {
+     int done, total;
+     float share;
+     if (i == ROW_STEAM || i == ROW_AUDIO) return ui_text("{A} Go to Config");
++#ifdef EGG_PS5
++    if (i == ROW_STEAM_PATH) return fit(se_available() ? "Connected!" : "{A} Scan folder", w);
++#else
+     if (i == ROW_STEAM_PATH) return fit(ui_text(se_available() ? "Connected!" : "{A} Search folder"), w);
++#endif
+     if (i == ROW_CONTROLS) return ui_text("{A} change");
+     if (i == ROW_CHEATS) { /* On while any cheat is */
+         int on = 0;

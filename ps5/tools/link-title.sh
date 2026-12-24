@@ -184,6 +184,6 @@ elif [[ -f $root/../egg-of-time/LICENSE.md ]]; then
     cp "$root/../egg-of-time/LICENSE.md" "$app/licenses/EggOfTime-LICENSE.md"
 fi
 cp "$vulkan/LICENSE" "$app/licenses/PS5_Vulkan-LICENSE.txt"
-for extra_lic in GPL-3.0.txt MIT.txt Zlib.txt LICENSING.md fusion-pixel-font.txt; do
+for extra_lic in GPL-3.0.txt MIT.txt Zlib.txt LICENSING.md fusion-pixel-font.txt FFmpeg-LGPL-2.1.txt xBRZ-License.txt; do
     [[ -f $root/licenses/$extra_lic ]] && cp "$root/licenses/$extra_lic" "$app/licenses/$extra_lic"
 done

@@ -1,6 +1,6 @@
 # Egg of Time — Unofficial PlayStation 5 Port (`PPSA99395`)
 
-An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) (the native C11/SDL3 static recompilation of *Chrono Trigger* for Nintendo DS), powered by [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (Mesa/RADV) and [griches/PS5_DevilutionX](https://github.com/griches/PS5_DevilutionX)'s PS5 SDL3 platform layer.
+An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) (the native C11/SDL3 static recompilation of *Chrono Trigger* for Nintendo DS), powered by [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (Mesa/RADV), [griches/PS5_DevilutionX](https://github.com/griches/PS5_DevilutionX)'s PS5 SDL3 platform layer, **xBRZ 1.9**, and **FFmpeg 8.1.4**.
 
 > **Legal Notice:** No ROMs, copyrighted game assets, extracted game data, generated game C code, or prebuilt `eboot.bin` binaries are included in this repository or its releases. You must supply your own legally dumped *Chrono Trigger* DS ROM (`YQUE` USA, `YQUP` Europe, or `YQUJ` Japan) to build your own PS5 package locally.
 >
@@ -8,21 +8,25 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
 
 ---
 
-## Features & Status (`v0.2.0`)
+## Features & Status (`v0.3.0`)
 
 * **Native PS5 execution:** Compiled for AMD Zen 2 (`-march=znver2`) using Mesa RADV Vulkan and patched SDL3.
-* **Single-screen presentation:** Boots into the classic SNES-style single-screen layout (`EGG_SINGLE_SCREEN=ON`), with two-pass **4× Scale2x** upscaling for crisp single-screen world maps.
-* **Built-in anime cutscenes:** Original Nintendo DS Mobiclip cutscenes play out of the box.
+* **Built-in 4× xBRZ real-time upscaling (`xBRZ 4x`):** Multi-threaded Zen 2 **xBRZ 1.9** scaler with alpha-aware `ABGR8888` sprite/UI blending, enabled by default on fresh installs and selectable anytime under **System Settings → Graphics filter** (`Off (Pixel)`, `Sharp`, `Smooth` [4× Scale2x], `xBRZ 4x`, `LCD (DS)`). Also powers the crisp single-screen world map.
+* **High-resolution cutscenes & custom audio (`EGG_MEDIA=ON`):** Powered by a minimal Zen 2 AVX2 static build of **FFmpeg 8.1.4** (6 decode threads):
+  * **4K/1080p MP4 replacement cutscenes:** Drop H.264 or H.265 `.mp4` files (`op_ds.mp4`, `m1_ds.mp4`–`m7_ds.mp4`, `enosp1_ds.mp4`, `enosp2_ds.mp4`) into `/data/eggoftime/mods/cutscenes/`.
+  * **Steam HD cutscenes, audio & extended rooms:** Drop your own Steam copy's `resources.bin` and `001.dat`–`008.dat` into `/data/eggoftime/steam/` — auto-detected on boot or scanned safely via **System Settings → Connect Steam version** (no desktop folder-picker crash).
+  * **Custom music & sound mods:** Supports OGG Vorbis, Opus, FLAC, MP3, WAV, M4A/AAC, HCA, and MSU-1 `.pcm` replacements in `/data/eggoftime/mods/music/` and `/data/eggoftime/mods/sounds/`.
+  * **Built-in DS cutscenes:** Original Nintendo DS Mobiclip anime cutscenes continue to play out of the box when no replacement is present.
 * **4K PS5 dashboard artwork:** Custom logo-free `512×512` home-screen icon (`icon0.png`) and `3840×2160` BC7 background art (`pic0.dds` / `pic1.dds`).
-* **Clean read/write storage separation:** The ROM loads read-only from `/app0/rom/CT.nds`, while saves (`.sav`), quick states (`.state`), auto-resume snapshots (`.resume`), settings (`eggoftime.ini`, `controls.ini`), mods (`mods/`), and logs (`eggoftime.log`) are stored in `/data/eggoftime/` so they survive title updates and work on read-only `/app0/` mounts.
+* **Clean read/write storage separation:** The ROM loads read-only from `/app0/rom/CT.nds`, while saves (`.sav`), quick states (`.state`), auto-resume snapshots (`.resume`), settings (`eggoftime.ini`, `controls.ini`), mods (`mods/`), optional Steam files (`steam/`), and logs (`eggoftime.log`) live in `/data/eggoftime/` so they survive title updates and work on read-only `/app0/` mounts.
 * **Hardware tested:** Launch Disc Edition PS5 (FW 13.42) running Y2JB, `kstuff-lite`, `elfldr`, ShadowMountPlus, and PS5Upload.
-* **Planned / Not yet enabled in `v0.2.0`:** External FFmpeg high-resolution cutscene/media packs (`EGG_MEDIA`) and RetroAchievements (`EGG_RETROACHIEVEMENTS`).
+* **Not enabled in `v0.3.0`:** RetroAchievements (`EGG_RETROACHIEVEMENTS=OFF`).
 
 ---
 
-## Quick Build Using the Builder Kit (Recommended — ~1–2 Minutes)
+## Quick Build Using the Builder Kit (Recommended — ~2 Minutes)
 
-The clean-room **Builder Kit** on the [Releases page](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) bundles only open-source, non-copyrighted components (prebuilt runtime objects, patched SDL3, Mesa RADV static driver, `dsd`, and PS5 linker/signing tools) so you only recompile and link your own ROM locally.
+The all-in-one, clean-room **Builder Kit** on the [Releases page](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) bundles only open-source, non-copyrighted components (prebuilt runtime objects, `libxbrz.a`, static FFmpeg 8.1.4 libs, patched SDL3, Mesa RADV static driver, `dsd`, and PS5 linker/signing tools) so you only recompile and link your own ROM locally — no separate patches required.
 
 ### Prerequisites
 
@@ -37,13 +41,13 @@ sudo apt update && sudo apt install -y clang lld llvm python3 unzip
 
 ### Build Steps
 
-1. Download and extract `PS5_EggOfTime-BuilderKit-v0.2.0.zip` from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) and open the extracted folder containing `build.cmd` and `build.sh`.
+1. Download and extract `PS5_EggOfTime-BuilderKit-v0.3.0.zip` from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) and open the extracted folder containing `build.cmd` and `build.sh`.
 2. Run the builder for your platform:
    * **Windows (WSL2):** Place `CT.nds` inside the extracted folder and double-click `build.cmd` (do not drag-and-drop `CT.nds` onto `build.cmd` — it automatically detects `CT.nds` in the folder and runs the WSL2 build).
    * **Linux / WSL2 Terminal:**
 
 ~~~bash
-cd PS5_EggOfTime-BuilderKit-v0.2.0
+cd PS5_EggOfTime-BuilderKit-v0.3.0
 bash build.sh /path/to/CT.nds
 ~~~
 
@@ -72,22 +76,25 @@ ShadowMountPlus holds an active mount lock on `/data/homebrew/PPSA99395/` while 
 1. Close **Egg of Time** completely on your PS5.
 2. Open **ShadowMountPlus** (on-console or at `http://<PS5-IP>:10101`), go to **Library → `PPSA99395`**, run **Uninstall** (clears cached home-screen artwork), and then run **Delete source** to remove the old `/data/homebrew/PPSA99395/` folder.
 3. Upload the newly built `dist/PPSA99395/` folder to `/data/homebrew/PPSA99395/` via PS5Upload or FTP, then remount with ShadowMountPlus.
-4. **Do not delete or overwrite `/data/eggoftime/`** — that directory stores all of your saves, quick states, auto-resume snapshots, settings, and mods.
+4. **Do not delete or overwrite `/data/eggoftime/`** — that directory stores all of your saves, quick states, auto-resume snapshots, settings, mods, and optional Steam files.
+5. *(Upgrading from `v0.1.0`/`v0.2.0`)* Existing `eggoftime.ini` files preserve your previous filter choice — open **System Settings → Graphics filter** and select **`xBRZ 4x`** to enable the new upscaler.
 
 ### PS5 File Locations
 
 * **Title & ROM (read-only):** `/data/homebrew/PPSA99395/` (mounted as `/app0/`)
 * **Saves, States, Settings & Mods (writable):** `/data/eggoftime/` (`saves/CT.sav`, `saves/CT.state`, `saves/CT.resume`, `eggoftime.ini`, `controls.ini`, `eggoftime.log`, `mods/`)
+* **Optional Steam HD Assets (writable):** `/data/eggoftime/steam/` (`resources.bin` + `001.dat`–`008.dat`)
 
 ---
 
 ## Building Everything From Source
 
-If you prefer to compile the full PS5 toolchain, RADV driver, SDL3, and runtime from scratch instead of using the Builder Kit:
+If you prefer to compile the full PS5 toolchain, RADV driver, SDL3, FFmpeg 8.1.4, xBRZ 1.9, and runtime from scratch instead of using the Builder Kit:
 
-1. Build [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (`bash tools/setup-native-dependencies.sh`, `make libc`, `bash tools/build-radv.sh release`), and copy `build/runtime-shim/ps5-native-tool` to `build/host/ps5-native-tool`.
-2. Clone [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) beside this repository, place your verified `CT.nds` at `egg-of-time/rom/CT.nds`, run `dsd rom extract --rom rom/CT.nds --output-path extract`, and apply `ps5/patches/egg-of-time.patch`.
-3. Run `bash ps5/tools/build.sh` inside `PS5_EggOfTime`, then copy `CT.nds` into `dist/PPSA99395/rom/CT.nds`.
+1. Install host tools including `nasm` (for FFmpeg x86-64 AVX2 assembly): `sudo apt install -y clang lld llvm python3 ninja-build cmake nasm`.
+2. Build [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (`bash tools/setup-native-dependencies.sh`, `make libc`, `bash tools/build-radv.sh release`), and copy `build/runtime-shim/ps5-native-tool` to `build/host/ps5-native-tool`.
+3. Clone [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) beside this repository, place your verified `CT.nds` at `egg-of-time/rom/CT.nds`, run `dsd rom extract --rom rom/CT.nds --output-path extract`, and apply `ps5/patches/egg-of-time.patch`.
+4. Run `bash ps5/tools/build.sh` inside `PS5_EggOfTime` (automatically builds SDL3, FFmpeg 8.1.4, and xBRZ 1.9), then copy `CT.nds` into `dist/PPSA99395/rom/CT.nds`.
 
 ---
 
@@ -95,6 +102,7 @@ If you prefer to compile the full PS5 toolchain, RADV driver, SDL3, and runtime 
 
 See [CHANGELOG.md](CHANGELOG.md) and the [Releases page](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) for full details and SHA-256 checksums.
 
+* **`v0.3.0`** — Multi-threaded Zen 2 **xBRZ 4×** real-time pixel-art upscaling, **FFmpeg 8.1.4** (`EGG_MEDIA=ON`) for 4K/1080p MP4 cutscenes and custom music/SFX mods, and crash-free PS5 **Connect Steam version** (`/data/eggoftime/steam/`).
 * **`v0.2.0`** — 4× Scale2x single-screen world map upscaling, 4K BC7 PS5 dashboard art (`pic0.dds` / `pic1.dds`) + updated `512×512` `icon0.png`, and hardened `WSLENV` Windows `build.cmd` launcher.
 * **`v0.1.0`** — Initial PlayStation 5 port (`PPSA99395`), `/app0/` vs. `/data/eggoftime/` storage separation, and clean-room Builder Kit.
 
@@ -102,9 +110,11 @@ See [CHANGELOG.md](CHANGELOG.md) and the [Releases page](https://github.com/salt
 
 ## Credits & Acknowledgements
 
-### Core Port, Recompiler & Toolchain
+### Core Port, Recompiler, Media & Toolchain
 
 * **[power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time)** — *Egg of Time* static recompiler, Nintendo DS runtime, and bundled third-party runtime components (`minicoro`, `stb_truetype`, `PixelMplus10` by M+ FONTS PROJECT, and `Fusion Pixel Font 10px` by TakWolf) (MIT / SIL OFL 1.1)
+* **[xBRZ 1.9 by Zenju](https://sourceforge.net/projects/xbrz/)** — High-quality real-time pixel-art upscaling filter (`xBRZ 4x`) (GPL-3.0)
+* **[FFmpeg 8.1.4](https://ffmpeg.org/)** — Audio/video demuxing, decoding, and resampling (`libavformat`, `libavcodec`, `libavutil`, `libswscale`, `libswresample`) for HD cutscenes and audio mods (LGPL-2.1-or-later)
 * **[AetiasHax/ds-decomp](https://github.com/AetiasHax/ds-decomp)** — `dsd` Nintendo DS ROM extraction and decompilation toolkit
 * **[mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan)** — Native PlayStation 5 Vulkan driver stack, `PS5_Mesa` (RADV), and `PS5_PayloadSDK` fork (GPL-3.0-or-later / MIT)
 * **[Mesa 3D / RADV](https://gitlab.freedesktop.org/mesa/mesa)** — Open-source Vulkan driver for AMD Radeon GPUs (MIT)
