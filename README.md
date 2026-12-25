@@ -17,7 +17,7 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
 
 ---
 
-## Features & Status (`v0.4.0`)
+## Features & Status (`v0.4.1`)
 
 - **Native PS5 execution:** Compiled for AMD Zen 2 (`-march=znver2`) using Mesa RADV Vulkan and patched SDL3.
 - **Built-in offline trophy system (32 trophies + Platinum):** Fully offline, zero-account trophy tracking built directly into **System Settings → Achievements**:
@@ -32,10 +32,10 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
   - **Custom music & sound mods:** Supports OGG Vorbis, Opus, FLAC, MP3, WAV, M4A/AAC, HCA, and MSU-1 `.pcm` replacements in `/data/eggoftime/mods/music/` and `/data/eggoftime/mods/sounds/`.
   - **Built-in DS cutscenes:** Original Nintendo DS Mobiclip anime cutscenes continue to play out of the box when no replacement is present.
 - **4K PS5 dashboard artwork:** Custom logo-free `512×512` home-screen icon (`icon0.png`) and `3840×2160` BC7 background art (`pic0.dds` / `pic1.dds`).
-- **Built-in PS5 diagnostics:** Automatic signal handler writes `/data/eggoftime/crash.log` (signal, faulting address, PIE-relative `rip` offset, frame-pointer backtrace, and last log lines) alongside flushed setting-change traces in `/data/eggoftime/eggoftime.log`.
+- **Built-in PS5 diagnostics:** Automatic signal and `rt_fatal()` handler writes `/data/eggoftime/crash.log` (signal or fatal error, faulting address, PIE-relative `rip` offset, frame-pointer backtrace, and a 48-line log ring buffer with `klog` fallback) alongside flushed setting-change traces in `/data/eggoftime/eggoftime.log`.
 - **Clean read/write storage separation:** The ROM loads read-only from `/app0/rom/CT.nds`, while saves (`.sav`), quick states (`.state`), auto-resume snapshots (`.resume`), offline trophies (`local_achievements.ini`), settings (`eggoftime.ini`, `controls.ini`), mods (`mods/`), optional Steam files (`steam/`), and logs (`eggoftime.log`, `crash.log`) live in `/data/eggoftime/` so they survive title updates and work on read-only `/app0/` mounts.
 - **Hardware tested:** Launch Disc Edition PS5 (FW 13.42) running Y2JB, `kstuff-lite`, `elfldr`, ShadowMountPlus, and PS5Upload.
-- **Not enabled in `v0.4.0`:** Online RetroAchievements (`EGG_RETROACHIEVEMENTS=OFF`) — replaced natively on PS5 by the built-in offline trophy system.
+- **Not enabled in `v0.4.1`:** Online RetroAchievements (`EGG_RETROACHIEVEMENTS=OFF`) — replaced natively on PS5 by the built-in offline trophy system.
 
 ---
 
@@ -56,13 +56,13 @@ sudo apt update && sudo apt install -y clang lld llvm python3 unzip
 
 ### Build Steps
 
-1. Download and extract `PS5_EggOfTime-BuilderKit-v0.4.0.zip` from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) and open the extracted folder containing `build.cmd` and `build.sh`.
+1. Download and extract `PS5_EggOfTime-BuilderKit-v0.4.1.zip` from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) and open the extracted folder containing `build.cmd` and `build.sh`.
 2. Run the builder for your platform:
   - **Windows (WSL2):** Place `CT.nds` inside the extracted folder and double-click `build.cmd` (do not drag-and-drop `CT.nds` onto `build.cmd` — it automatically detects `CT.nds` in the folder and runs the WSL2 build).
   - **Linux / WSL2 Terminal:**
 
 ~~~bash
-cd PS5_EggOfTime-BuilderKit-v0.4.0
+cd PS5_EggOfTime-BuilderKit-v0.4.1
 bash build.sh /path/to/CT.nds
 ~~~
 
@@ -83,6 +83,7 @@ bash build.sh /path/to/CT.nds
 
 3. Open **ShadowMountPlus** to detect and mount `PPSA99395`, then launch **Egg of Time** from the PS5 home screen.
 4. *(First-launch tip)* If the screen stays black on the very first launch while RADV builds initial shaders, close the app and launch it once or twice more.
+5. *(Saves or resume prompt missing after a reboot?)* Make sure **ShadowMountPlus** is actively running with `[FAKELIB]` enabled so `/data` is mounted inside `PPSA99395`'s sandbox. Launching without `/data` mounted temporarily hides `/data/eggoftime/` (your saves are not deleted — reboot, re-run ShadowMountPlus, and relaunch).
 
 ### Updating from an Earlier Version (Preserves Saves & Trophies)
 
@@ -117,6 +118,7 @@ If you prefer to compile the full PS5 toolchain, RADV driver, SDL3, FFmpeg 8.1.4
 
 See [CHANGELOG.md](CHANGELOG.md) and the [Releases page](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) for full details and SHA-256 checksums.
 
+- **`v0.4.1`** — Fixed false trophy unlocks during Time Gate warps and cutscenes, hooked `rt_fatal()` into `/data/eggoftime/crash.log` with a 48-line log ring buffer and `klog` fallback, hardened offline trophy saves, and documented ShadowMountPlus `/data` sandbox mounting.
 - **`v0.4.0`** — Built-in offline PS5 trophy system (32 trophies including exclusive **Master of Time** Platinum, Bronze/Silver/Gold/Platinum tiers & colored banners, ROM-extracted badges, synthesized unlock chimes, clean console Achievements menu) plus automatic `/data/eggoftime/crash.log` & setting-change diagnostics.
 - **`v0.3.0`** — Multi-threaded Zen 2 **xBRZ 4×** real-time pixel-art upscaling, **FFmpeg 8.1.4** (`EGG_MEDIA=ON`) for 4K/1080p MP4 cutscenes and custom music/SFX mods, and crash-free PS5 **Connect Steam version** (`/data/eggoftime/steam/`).
 - **`v0.2.0`** — 4× Scale2x single-screen world map upscaling, 4K BC7 PS5 dashboard art (`pic0.dds` / `pic1.dds`) + updated `512×512` `icon0.png`, and hardened `WSLENV` Windows `build.cmd` launcher.

@@ -2,6 +2,23 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.4.1] — 2026-12-25
+
+### Fixed
+- **Time Gate warp & cutscene false-trophy unlocks (`runtime/local_achievements.c`):** Gated `la_frame()` behind `ss_play_started()`, `!ss_in_warp()`, and `!movie_running()` while clearing `held[]` counters during transitions, preventing transient warp/cutscene memory states (such as Lucca's Telepod → 600 AD transition) from prematurely unlocking trophies. Added unlock memory diagnostics (`bank`, `story`, `endings`) to `eggoftime.log`.
+- **`rt_fatal()` crashlog capture & 48-line ring buffer (`ps5/src/crashlog.c`, `runtime/main.c`):** Added `ps5_crashlog_write_fatal()` so fatal runtime exits write `/data/eggoftime/crash.log` before `exit(1)` (locking `in_crash` against teardown overwrites), expanded `RING_SLOTS` from `8` to `48` so register and return-stack dumps are never truncated, and kept `log_output()` active (logging preserved `errno` to `klog`) even if `/data/eggoftime/eggoftime.log` cannot be opened.
+- **Offline trophy save flushing (`runtime/local_achievements.c`):** Added explicit `fflush()` checking before `fclose()` and `SDL_RenamePath()` when writing `/data/eggoftime/local_achievements.ini`.
+
+### Documentation
+- **ShadowMountPlus `/data` sandbox troubleshooting (`README.md`):** Documented that ShadowMountPlus `[FAKELIB]` must be active to expose `/data/eggoftime/` inside `PPSA99395`'s sandbox so saves, resume snapshots, trophies, and logs persist across reboots.
+
+### Verification
+- **Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-v0.4.1.zip` (`103.4 MiB` / `108430910` bytes)
+- **Builder Kit SHA-256:** `37cc8039adb9ab3f93f29f292e260847b6d8f7f2eec6761eb8ea21a909ca8af5`
+- **Clean-Room Verification:** Isolated `/tmp` extraction + build verified (`eboot.bin` `68370666` bytes, SHA-256 `7435e3b69b1c862b5a6e119f9d40ff757a3f2ce2ba74e612b28c0707d729d39e`); all 71 prebuilt `runtime/*.o` objects confirmed free of `gen/` dependencies via `ninja -t deps`; zero ROMs, generated C files, or binaries in repository or archive.
+
+---
+
 ## [v0.4.0] — 2026-12-24
 
 ### Added

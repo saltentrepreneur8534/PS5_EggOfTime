@@ -7,7 +7,7 @@
 
 __attribute__((weak)) extern const char __ehdr_start[];
 
-#define RING_SLOTS 8
+#define RING_SLOTS 48
 #define RING_LEN   160
 
 static char ring_lines[RING_SLOTS][RING_LEN];
@@ -149,6 +149,29 @@ static void ps5_crash_handler(int sig, siginfo_t *info, void *ctx) {
 
     if (fd >= 0) close(fd);
     _exit(128 + sig);
+}
+
+void ps5_crashlog_write_fatal(const char *msg) {
+    if (in_crash) return;
+    in_crash = 1;
+    int fd = open("/data/eggoftime/crash.log", O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    uint64_t base = (uint64_t)(uintptr_t)__ehdr_start;
+    emit_str(fd, "=== PS5_EggOfTime Fatal Report ===\n");
+    emit_str(fd, "ehdr_base="); emit_hex64(fd, base); emit_str(fd, "\n");
+    if (msg && msg[0]) {
+        emit_str(fd, "fatal: "); emit_str(fd, msg); emit_str(fd, "\n");
+    }
+    emit_str(fd, "--- last log lines ---\n");
+    unsigned total = ring_seq;
+    unsigned count = total < RING_SLOTS ? total : RING_SLOTS;
+    unsigned start = total - count;
+    for (unsigned i = 0; i < count; i++) {
+        const char *l = ring_lines[(start + i) % RING_SLOTS];
+        if (l[0]) {
+            emit_str(fd, "  "); emit_str(fd, l); emit_str(fd, "\n");
+        }
+    }
+    if (fd >= 0) close(fd);
 }
 
 void ps5_crashlog_install(void) {
