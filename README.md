@@ -6,7 +6,8 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
 >
 > This is an **unofficial fan port**, not affiliated with or endorsed by Square Enix, Nintendo, Sony Interactive Entertainment, or `power-pudu`. *Chrono Trigger* is a trademark of Square Enix; *PlayStation*, *PS5*, and *DualSense* are trademarks of Sony Interactive Entertainment Inc. Please do not report PS5 port issues to the upstream *Egg of Time* repository.
 >
-> <img width="3840" height="2160" alt="20261224_081111_00094819" src="https://github.com/user-attachments/assets/7c2917b7-fc9a-4ded-a3d4-5a68ccd90985" />
+>
+<img width="3840" height="2160" alt="20261224_081111_00094819" src="https://github.com/user-attachments/assets/7c2917b7-fc9a-4ded-a3d4-5a68ccd90985" />
 <img width="3840" height="2160" alt="20261224_131027_00273617" src="https://github.com/user-attachments/assets/e36fad29-c8f3-4bb1-8ad4-0c7132284fc0" />
 <img width="3840" height="2160" alt="20261224_131053_00833673" src="https://github.com/user-attachments/assets/564e711c-eab3-43b0-bc87-386f6bb058e6" />
 <img width="3840" height="2160" alt="20261224_130932_00648916" src="https://github.com/user-attachments/assets/5a53c173-0830-417c-8193-cdd575aa63be" />
