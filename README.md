@@ -20,7 +20,7 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
 
 ---
 
-## Features & Status (`v0.4.2`)
+## Features & Status (`v0.4.3`)
 
 - **Native PS5 execution:** Compiled for AMD Zen 2 (`-march=znver2`) using Mesa RADV Vulkan and patched SDL3.
 - **Built-in offline trophy system (32 trophies + Platinum):** Fully offline, zero-account trophy tracking built directly into **System Settings → Achievements**:
@@ -38,39 +38,41 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
 - **Built-in PS5 diagnostics:** Automatic signal and `rt_fatal()` handler writes `/data/eggoftime/crash.log` (signal or fatal error, faulting address, PIE-relative `rip` offset, frame-pointer backtrace, and a 48-line log ring buffer with `klog` fallback) alongside flushed setting-change traces in `/data/eggoftime/eggoftime.log`.
 - **Clean read/write storage separation:** The ROM loads read-only from `/app0/rom/CT.nds`, while saves (`.sav`), quick states (`.state`), auto-resume snapshots (`.resume`), offline trophies (`local_achievements.ini`), settings (`eggoftime.ini`, `controls.ini`), mods (`mods/`), optional Steam files (`steam/`), and logs (`eggoftime.log`, `crash.log`) live in `/data/eggoftime/` so they survive title updates and work on read-only `/app0/` mounts.
 - **Hardware tested:** Launch Disc Edition PS5 (FW 13.42) running Y2JB, `kstuff-lite`, `elfldr`, ShadowMountPlus, and PS5Upload.
-- **Not enabled in `v0.4.2`:** Online RetroAchievements (`EGG_RETROACHIEVEMENTS=OFF`) — replaced natively on PS5 by the built-in offline trophy system.
+- **Not enabled in `v0.4.3`:** Online RetroAchievements (`EGG_RETROACHIEVEMENTS=OFF`) — replaced natively on PS5 by the built-in offline trophy system.
 
 ---
 
 ## Quick Build Using the Builder Kit (Recommended — ~2 Minutes)
 
-The all-in-one, clean-room **Builder Kit** on the [Releases page](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) bundles only open-source, non-copyrighted components (prebuilt runtime objects, `libxbrz.a`, static FFmpeg 8.1.4 libs, patched SDL3, Mesa RADV static driver, `dsd`, and PS5 linker/signing tools) so you only recompile and link your own ROM locally — no separate patches required.
+The clean-room **Builder Kits** on the [Releases page](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) bundle only open-source, non-copyrighted components (prebuilt runtime objects, `libxbrz.a`, static FFmpeg 8.1.4 libs, patched SDL3, Mesa RADV static driver, `dsd`, and PS5 linker/signing tools) so you only recompile and link your own verified *Chrono Trigger* DS ROM (`CT.nds` — USA `YQUE`, Europe `YQUP`, or Japan `YQUJ`) locally.
 
-### Prerequisites
+### Option A: Windows 10/11 (64-bit x64 — Zero Installs Required, Recommended)
 
-- Linux or Windows 10/11 with **WSL2 (Ubuntu)**
-- Install the minimal host build tools inside Ubuntu/WSL2 once:
+No WSL2, Ubuntu, Python, Clang, Visual C++ Redistributable, or Administrator privileges required — everything is bundled and runs natively on Windows (including inside folder paths containing spaces).
 
-~~~bash
-sudo apt update && sudo apt install -y clang lld llvm python3 unzip
-~~~
+1. Download and extract **`PS5_EggOfTime-BuilderKit-Windows-v0.4.3.zip`** from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases).
+2. Place your verified `CT.nds` inside the extracted folder beside `build.cmd`.
+3. Double-click **`build.cmd`** and wait ~2 minutes for **`SUCCESS!`**.
+4. Your ready-to-install PS5 title folder (~211 MiB) is created at `dist\PPSA99395\`.
 
-- Your own verified *Chrono Trigger* DS ROM dump named `CT.nds` (USA `YQUE`, Europe `YQUP`, or Japan `YQUJ`).
+### Option B: Linux / Steam Deck / WSL2 (64-bit x86-64)
 
-### Build Steps
+1. Install the minimal host build tools once:
 
-1. Download and extract `PS5_EggOfTime-BuilderKit-v0.4.2.zip` from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) and open the extracted folder containing `build.cmd` and `build.sh`.
-2. Run the builder for your platform:
-   - **Windows (WSL2):** Place `CT.nds` inside the extracted folder and double-click `build.cmd` (do not drag-and-drop `CT.nds` onto `build.cmd` — it automatically detects `CT.nds` in the folder and runs the WSL2 build).
-   - **Linux / WSL2 Terminal:**
+   ~~~bash
+   sudo apt update && sudo apt install -y clang lld llvm python3 unzip
+   ~~~
 
-     ~~~bash
-     cd PS5_EggOfTime-BuilderKit-v0.4.2
-     bash build.sh /path/to/CT.nds
-     ~~~
+2. Download and extract **`PS5_EggOfTime-BuilderKit-Linux-v0.4.3.zip`** from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) and run:
 
-3. Wait for `Build complete!` (exit code `0`). Your ready-to-install PS5 title folder (~211 MiB) is generated inside `dist/PPSA99395/`.
+   ~~~bash
+   cd PS5_EggOfTime-BuilderKit-Linux-v0.4.3
+   bash build.sh /path/to/CT.nds
+   ~~~
 
+   *(Note: If you prefer launching the Linux kit's `build.cmd` from Windows via WSL2, make sure Ubuntu is your default WSL distro with `wsl --set-default Ubuntu`.)*
+
+3. Wait ~2 minutes for **`SUCCESS!`** Your ready-to-install PS5 title folder (~211 MiB) is created at `dist/PPSA99395/`.
 ---
 
 ## Installing on Your PS5
@@ -121,6 +123,7 @@ If you prefer to compile the full PS5 toolchain, RADV driver, SDL3, FFmpeg 8.1.4
 
 See [CHANGELOG.md](CHANGELOG.md) and the [Releases page](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) for full details and SHA-256 checksums.
 
+- **`v0.4.3`** — Added a **100% native, zero-install Portable Windows Builder Kit** (`PS5_EggOfTime-BuilderKit-Windows-v0.4.3.zip`) bundling portable `dsd.exe`, Python 3.13.13, Clang/LLD 18.1.8, and static `ps5-native-tool.exe` — Windows 10/11 users no longer need WSL2, Ubuntu, or any installed dependencies (plus clearly named Linux/WSL2 Builder Kit).
 - **`v0.4.2`** — Fixed Builder Kit builds in paths containing spaces (`xargs -0` and staged `prospero-lld` quoting), added `LLVM_BINDIR` preflight validation for matching `ld.lld`/`llvm-nm`, redirected `ps5dl_tmpfile()` to writable `/data/eggoftime/`, removed unused template scripts, and cleaned up README formatting.
 - **`v0.4.1`** — Fixed false trophy unlocks during Time Gate warps and cutscenes, hooked `rt_fatal()` into `/data/eggoftime/crash.log` with a 48-line log ring buffer and `klog` fallback, hardened offline trophy saves, and documented ShadowMountPlus `/data` sandbox mounting.
 - **`v0.4.0`** — Built-in offline PS5 trophy system (32 trophies including exclusive **Master of Time** Platinum, Bronze/Silver/Gold/Platinum tiers & colored banners, ROM-extracted badges, synthesized unlock chimes, clean console Achievements menu) plus automatic `/data/eggoftime/crash.log` & setting-change diagnostics.
@@ -145,6 +148,8 @@ See [CHANGELOG.md](CHANGELOG.md) and the [Releases page](https://github.com/salt
 - **[BlackBearReloaded](https://github.com/blackbearreloaded/ps5-native-app-boilerplate)** — `ps5-native-app-boilerplate`, clean-room `libc.prx` runtime shim, and ELF-to-FSELF tooling (GPL-3.0-or-later; referencing [SvenGDK/SharpProspero](https://github.com/SvenGDK/SharpProspero))
 - **[John Törnblom (`ps5-payload-dev`)](https://github.com/ps5-payload-dev/sdk)** — `ps5-payload-dev/sdk` and `elfldr` (GPL-3.0-or-later)
 - **[zlib](https://zlib.net/)** — Compression library used by host ELF/FSELF conversion tools (zlib License)
+- **[LLVM / Clang / LLD 18.1.8](https://llvm.org/) via [mstorsjo/llvm-mingw](https://github.com/mstorsjo/llvm-mingw)** — Portable Windows cross-compiler and linker bundled in the Windows Builder Kit (Apache-2.0 with LLVM Exception / ISC / MinGW-w64 winpthreads)
+- **[Python 3.13.13](https://www.python.org/)** — Official Windows embeddable runtime bundled in the Windows Builder Kit (PSF License 2.0)
 
 ### PS5 Homebrew Ecosystem (Tested Runtime & Deployment Stack)
 

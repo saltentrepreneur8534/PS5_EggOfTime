@@ -2,6 +2,34 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.4.3] — 2026-12-25
+
+### Added
+- **Zero-Install Portable Windows Builder Kit (`ps5/tools/build-win.py`, `ps5/tools/package-windows-kit.sh`):** Windows 10/11 (x64) users can now extract `PS5_EggOfTime-BuilderKit-Windows-v0.4.3.zip`, drop `CT.nds` beside `build.cmd`, and double-click to build `dist\PPSA99395\` natively in ~2 minutes with **zero WSL2, Ubuntu, Python, Clang, Visual C++ Redistributable, or Administrator requirements**:
+  - Cross-compiled standalone static `ps5-native-tool.exe` (`1.3 MB`, MinGW-w64 + static `zlib 1.3.2`, stock `KERNEL32.dll`/`msvcrt.dll` only).
+  - Bundled native `dsd.exe` (`0.12.1`) paired with `vcruntime140.dll`, official **Python 3.13.13** embeddable runtime, and stripped **LLVM/Clang/LLD 18.1.8** (`clang-18.exe`, `ld.lld.exe`, `llvm-nm.exe` via `llvm-mingw 20240619`, UCRT-only).
+  - Pure-Python orchestrator (`build-win.py`) with 1:1 compile/link flag parity against `package-builder-kit.sh`, `link-title.sh`, and `radv-link.sh` (including `-fno-use-init-array` stripping, parallel C11 compilation, two-pass weak-symbol zeroing, `null_imports` guard, `libc.prx` SHA-256 verification, and native support for Windows paths containing spaces).
+- **Host-tool licensing (`licenses/`, `LICENSING.md`):** Bundled `Python-PSF-2.0.txt`, `LLVM-Apache-2.0.txt`, and `MinGW-w64-winpthreads.txt` and updated `LICENSING.md` + `licenses/LICENSING.md`.
+
+### Changed
+- **Clear dual-platform Builder Kit naming (`ps5/tools/package-builder-kit.sh`):** Renamed the Linux/WSL2 Builder Kit output to `PS5_EggOfTime-BuilderKit-Linux-v0.4.3.zip` alongside `PS5_EggOfTime-BuilderKit-Windows-v0.4.3.zip`.
+- **No console runtime changes:** The resulting PS5 `eboot.bin` is functionally identical to `v0.4.2` (`68370666` bytes); players already on `v0.4.2` do not need to reinstall on console.
+
+### Documentation
+- Updated `README.md` with **Option A: Windows (Zero Installs)** and **Option B: Linux / Steam Deck / WSL2** build instructions and updated third-party credits.
+
+### Verification
+- **Windows Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Windows-v0.4.3.zip` (`157.9 MiB` / `165523665` bytes)
+- **Windows Builder Kit SHA-256:** `919c35e60cf628624e402d99de74f2e3606af782896e21729aa6daeaad8045d3`
+- **Linux/WSL2 Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Linux-v0.4.3.zip` (`103.5 MiB` / `108482578` bytes)
+- **Linux/WSL2 Builder Kit SHA-256:** `55881715cfe0682bb96bd1b521345ad7b33d22c980ca86a136708543602daaf8`
+- **Clean-Room Verification:**
+  - Native Windows `cmd.exe /c build.cmd` inside a folder path with spaces (zero WSL2): passed (`eboot.bin` `68370666` bytes, SHA-256 `d9310c4ac881649ea6f1f1105aee5e3176baa6b8afa599d808b1dede8e0ab22e`, `ps5-native-tool.exe self --inspect` `integrity: valid`).
+  - Isolated Linux `/tmp` extraction + `build.sh`: passed (`eboot.bin` `68370666` bytes, SHA-256 `82c9c74ae4cc61de631d742a9dfaf612549bab9d68f2e130fca70fef67ef4d3f` — exact byte-size parity with Windows).
+  - Audit: all 71 prebuilt `runtime/*.o` objects confirmed free of `gen/` dependencies (`ninja -t deps`); zero ROMs, generated C files, or binaries in repository or either archive.
+
+---
+
 ## [v0.4.2] — 2026-12-25
 
 ### Fixed
