@@ -105,6 +105,17 @@ cp "$radv/lib/libvulkan_radeon.ps5.a" "$stage/toolchain/vulkan/.deps/native/radv
 cp "$radv/PROVENANCE.txt" "$stage/toolchain/vulkan/.deps/native/radv-release/"
 [[ -d $radv/include ]] && cp -a "$radv/include" "$stage/toolchain/vulkan/.deps/native/radv-release/include"
 cp -a "$sdk" "$stage/toolchain/sdk"
+python3 - "$stage/toolchain/sdk/bin/prospero-lld" <<'LLDPY'
+import sys
+from pathlib import Path
+p = Path(sys.argv[1])
+s = p.read_text(encoding="utf-8")
+old_line = "     -m elf_x86_64 $PIE $LDSCRIPT --eh-frame-hdr \\"
+new_line = '     -m elf_x86_64 ${PIE:+"$PIE"} ${LDSCRIPT:+"$LDSCRIPT"} --eh-frame-hdr \\'
+if new_line not in s:
+    assert old_line in s, "prospero-lld line 61 anchor not found"
+    p.write_text(s.replace(old_line, new_line, 1), encoding="utf-8", newline="\n")
+LLDPY
 
 # 6. Licenses & Provenance (GPL-3.0 / MIT / Zlib / OFL compliance)
 cp "$root"/licenses/* "$stage/licenses/"
@@ -204,6 +215,13 @@ if [ ! -f "$BUILTINS" ]; then
 fi
 export PS5_CLANG="$CLANG"
 export PS5_PAYLOAD_SDK="$SDK"
+LLVM_BINDIR=$("$SDK/bin/prospero-llvm-config" --bindir 2>/dev/null || true)
+if [ -z "$LLVM_BINDIR" ] || [ ! -x "$LLVM_BINDIR/ld.lld" ] || [ ! -x "$LLVM_BINDIR/llvm-nm" ]; then
+    echo "ERROR: Missing matching LLVM/LLD tools in ${LLVM_BINDIR:-<unknown>} (need ld.lld and llvm-nm matching $CLANG)." >&2
+    echo "On Ubuntu / WSL2, install them once with:" >&2
+    echo "  sudo apt update && sudo apt install -y clang lld llvm python3" >&2
+    exit 1
+fi
 
 # Verify ROM SHA-1 against official supported dumps (USA YQUE, Europe YQUP, Japan YQUJ)
 ROM_SHA1=$(sha1sum "$ROM" | awk '{print $1}')
@@ -251,7 +269,7 @@ exec sh "$KIT/ps5/tools/cc-init-array.sh" "$SDK/bin/prospero-clang" "${CFLAGS[@]
 COMP
 chmod +x "$WORK/compile_one.sh"
 export KIT SDK VULKAN WORK
-find "$WORK/gen" -maxdepth 1 -name '*.c' | sort | xargs -P "$(nproc)" -n 1 "$WORK/compile_one.sh"
+find "$WORK/gen" -maxdepth 1 -name '*.c' -print0 | sort -z | xargs -0 -P "$(nproc)" -n 1 "$WORK/compile_one.sh"
 
 echo "==> [4/4] Linking & signing PS5 eboot.bin (PPSA99395)..."
 GEN_OBJS=()
@@ -299,7 +317,7 @@ if "%ROM%"=="" (
     if exist "%~dp0CT.nds" set "ROM=%~dp0CT.nds"
 )
 if "%ROM%"=="" (
-    echo Place CT.nds in this folder and double-click build.cmd,
+    echo Place CT.nds in this folder and double-click build.cmd.
     echo.
     pause
     exit /b 1
