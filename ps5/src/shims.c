@@ -136,7 +136,7 @@ ps5dl_tmpfile(void)
 {
    static int serial;
    char path[64];
-   snprintf(path, sizeof path, "/app0/userdata/.tmp-%d", __atomic_fetch_add(&serial, 1, __ATOMIC_RELAXED));
+   snprintf(path, sizeof path, "/data/eggoftime/.tmp-%d", __atomic_fetch_add(&serial, 1, __ATOMIC_RELAXED));
    FILE *file = fopen(path, "w+");
    if (file)
       unlink(path);

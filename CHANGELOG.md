@@ -2,6 +2,27 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.4.2] — 2026-12-25
+
+### Fixed
+- **Space-safe Builder Kit builds (`ps5/tools/package-builder-kit.sh`):** Switched `build.sh` C11 compilation to NUL-delimited `find -print0 | sort -z | xargs -0` and patched staged `prospero-lld` to quote `${PIE:+"$PIE"}` and `${LDSCRIPT:+"$LDSCRIPT"}`, preventing linker failures when extracted into Windows or Linux paths containing spaces.
+- **Host toolchain preflight check (`ps5/tools/package-builder-kit.sh`):** Added `prospero-llvm-config --bindir` validation in `build.sh` to verify matching `ld.lld` and `llvm-nm` binaries exist before starting a build, and fixed trailing punctuation in `build.cmd`'s missing-ROM prompt.
+- **Writable `tmpfile()` shim (`ps5/src/shims.c`):** Redirected `ps5dl_tmpfile()` from the nonexistent read-only `/app0/userdata/.tmp-%d` path to writable `/data/eggoftime/.tmp-%d`.
+
+### Removed
+- Removed unused `PS5_DevilutionX` template leftovers (`ps5/tools/setup-source.sh`, `ps5/tools/vm.sh`).
+
+### Documentation
+- Moved the 8 4K screenshots in `README.md` out of the Legal Notice blockquote into a dedicated **Screenshots** section and fixed list and code-fence indentation in the build and installation steps.
+
+### Verification
+- **Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-v0.4.2.zip` (`103.4 MiB` / `108431030` bytes)
+- **Builder Kit SHA-256:** `a720a81a886627e94b7bc4ee503be77ddfe57e1bea95938227841853e510ae84`
+- **Clean-Room Verification:** Isolated `/tmp` extraction + build verified (`eboot.bin` `68370666` bytes, SHA-256 `82c9c74ae4cc61de631d742a9dfaf612549bab9d68f2e130fca70fef67ef4d3f`); space-in-path build verified end-to-end; all 71 prebuilt `runtime/*.o` objects confirmed free of `gen/` dependencies via `ninja -t deps`; zero ROMs, generated C files, or binaries in repository or archive.
+- **Hardware Verification:** Verified live trophy unlock, synthesized SPU unlock chime, trophy reset/re-sync, and 1 hour of crash-free gameplay on FW 13.42 PS5.
+
+---
+
 ## [v0.4.1] — 2026-12-25
 
 ### Fixed
