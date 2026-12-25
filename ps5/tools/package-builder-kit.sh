@@ -16,7 +16,7 @@ game_build="$root/build/game"
 ffmpeg="${FFMPEG_DIR:-$root/.deps/ffmpeg-ps5}"
 xbrz="${XBRZ_DIR:-$root/.deps/xbrz-ps5}"
 
-kit_name="PS5_EggOfTime-BuilderKit-v${version}"
+kit_name="PS5_EggOfTime-BuilderKit-Linux-v${version}"
 stage="$root/build/kit-stage/$kit_name"
 out_zip="$root/dist/${kit_name}.zip"
 

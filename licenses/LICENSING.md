@@ -22,6 +22,9 @@ Full license texts are bundled in `licenses/` (and copied into every built `dist
 | **ps5-native-app-boilerplate** (`libc.prx` clean-room shim & ELF/FSELF converter) | [BlackBearReloaded](https://github.com/blackbearreloaded/ps5-native-app-boilerplate) (referencing [SvenGDK/SharpProspero](https://github.com/SvenGDK/SharpProspero)) | GPL-3.0-or-later | `licenses/GPL-3.0.txt` |
 | **ps5-payload-dev/sdk** | [John Törnblom](https://github.com/ps5-payload-dev/sdk) | GPL-3.0-or-later | `licenses/GPL-3.0.txt` |
 | **zlib** (host ELF/FSELF compression) | [zlib](https://zlib.net/) | zlib License | `licenses/Zlib.txt` |
+| **LLVM / Clang / LLD 18.1.8** (`clang-18.exe`, `ld.lld.exe`, `llvm-nm.exe`, `libc++.dll`, `libunwind.dll` via [mstorsjo/llvm-mingw](https://github.com/mstorsjo/llvm-mingw) — Windows Builder Kit host tool) | LLVM Project / Martin Storsjö | Apache-2.0 with LLVM Exception / ISC | `licenses/LLVM-Apache-2.0.txt` |
+| **MinGW-w64 winpthreads** (`libwinpthread-1.dll` via `llvm-mingw` — Windows Builder Kit host tool) | [MinGW-w64](https://www.mingw-w64.org/) | MIT / BSD-3-Clause | `licenses/MinGW-w64-winpthreads.txt` |
+| **Python 3.13.13 Embeddable** (`python.exe` & `vcruntime140.dll` — Windows Builder Kit host tool) | [Python Software Foundation](https://www.python.org/) | PSF License 2.0 | `licenses/Python-PSF-2.0.txt` |
 
 ## What Is Not Covered & Legal Boundaries
 
