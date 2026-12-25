@@ -284,20 +284,22 @@ index dc6bf69..b5fd68b 100644
          if (!ok) {
              char msg[1200];
 diff --git a/runtime/local_achievements.c b/runtime/local_achievements.c
-index f82c096..6346f3d 100644
+index f82c096..13dbcf3 100644
 --- a/runtime/local_achievements.c
 +++ b/runtime/local_achievements.c
-@@ -31,6 +31,9 @@
+@@ -31,6 +31,11 @@
  #include "gfx_rom.h"
  #include "local_achievements.h"
  #include "rt.h"
 +#ifdef EGG_PS5
++#include "movie.h"
++#include "single_screen.h"
 +#include "sound.h"
 +#endif
  #include "ui_text.h"
  
  #define POPUP_MS 5000
-@@ -83,7 +86,19 @@ STORY(yakra, 0x1B) STORY(prison, 0x30) STORY(robo, 0x3C) STORY(masamune, 0x81) S
+@@ -83,7 +88,19 @@ STORY(yakra, 0x1B) STORY(prison, 0x30) STORY(robo, 0x3C) STORY(masamune, 0x81) S
  STORY(azala, 0x99) STORY(mt_woe, 0xB7) STORY(ocean_palace, 0xCB) STORY(epoch_wings, 0xD2) STORY(crono, 0xD5)
  STORY(black_omen, 0xD6)
  
@@ -317,7 +319,7 @@ index f82c096..6346f3d 100644
      /* Story */
      {"story_yakra", "A Queen Returned", "Defeat Yakra and bring Marle back from 600 AD.", 5, yakra, ILLUST(12)},
      {"story_prison", "Breakout", "Escape Guardia's prison.", 5, prison, ILLUST(0)},
-@@ -125,7 +140,9 @@ static SDL_Mutex *lock;      /* everything below */
+@@ -125,7 +142,9 @@ static SDL_Mutex *lock;      /* everything below */
  static int64_t when[LA_COUNT]; /* unix time of the unlock; 0 = locked */
  static int dirty;            /* the file needs writing */
  static uint8_t held[LA_COUNT]; /* game thread only: frames in a row each locked check has held */
@@ -327,7 +329,7 @@ index f82c096..6346f3d 100644
  #define HOLD_FRAMES 30 /* half a second: memory read while a save or state is still being laid out never counts */
  typedef struct Batch { int count, first; } Batch; /* one frame's unlocks: how many, and the first one's index */
  static Batch queue[QUEUE_LEN];
-@@ -183,10 +200,73 @@ static int build_badge(int i) {
+@@ -183,10 +202,73 @@ static int build_badge(int i) {
      return ok;
  }
  
@@ -401,7 +403,15 @@ index f82c096..6346f3d 100644
          if (build_badge(i)) items[i].badge = badges[i], made++;
      }
      if (made < LA_COUNT) rt_log("local achievements: %d of %d badges read from the ROM", made, LA_COUNT);
-@@ -232,10 +312,13 @@ void la_init(int (*active)(void)) {
+@@ -217,6 +299,7 @@ static int save(const int64_t *times) {
+     for (int i = 0; ok && i < LA_COUNT; i++) {
+         if (times[i]) ok = fprintf(f, "%s = %lld\n", set[i].id, (long long)times[i]) > 0;
+     }
++    if (f && fflush(f) != 0) ok = 0;
+     if (f && fclose(f) != 0) ok = 0;
+     if (ok) ok = SDL_RenamePath(tmp, path);
+     if (!ok) {
+@@ -232,10 +315,13 @@ void la_init(int (*active)(void)) {
      load();
      build_badges();
      lock = SDL_CreateMutex();
@@ -415,7 +425,7 @@ index f82c096..6346f3d 100644
  static int cheats_on(void) {
      for (int s = SET_CHEATS; s < SET_COUNT; s++) {
          if (display_setting_get(s)) return 1;
-@@ -259,33 +342,67 @@ static void launcher_frame(void) {
+@@ -259,33 +345,78 @@ static void launcher_frame(void) {
      }
  }
  
@@ -434,6 +444,12 @@ index f82c096..6346f3d 100644
      launcher_frame();
 +#endif
      if (!in_use || in_use()) return;
++#ifdef EGG_PS5
++    if (!ss_play_started() || ss_in_warp() || movie_running()) {
++        memset(held, 0, sizeof held);
++        return;
++    }
++#endif
      int locked[LA_COUNT], found[LA_COUNT], n = 0;
      SDL_LockMutex(lock);
      for (int i = 0; i < LA_COUNT; i++) locked[i] = !when[i];
@@ -470,7 +486,12 @@ index f82c096..6346f3d 100644
 +    if (n > 0) {
 +        for (int k = 0; k < n; k++) {
 +            when[found[k]] = now;
++#ifdef EGG_PS5
++            rt_log("local achievements: unlocked %s (bank=0x%08x story=0x%02x endings=0x%04x)",
++                   set[found[k]].id, rt_r32(SNES_BANK_7F), storyline(), (unsigned)rt_r16(ENDINGS_SEEN));
++#else
 +            rt_log("local achievements: unlocked %s", set[found[k]].id);
++#endif
 +        }
 +        if (queue_count == QUEUE_LEN) queue_head = (queue_head + 1) % QUEUE_LEN, queue_count--;
 +        queue[(queue_head + queue_count++) % QUEUE_LEN] = (Batch){n, found[0]};
@@ -489,7 +510,7 @@ index f82c096..6346f3d 100644
      SDL_UnlockMutex(lock);
  }
  
-@@ -312,16 +429,40 @@ void la_poll(void) {
+@@ -312,16 +443,40 @@ void la_poll(void) {
          SDL_UnlockMutex(lock);
          retry_at = now + 5000;
      }
@@ -547,7 +568,7 @@ index ce223e5..9b8d163 100644
  
  /* Host thread, before the game starts: reads the unlocks file in the data folder. active returns nonzero while
 diff --git a/runtime/main.c b/runtime/main.c
-index d33d22b..17da22b 100644
+index d33d22b..bec637e 100644
 --- a/runtime/main.c
 +++ b/runtime/main.c
 @@ -104,6 +104,12 @@ static void find_dirs(void) {
@@ -563,25 +584,64 @@ index d33d22b..17da22b 100644
      const char *base = SDL_GetBasePath();
      snprintf(install_dir, sizeof install_dir, "%s", base ? base : "");
      snprintf(data_dir, sizeof data_dir, "%s", install_dir);
-@@ -139,6 +145,9 @@ const char *rt_data_dir(void) {
+@@ -139,6 +145,11 @@ const char *rt_data_dir(void) {
  
  /* The log also goes to eggoftime.log in the data folder, new each start: a program started from a desktop or
   * file manager has no terminal to show stderr. */
 +#ifdef EGG_PS5
++#include <errno.h>
 +void ps5_crash_note(const char *line);
++void ps5_crashlog_write_fatal(const char *msg);
 +#endif
  static FILE *log_file;
  static SDL_LogOutputFunction default_log_output;
  static void *default_log_userdata;
-@@ -152,6 +161,9 @@ static void SDLCALL log_output(void *userdata, int category, SDL_LogPriority pri
+@@ -152,20 +163,34 @@ static void SDLCALL log_output(void *userdata, int category, SDL_LogPriority pri
      };
      char line[4096];
      snprintf(line, sizeof line, "%s%s\n", priority > 0 && priority < SDL_LOG_PRIORITY_COUNT && prefix[priority] ? prefix[priority] : "", message);
+-    fputs(line, log_file); /* one call per line: stdio locks the stream, so threads' lines do not interleave */
+-    fflush(log_file);
 +#ifdef EGG_PS5
 +    ps5_crash_note(line);
 +#endif
-     fputs(line, log_file); /* one call per line: stdio locks the stream, so threads' lines do not interleave */
-     fflush(log_file);
++    if (log_file) {
++        fputs(line, log_file); /* one call per line: stdio locks the stream, so threads' lines do not interleave */
++        fflush(log_file);
++    } else if (default_log_output) {
++        default_log_output(default_log_userdata, category, priority, message);
++    }
+ }
+ 
+ static void open_log(void) {
+     char path[1100];
+     snprintf(path, sizeof path, "%seggoftime.log", rt_data_dir());
+     log_file = fopen(path, "w");
++#ifdef EGG_PS5
++    int open_err = log_file ? 0 : errno;
++    if (!default_log_output) SDL_GetLogOutputFunction(&default_log_output, &default_log_userdata);
++    SDL_SetLogOutputFunction(log_output, NULL);
++    if (!log_file) rt_log("cannot write %s (errno=%d)", path, open_err);
++#else
+     if (log_file) {
+         if (!default_log_output) SDL_GetLogOutputFunction(&default_log_output, &default_log_userdata);
+         SDL_SetLogOutputFunction(log_output, NULL);
+     } else {
+         rt_log("cannot write %s", path);
+     }
++#endif
+ #ifdef __ANDROID__
+     rt_log("data folder: %s", rt_data_dir());
+     android_files_log();
+@@ -214,6 +239,9 @@ _Noreturn void rt_fatal(CPU *cpu, const char *fmt, ...) {
+         f = fopen(path, "wb");
+         if (f) { fwrite(rt_itcm, 1, RT_ITCM_SIZE, f); fclose(f); }
+     }
++#ifdef EGG_PS5
++    ps5_crashlog_write_fatal(msg);
++#endif
+     fflush(stderr);
+     exit(1);
  }
 diff --git a/runtime/movie.c b/runtime/movie.c
 index 98675bb..ce3a0c4 100644
