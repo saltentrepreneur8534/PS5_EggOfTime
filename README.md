@@ -51,7 +51,7 @@ The clean-room **Builder Kits** on the [Releases page](https://github.com/salten
 No WSL2, Ubuntu, Python, Clang, Visual C++ Redistributable, or Administrator privileges required — everything is bundled and runs natively on Windows (including inside folder paths containing spaces).
 
 1. Download and extract **`PS5_EggOfTime-BuilderKit-Windows-v0.4.3.zip`** from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases).
-2. Place your verified `CT.nds` inside the extracted folder beside `build.cmd`.
+2. Rename your verified *Chrono Trigger* DS ROM to **`CT.nds`** and place it inside the extracted folder beside `build.cmd`.
 3. Double-click **`build.cmd`** and wait ~2 minutes for **`SUCCESS!`**.
 4. Your ready-to-install PS5 title folder (~211 MiB) is created at `dist\PPSA99395\`.
 
