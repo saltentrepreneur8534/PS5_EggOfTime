@@ -16,7 +16,7 @@ All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this fi
 - **No console runtime changes:** The resulting PS5 `eboot.bin` is functionally identical to `v0.4.2` (`68370666` bytes); players already on `v0.4.2` do not need to reinstall on console.
 
 ### Documentation
-- Updated `README.md` with **Option A: Windows (Zero Installs)** and **Option B: Linux / Steam Deck / WSL2** build instructions and updated third-party credits.
+- Updated `README.md` with **Option A: Windows (Zero Installs)** and **Option B: Linux / WSL2** build instructions and updated third-party credits.
 
 ### Verification
 - **Windows Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Windows-v0.4.3.zip` (`157.9 MiB` / `165523665` bytes)

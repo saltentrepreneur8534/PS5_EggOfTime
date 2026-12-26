@@ -74,7 +74,7 @@ No WSL2, Ubuntu, Python, Clang, Visual C++ Redistributable, or Administrator pri
 3. Double-click **`build.cmd`** and wait ~2 minutes for **`SUCCESS!`**.
 4. Your ready-to-install PS5 title folder (~211 MiB) is created at `dist\PPSA99395\`.
 
-### Option B: Linux / Steam Deck / WSL2 (64-bit x86-64)
+### Option B: Linux / WSL2 (64-bit x86-64)
 
 1. Install the minimal host build tools once:
 
