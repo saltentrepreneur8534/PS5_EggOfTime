@@ -10,13 +10,32 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
 
 ## Screenshots
 
-<img width="3840" height="2160" alt="20261224_081111_00094819" src="https://github.com/user-attachments/assets/7c2917b7-fc9a-4ded-a3d4-5a68ccd90985" />
-<img width="3840" height="2160" alt="20261224_131027_00273617" src="https://github.com/user-attachments/assets/e36fad29-c8f3-4bb1-8ad4-0c7132284fc0" />
-<img width="3840" height="2160" alt="20261224_131053_00833673" src="https://github.com/user-attachments/assets/564e711c-eab3-43b0-bc87-386f6bb058e6" />
-<img width="3840" height="2160" alt="20261224_131003_00631529" src="https://github.com/user-attachments/assets/894e0bf7-5b39-41b3-93e2-deb6444eaca5" />
-<img width="3840" height="2160" alt="20261224_130932_00648916" src="https://github.com/user-attachments/assets/5a53c173-0830-417c-8193-cdd575aa63be" />
-<img width="3840" height="2160" alt="20261224_131619_00704312" src="https://github.com/user-attachments/assets/20c4c2ca-4033-4bd8-aba3-e28a9f0534e8" />
-<img width="3840" height="2160" alt="20261224_131716_00643349" src="https://github.com/user-attachments/assets/781cdb1a-8af6-4f47-9b9e-36e8a6fec9b5" />
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/1a.webp" alt="Screenshot 1a" /></td>
+    <td width="50%"><img src="docs/screenshots/1b.webp" alt="Screenshot 1b" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/2a.webp" alt="Screenshot 2a" /></td>
+    <td width="50%"><img src="docs/screenshots/2b.webp" alt="Screenshot 2b" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/3a.webp" alt="Screenshot 3a" /></td>
+    <td width="50%"><img src="docs/screenshots/3b.webp" alt="Screenshot 3b" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/4a.webp" alt="Screenshot 4a" /></td>
+    <td width="50%"><img src="docs/screenshots/4b.webp" alt="Screenshot 4b" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/5a.webp" alt="Screenshot 5a" /></td>
+    <td width="50%"><img src="docs/screenshots/5b.webp" alt="Screenshot 5b" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/6a.webp" alt="Screenshot 6a" /></td>
+    <td width="50%"><img src="docs/screenshots/6b.webp" alt="Screenshot 6b" /></td>
+  </tr>
+</table>
 
 ---
 
