@@ -2,6 +2,30 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.4.4] — 2026-12-26
+
+### Fixed
+- **Controls menu button-icon thread-race crash (`runtime/ui_buttons.h`, `runtime/ui_buttons.c`, `runtime/ui_font.c`, `tools/battle_ui_test.c`):** Eliminated a `SIGSEGV` (`NULL` dereference in `draw_icon()` at `runtime/ui_font.c:246`) triggered when viewing **System Settings → Controls** with PlayStation face-button icons while the emulation thread concurrently rendered on-screen button prompts:
+  - Replaced `ui_button_token()`'s shared process-wide `static UiButtonFace` return buffer with a caller-owned stack `UiButtonFace *out` parameter so concurrent UI and single-screen threads can never overwrite each other's icon state mid-draw.
+  - Added defensive bounds guards on `family` in `ui_pad_face()` and on `f->symbol` (`UI_SYM_NONE < f->symbol <= UI_SYM_TRIANGLE`) in `draw_icon()`.
+
+### Documentation
+- Clarified across `README.md` and release notes that the *Chrono Trigger* DS ROM must be renamed to `CT.nds`.
+- Replaced `README.md` screenshots with a 6×2 4K WebP side-by-side comparison grid (`docs/screenshots/`) and streamlined Linux/WSL2 Builder Kit instructions.
+
+### Verification
+- **Windows Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Windows-v0.4.4.zip` (`157.9 MiB` / `165524317` bytes)
+- **Windows Builder Kit SHA-256:** `0ae37fee91f1d51d2abc5d8b46f6a60e457b5fcb75dab97b39a08a266e995a8a`
+- **Linux/WSL2 Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Linux-v0.4.4.zip` (`103.5 MiB` / `108483230` bytes)
+- **Linux/WSL2 Builder Kit SHA-256:** `3d931fe65d061c37e4d960e102dc010419bce1a130f41f4cf516c20fb0600f05`
+- **Clean-Room Verification:**
+  - Native Windows `cmd.exe /c build.cmd` inside a folder path with spaces (zero WSL2): passed (`eboot.bin` `68371242` bytes, SHA-256 `a749b2504fdf63a6d1885b707a6f8f982317ca96085282a61c859544687e24dc`).
+  - Isolated Linux `/tmp` extraction + `build.sh`: passed (`eboot.bin` `68371242` bytes, SHA-256 `750b4856db12a55e6c42d03861fbf6a6eb32f77671ef6466d3a64992427fa256` — exact byte-size parity with Windows).
+  - Audit: all 71 prebuilt `runtime/*.o` objects confirmed free of `gen/` dependencies (`ninja -t deps`); zero ROMs, generated C files, or binaries in repository or either archive.
+- **Hardware Verification:** Rebuilt from scratch on Windows, deployed to FW 13.42 PS5, and verified loading and navigating **System Settings → Controls** with zero crashes and no `/data/eggoftime/crash.log` generated.
+
+---
+
 ## [v0.4.3] — 2026-12-25
 
 ### Added

@@ -1043,3 +1043,124 @@ index 329eb86..57d3359 100644
          break;
      }
      default: { /* an action: its value, and an arrow */
+diff --git a/runtime/ui_buttons.c b/runtime/ui_buttons.c
+index cd6df00..bfb604f 100644
+--- a/runtime/ui_buttons.c
++++ b/runtime/ui_buttons.c
+@@ -49,6 +49,7 @@ static const Family families[CTL_ICONS_COUNT] = {
+ };
+ 
+ UiButtonFace ui_pad_face(int family, int n, int small) {
++    if (family <= CTL_ICONS_AUTO || family >= CTL_ICONS_COUNT) family = CTL_ICONS_NINTENDO;
+     const Family *f = &families[family];
+     switch (n) {
+     case SDL_GAMEPAD_BUTTON_SOUTH: return f->face[0];
+@@ -83,29 +84,24 @@ UiButtonFace ui_pad_face(int family, int n, int small) {
+     return other;
+ }
+ 
+-/* Gamepad input n's icon in the family in use (valid until the next call). */
+-static const UiButtonFace *pad_face(int n) {
+-    static UiButtonFace face;
+-    face = ui_pad_face(controls_icons_shown(), n, 0);
+-    return &face;
+-}
+-
+-const UiButtonFace *ui_button_token(const char *s, int *len) {
+-    if (s[0] != '{') return NULL;
++int ui_button_token(const char *s, int *len, UiButtonFace *out) {
++    if (!s || s[0] != '{') return 0;
+     if (!strncmp(s + 1, "PAD:", 4)) {
+         char *end;
+         long n = strtol(s + 5, &end, 10);
+-        if (end == s + 5 || *end != '}') return NULL;
++        if (end == s + 5 || *end != '}') return 0;
+         *len = (int)(end + 1 - s);
+-        return pad_face((int)n);
++        if (out) *out = ui_pad_face(controls_icons_shown(), (int)n, 0);
++        return 1;
+     }
+     for (int i = 0; i < (int)(sizeof names / sizeof *names); i++) {
+         size_t n = strlen(names[i]);
+         if (!strncmp(s + 1, names[i], n) && s[1 + n] == '}') {
+             *len = (int)n + 2;
+             int pad = controls_pad_input(CTL_A + i);
+-            return pad >= 0 ? pad_face(pad) : &ds[i];
++            if (out) *out = pad >= 0 ? ui_pad_face(controls_icons_shown(), pad, 0) : ds[i];
++            return 1;
+         }
+     }
+-    return NULL;
++    return 0;
+ }
+diff --git a/runtime/ui_buttons.h b/runtime/ui_buttons.h
+index b74f48c..084be1f 100644
+--- a/runtime/ui_buttons.h
++++ b/runtime/ui_buttons.h
+@@ -19,9 +19,9 @@ typedef struct UiButtonFace {
+     int symbol;
+ } UiButtonFace;
+ 
+-/* The icon whose token starts s ("{A}", "{SELECT}", "{PAD:0}"...), *len its length in bytes; NULL if none
+- * starts there. */
+-const UiButtonFace *ui_button_token(const char *s, int *len);
++/* The icon whose token starts s ("{A}", "{SELECT}", "{PAD:0}"...) written to *out, *len its length in bytes;
++ * returns 1 if a token starts there, 0 otherwise. */
++int ui_button_token(const char *s, int *len, UiButtonFace *out);
+ /* Gamepad input n's icon (controls.h: an SDL button, CTL_PAD_LT, CTL_PAD_RT) in a family (CTL_ICONS_*, not Auto);
+  * small: START and SELECT by short names (OPT for OPTIONS), for the game's own small icons. */
+ UiButtonFace ui_pad_face(int family, int n, int small);
+diff --git a/runtime/ui_font.c b/runtime/ui_font.c
+index d9f8ee7..7ce360f 100644
+--- a/runtime/ui_font.c
++++ b/runtime/ui_font.c
+@@ -234,7 +234,7 @@ static void draw_icon(uint32_t *screen, int width, const UiButtonFace *f, int x,
+                         screen[py * width + px] = pass ? f->fill : 0xFF000000u;
+                 }
+     }
+-    if (f->symbol) { /* 5 x 5, in the round face's middle */
++    if (f->symbol > UI_SYM_NONE && f->symbol <= UI_SYM_TRIANGLE) { /* 5 x 5, in the round face's middle */
+         static const char *const sym[][5] = {
+             [UI_SYM_CROSS] = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"},
+             [UI_SYM_CIRCLE] = {".###.", "#...#", "#...#", "#...#", ".###."},
+@@ -266,9 +266,9 @@ int ui_text_width(const char *s) {
+     int w = 0;
+     for (const char *p = s; *p;) {
+         int n;
+-        const UiButtonFace *f = ui_button_token(p, &n);
+-        if (f) {
+-            w += icon_width(f) + 1, p += n;
++        UiButtonFace f;
++        if (ui_button_token(p, &n, &f)) {
++            w += icon_width(&f) + 1, p += n;
+             continue;
+         }
+         unsigned c = next_char(&p);
+@@ -285,10 +285,10 @@ static void put(uint32_t *screen, int width, int x, int y, uint32_t color) {
+ static void draw(uint32_t *screen, int width, const char *s, int x, int y, uint32_t color, int shadow) {
+     for (const char *p = s; *p;) {
+         int n;
+-        const UiButtonFace *f = ui_button_token(p, &n);
+-        if (f) {
+-            draw_icon(screen, width, f, x, y, shadow);
+-            x += icon_width(f) + 1, p += n;
++        UiButtonFace f;
++        if (ui_button_token(p, &n, &f)) {
++            draw_icon(screen, width, &f, x, y, shadow);
++            x += icon_width(&f) + 1, p += n;
+             continue;
+         }
+         unsigned ch = next_char(&p);
+diff --git a/tools/battle_ui_test.c b/tools/battle_ui_test.c
+index cb92e55..ff0e6fd 100644
+--- a/tools/battle_ui_test.c
++++ b/tools/battle_ui_test.c
+@@ -18,7 +18,7 @@
+ 
+ /* The AUTO button's letters (ui_font.c) without the runtime: English, no button faces. */
+ int display_ui_language(void) { return LANGUAGE_ID_ENGLISH; }
+-const UiButtonFace *ui_button_token(const char *s, int *len) { (void)s, (void)len; return NULL; }
++int ui_button_token(const char *s, int *len, UiButtonFace *out) { (void)s, (void)len, (void)out; return 0; }
+ 
+ static int failed;
+ static const char *dir;
