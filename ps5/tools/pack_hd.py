@@ -415,6 +415,8 @@ def _process_one(rel):
 
     if not lay:
         return rel, [], 1
+    if pal is None:
+        pal = [(((i * 73) & 255), ((i * 151) & 255), ((i * 211) & 255)) for i in range(256)]
     lw, lh, places, disjoint = lay
     pw, ph, rgba = read_png_rgba(full_path)
     if pw != lw * scale or ph != lh * scale:
@@ -553,16 +555,19 @@ def main():
     t0 = time.time()
     tile_bytes = (8 * args.scale) ** 2 * 4
     rel_paths = []
-    for sub in ("frames", "screens", "sheets"):
+    # Precedence (last-writer-wins): raw sheets/ first -> composed screens/ -> composed frames/
+    for sub in ("sheets", "screens", "frames"):
         root_sub = os.path.join(args.src, sub)
         if not os.path.isdir(root_sub):
             continue
+        sub_paths = []
         for dp, _, fns in os.walk(root_sub):
             for fn in fns:
                 if fn.lower().endswith(".png"):
                     full = os.path.join(dp, fn)
-                    rel_paths.append(os.path.relpath(full, args.src).replace("\\", "/"))
-    rel_paths.sort()
+                    sub_paths.append(os.path.relpath(full, args.src).replace("\\", "/"))
+        sub_paths.sort()
+        rel_paths.extend(sub_paths)
     if not rel_paths:
         sys.exit(f"ERROR: no PNG files found under {args.src}/{{frames,screens,sheets}}")
     print(f"Packing {len(rel_paths)} PNGs using {args.workers} worker processes...", flush=True)

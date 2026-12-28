@@ -65,7 +65,7 @@ index 46a951c..0f2c6b3 100644
      rt_rom.code[4] = 0;
      return 1;
 diff --git a/runtime/display.c b/runtime/display.c
-index 9372515..0152437 100644
+index 9372515..54587bf 100644
 --- a/runtime/display.c
 +++ b/runtime/display.c
 @@ -45,6 +45,9 @@
@@ -83,40 +83,65 @@ index 9372515..0152437 100644
  #endif
  enum { WINDOW_WINDOWED, WINDOW_BORDERLESS, WINDOW_FULLSCREEN };
 +#ifdef EGG_PS5
-+enum { FILTER_PIXEL, FILTER_SHARP, FILTER_SMOOTH, FILTER_XBRZ, FILTER_LCD };
++enum { FILTER_AUTO, FILTER_PIXEL, FILTER_SHARP, FILTER_SMOOTH, FILTER_XBRZ, FILTER_LCD };
 +#else
  enum { FILTER_PIXEL, FILTER_SHARP, FILTER_SMOOTH, FILTER_LCD };
 +#endif
  enum { ASPECT_ORIGINAL, ASPECT_5_3, ASPECT_16_9 };
  static const char *const layout_names[LAYOUT_COUNT] = {"top", "stacked", "side", "portrait"};
  static const char *const layout_labels[LAYOUT_COUNT] = {"Top screen only", "Screens stacked", "Screens side by side", "Portrait"};
-@@ -116,8 +123,13 @@ static const char *const second_labels[] = {"Auto", "Bottom screen", "Game (TV)"
+@@ -116,10 +123,15 @@ static const char *const second_labels[] = {"Auto", "Bottom screen", "Game (TV)"
  #endif
  static const char *const yesno_names[] = {"no", "yes"};
  static const char *const yesno_labels[] = {"No", "Yes"};
 +#ifdef EGG_PS5
-+static const char *const filter_names[] = {"pixel", "sharp", "smooth", "xbrz", "lcd"};
-+static const char *const filter_labels[] = {"Off (Pixel)", "Sharp", "Smooth", "xBRZ 4x", "LCD (DS)"};
++static const char *const filter_names[] = {"auto", "pixel", "sharp", "smooth", "xbrz", "lcd"};
++static const char *const filter_labels[] = {"Auto", "Off (Pixel)", "Sharp", "Smooth", "xBRZ 4x", "LCD (DS)"};
 +#else
  static const char *const filter_names[] = {"pixel", "sharp", "smooth", "lcd"};
  static const char *const filter_labels[] = {"Off (Pixel)", "Sharp", "Smooth", "LCD (DS)"};
+-static const char *const color_names[] = {"ds", "light", "moderate", "strong"};
+-static const char *const color_labels[] = {"Original (DS)", "SNES light", "SNES moderate", "SNES strong"};
 +#endif
- static const char *const color_names[] = {"ds", "light", "moderate", "strong"};
- static const char *const color_labels[] = {"Original (DS)", "SNES light", "SNES moderate", "SNES strong"};
++static const char *const color_names[] = {"ds", "light", "moderate", "strong", "oled"};
++static const char *const color_labels[] = {"Original (DS)", "SNES light", "SNES moderate", "SNES strong", "OLED"};
  /* SNES gamma: the DS version's palette was brightened for the DS screen, so on a PC display it looks washed out.
-@@ -189,7 +201,11 @@ static Setting settings[SET_COUNT] = {
+  * Each channel is raised to an exponent: black and white stay, midtones darken and colors deepen. */
+ static const float color_exponents[] = {1.0f, 1.1f, 1.2f, 1.4f};
+@@ -167,10 +179,17 @@ static Setting settings[SET_COUNT] = {
+ #else
+     [SET_SECOND] = {"secondscreen", "Second screen window", 2, 0, onoff_names, onoff_labels},
+ #endif
++#ifdef EGG_PS5
++    [SET_RESOLUTION] = {"resolution", "Internal resolution", RES_MAX + 1, RES_MAX, res_names, NULL},
++    [SET_ASPECT] = {"aspect", "Aspect ratio", 5, ASPECT_16_9, aspect_names, aspect_labels},
++    /* Zoom out: more rows in the same place, in the field and the world map (video.c). */
++    [SET_ZOOM] = {"zoomout", "Zoom out", 4, 3, zoom_names, zoom_labels},
++#else
+     [SET_RESOLUTION] = {"resolution", "Internal resolution", RES_MAX + 1, 0, res_names, NULL},
+     [SET_ASPECT] = {"aspect", "Aspect ratio", 5, ASPECT_16_9, aspect_names, aspect_labels},
+     /* Zoom out: more rows in the same place, in the field and the world map (video.c). */
+     [SET_ZOOM] = {"zoomout", "Zoom out", 4, 0, zoom_names, zoom_labels},
++#endif
+     /* Zoomed out, the text boxes and the battle HUD: zoomed out too, or at their original size (draw_ui). */
+     [SET_ZOOM_UI] = {"zoomtext", "Zoomed out text", 2, 0, zoom_ui_names, zoom_ui_labels},
+     /* Widescreen in rooms narrower than the view: No leaves the room as it is, black beside it (video.c). */
+@@ -189,9 +208,13 @@ static Setting settings[SET_COUNT] = {
  #else
      [SET_FRAMESKIP] = {"frameskip", "Frame skip", 5, 0, frameskip_names, frameskip_labels},
  #endif
 +#ifdef EGG_PS5
-+    [SET_FILTER] = {"filter", "Graphics filter", 5, FILTER_XBRZ, filter_names, filter_labels},
++    [SET_FILTER] = {"filter", "Graphics filter", 6, FILTER_AUTO, filter_names, filter_labels},
 +#else
      [SET_FILTER] = {"filter", "Graphics filter", 4, FILTER_SHARP, filter_names, filter_labels},
 +#endif
      [SET_SHADER] = {"shader", "Shader", 1, 0, off_names, NULL}, /* the list: list_shaders */
-     [SET_COLOR] = {"color", "Color", 4, 1, color_names, color_labels},
+-    [SET_COLOR] = {"color", "Color", 4, 1, color_names, color_labels},
++    [SET_COLOR] = {"color", "Color", 5, 1, color_names, color_labels},
      [SET_MODS] = {"mods", "Mods", 2, 1, onoff_names, onoff_labels}, /* replacement cutscenes and music (movie.c, music.c) */
-@@ -404,6 +420,11 @@ static void draw_code_hint(void) {
+     /* The letters of a font file in mods/graphics/fonts: 100% fits the font's line (gfx_font.c). */
+     [SET_FONT_BIG] = {"fontbig", "Big font size", 24, 0, font_size_names, font_size_labels},
+@@ -404,6 +427,11 @@ static void draw_code_hint(void) {
      SDL_RenderTexture(ren, tex, &(SDL_FRect){0, 0, (float)w, (float)h}, &(SDL_FRect){4 * k, wh - (h + 4) * k, w * k, h * k});
  }
  
@@ -128,7 +153,7 @@ index 9372515..0152437 100644
  void display_popup(const uint32_t *image, int size, const char *line1, const char *line2, unsigned ms) {
      enum { PAD = 6, GAP = 6 };
      size = image ? SDL_min(size, POPUP_H - 2 * PAD) : 0;
-@@ -414,12 +435,23 @@ void display_popup(const uint32_t *image, int size, const char *line1, const cha
+@@ -414,12 +442,23 @@ void display_popup(const uint32_t *image, int size, const char *line1, const cha
      for (char *t = a; ui_text_width(t) > tw;) t[strlen(t) - 1] = 0; /* cut to the widest popup */
      for (char *t = b; ui_text_width(t) > tw;) t[strlen(t) - 1] = 0;
      popup_w = tx + SDL_max(ui_text_width(a), ui_text_width(b)) + PAD;
@@ -152,7 +177,196 @@ index 9372515..0152437 100644
      for (int y = 0; y < size; y++) {
          for (int x = 0; x < size; x++) {
              uint32_t c = image[y * size + x], *d = &popup_px[(PAD + 1 + y) * popup_w + PAD + x], al = c >> 24, out = 0;
-@@ -967,7 +999,28 @@ static void compose_rows(const HdJob *j) {
+@@ -470,9 +509,18 @@ static int lookup(const char *const *names, int n, const char *v) {
+ static int framerate_read; /* the ini has a Framerate (else the first start's: display_init) */
+ #endif
+ 
++#ifdef EGG_PS5
++#define PS5_CFG_VER 2
++static int ps5_cfg_ver;
++static void save_settings(void);
++#endif
++
+ static void load_settings(void) {
+ #ifdef __ANDROID__
+     framerate_read = 0;
++#endif
++#ifdef EGG_PS5
++    ps5_cfg_ver = 0;
+ #endif
+     FILE *f = fopen(ini_path, "r");
+     if (!f) return;
+@@ -488,6 +536,9 @@ static void load_settings(void) {
+         if (!strcmp(key, "shader")) snprintf(saved_shader, sizeof saved_shader, "%s", val);
+         if (!strcmp(key, "steamlang")) snprintf(saved_steam_lang, sizeof saved_steam_lang, "%s", val);
+         if (!strcmp(key, "steampath")) snprintf(steam_path, sizeof steam_path, "%s", val);
++#ifdef EGG_PS5
++        if (!strcmp(key, "cfgver")) { ps5_cfg_ver = atoi(val); continue; }
++#endif
+         if (!strcmp(key, "swap")) swapped = val[0] == '1';
+         else if (!strcmp(key, "secondplace")) {
+             SDL_Rect r;
+@@ -504,12 +555,29 @@ static void load_settings(void) {
+     }
+     fclose(f);
+     if (SETTING(SET_LAYOUT) >= LAYOUT_CHOICES) SETTING(SET_LAYOUT) = LAYOUT_STACKED; /* Portrait off Android */
++#ifdef EGG_PS5
++    if (ps5_cfg_ver < PS5_CFG_VER) {
++        SETTING(SET_RESOLUTION) = RES_MAX;
++        SETTING(SET_ASPECT) = ASPECT_16_9;
++        SETTING(SET_ZOOM) = 3;
++        SETTING(SET_ZOOM_UI) = 0;
++        SETTING(SET_FRAMERATE) = 1;
++        SETTING(SET_FRAMESKIP) = 0;
++        SETTING(SET_FILTER) = FILTER_AUTO;
++        ps5_cfg_ver = PS5_CFG_VER;
++        save_settings();
++        rt_log("display: migrated eggoftime.ini to PS5 v0.5.1 curated defaults (cfgver=%d)", PS5_CFG_VER);
++    }
++#endif
+ }
+ 
+ static void save_settings(void) {
+     FILE *f = fopen(ini_path, "w");
+     if (!f) return;
+     fprintf(f, "# Egg of Time display settings (System Settings menu; F2 layout, F3 swap screens, F4 filter)\n");
++#ifdef EGG_PS5
++    fprintf(f, "cfgver = %d\n", PS5_CFG_VER);
++#endif
+     fprintf(f, "swap = %d\n", swapped);
+     if (second_rect.w) fprintf(f, "secondplace = %d, %d, %d, %d\n", second_rect.x, second_rect.y, second_rect.w, second_rect.h);
+     if (steam_path[0]) fprintf(f, "steampath = %s\n", steam_path);
+@@ -657,13 +725,22 @@ static int menu_rect(const View *v, SDL_FRect *r) {
+     return r->h > 0;
+ }
+ 
++static int active_filter(void) {
++    int f = SETTING(SET_FILTER);
++#ifdef EGG_PS5
++    if (f == FILTER_AUTO)
++        return (SETTING(SET_MODS) && gfxmod_pack_active()) ? FILTER_SHARP : FILTER_XBRZ;
++#endif
++    return f;
++}
++
+ /* The window rectangle the view's layout is shown in. */
+ static SDL_FRect dest_rect(const View *v) {
+     int cw, ch, ww, wh;
+     content_size(v, &cw, &ch);
+     SDL_Rect a = output_area(v->ren);
+     ww = a.w, wh = a.h;
+-    int integer = SETTING(SET_FILTER) == FILTER_PIXEL && !view_shader(v);
++    int integer = active_filter() == FILTER_PIXEL && !view_shader(v);
+     if (view_layout(v) == LAYOUT_PORTRAIT) { /* at the top: the pad below */
+         SDL_FRect r = fit_portrait((float)ww, (float)wh, integer);
+         return (SDL_FRect){r.x + a.x, r.y + a.y, r.w, r.h};
+@@ -782,7 +859,21 @@ static const uint32_t *color_corrected(const uint32_t *px, int w, int h) {
+     int v = SETTING(SET_COLOR);
+     if (!v) return px;
+     if (gamma_lut_for != v) {
+-        for (int i = 0; i < 256; i++) gamma_lut[i] = (uint8_t)SDL_lroundf(255 * SDL_powf(i / 255.0f, color_exponents[v]));
++        if (v == 4) {
++            gamma_lut[0] = 0;
++            for (int i = 1; i < 256; i++) {
++                float x = i / 255.0f;
++                float st = x < 0.15f ? x / 0.15f : 1.0f;
++                float tt = st * st * (3.0f - 2.0f * st);
++                float sh = x > 0.75f ? (x - 0.75f) / 0.25f : 0.0f;
++                float th = sh * sh * (3.0f - 2.0f * sh);
++                float exp = 0.94f + (1.16f - 0.94f) * tt - (1.16f - 1.04f) * th;
++                gamma_lut[i] = (uint8_t)SDL_clamp((int)SDL_lroundf(255.0f * SDL_powf(x, exp)), 0, 255);
++            }
++            gamma_lut[255] = 255;
++        } else {
++            for (int i = 0; i < 256; i++) gamma_lut[i] = (uint8_t)SDL_lroundf(255 * SDL_powf(i / 255.0f, color_exponents[v]));
++        }
+         gamma_lut_for = v;
+     }
+     for (int i = 0; i < w * h; i++) {
+@@ -939,6 +1030,44 @@ static inline uint32_t premultiplied(uint32_t c, uint32_t a) {
+     return out;
+ }
+ 
++static inline uint32_t sample_hd_texel(const GfxHdTile *t, const uint16_t *pal, int u, int v, int n, int *ok) {
++    if (t->indexed == 2) {
++        uint32_t d = ((const uint32_t *)t->px)[v * n + u];
++        if (!d) { *ok = 0; return 0; }
++        *ok = 1;
++        uint32_t c0 = rgb555(pal[d & 0xFFu]);
++        uint32_t w = (d >> 16) & 31u;
++        if (!w) return 0xFF000000u | c0;
++        uint32_t c1 = rgb555(pal[(d >> 8) & 0xFFu]);
++        uint32_t inv = 16u - w;
++        uint32_t rb = (((c0 & 0x00FF00FFu) * inv + (c1 & 0x00FF00FFu) * w + 0x00080008u) >> 4) & 0x00FF00FFu;
++        uint32_t g  = (((c0 & 0x0000FF00u) * inv + (c1 & 0x0000FF00u) * w + 0x00000800u) >> 4) & 0x0000FF00u;
++        return 0xFF000000u | rb | g;
++    } else if (t->indexed) {
++        uint8_t i = ((const uint8_t *)t->px)[v * n + u];
++        if (!i) { *ok = 0; return 0; }
++        *ok = 1;
++        return 0xFF000000u | rgb555(pal[i]);
++    } else {
++        uint32_t a = ((const uint32_t *)t->px)[v * n + u];
++        if (!(a >> 24)) { *ok = 0; return 0; }
++        *ok = 1;
++        return a;
++    }
++}
++
++static inline uint32_t hd_mix2(uint32_t c1, int w1, uint32_t c2, int w2, uint32_t add, const uint8_t *lut) {
++    uint32_t out = 0xFF000000u;
++    for (int s = 0; s < 24; s += 8) {
++        uint32_t v = (((c1 >> s) & 0xFFu) * (uint32_t)w1 >> 4) +
++                     (((c2 >> s) & 0xFFu) * (uint32_t)w2 >> 4) +
++                     ((add >> s) & 0xFFu);
++        v = v > 255u ? 255u : v;
++        out |= (uint32_t)(lut ? lut[v] : v) << s;
++    }
++    return out;
++}
++
+ static void compose_rows(const HdJob *j) {
+     int w = j->w, k = j->k, ow = (j->x1 - j->x0) * k;
+     uint8_t at[SCALE_MAX + 1][RES_MAX]; /* by HD scale: the HD texel under each of a pixel's k columns */
+@@ -958,16 +1087,64 @@ static void compose_rows(const HdJob *j) {
+             }
+             int es = t->scale, n = 8 * es, tx = (r->tile >> 5) & 7, ty = (r->tile >> 2) & 7;
+             int hflip = (r->tile >> 1) & 1, vflip = r->tile & 1;
+-            uint32_t add = rgb555(r->added), below = 0xFF000000u | rgb555(r->below), share = j->px[y * w + x] >> 24;
+-            if (j->lut) below = hd_mix(below, 16, 0, j->lut);
++            uint32_t add = rgb555(r->added), below_raw = 0xFF000000u | rgb555(r->below), share = j->px[y * w + x] >> 24;
++            uint32_t below = j->lut ? hd_mix(below_raw, 16, 0, j->lut) : below_raw;
+             if (j->over) below = 0;
+             const uint16_t *pal = j->palette + ((r->pal >> 4) & 1) * 0x200 + ((r->pal >> 5) & 1) * 0x100 +
+                                   (t->bpp8 ? 0 : (r->pal & 15) * 16);
+             const uint8_t *col = at[es];
++            const GfxHdTile *t2 = (!j->over && r->tile2) ? gfxmod_tile(r->tile2 >> 8) : NULL;
++            if (t2) {
++                int es2 = t2->scale, n2 = 8 * es2, tx2 = (r->tile2 >> 5) & 7, ty2 = (r->tile2 >> 2) & 7;
++                int hflip2 = (r->tile2 >> 1) & 1, vflip2 = r->tile2 & 1;
++                const uint16_t *pal2 = j->palette + ((r->pal2 >> 4) & 1) * 0x200 + ((r->pal2 >> 5) & 1) * 0x100 +
++                                       (t2->bpp8 ? 0 : (r->pal2 & 15) * 16);
++                const uint8_t *col2 = at[es2];
++                int wf = r->weight + r->weight2;
++                if (wf > 16) wf = 16;
++                for (int sy = 0; sy < k; sy++) {
++                    int v1 = ty * es + (vflip ? es - 1 - col[sy] : col[sy]);
++                    int v2 = ty2 * es2 + (vflip2 ? es2 - 1 - col2[sy] : col2[sy]);
++                    uint32_t *line = o + sy * ow;
++                    for (int sx = 0; sx < k; sx++) {
++                        int u1 = tx * es + (hflip ? es - 1 - col[sx] : col[sx]);
++                        int u2 = tx2 * es2 + (hflip2 ? es2 - 1 - col2[sx] : col2[sx]);
++                        int ok1 = 0, ok2 = 0;
++                        uint32_t c1 = sample_hd_texel(t, pal, u1, v1, n, &ok1);
++                        uint32_t c2 = sample_hd_texel(t2, pal2, u2, v2, n2, &ok2);
++                        if (ok1 && ok2) line[sx] = hd_mix2(c1, r->weight, c2, r->weight2, add, j->lut);
++                        else if (ok1) line[sx] = hd_mix2(c1, r->weight, below_raw, r->weight2, add, j->lut);
++                        else if (ok2) line[sx] = hd_mix(c2, wf, add, j->lut);
++                        else line[sx] = below;
++                    }
++                }
++                continue;
++            }
              for (int sy = 0; sy < k; sy++) {
                  int v = ty * es + (vflip ? es - 1 - col[sy] : col[sy]);
                  uint32_t *line = o + sy * ow;
@@ -182,17 +396,18 @@ index 9372515..0152437 100644
                      const uint8_t *texels = (const uint8_t *)t->px + v * n + tx * es;
                      for (int sx = 0; sx < k; sx++) {
                          uint8_t i = texels[hflip ? es - 1 - col[sx] : col[sx]];
-@@ -1136,12 +1189,25 @@ static void upload(View *v, int tex, const uint32_t *px, int shown) {
+@@ -1136,12 +1313,26 @@ static void upload(View *v, int tex, const uint32_t *px, int shown) {
          px = clear;
      }
      SDL_UpdateTexture(v->native[tex], &(SDL_Rect){0, 0, w, h}, px, w * 4);
 -    if (SETTING(SET_FILTER) == FILTER_SMOOTH) {
 +#ifdef EGG_PS5
-+    if (SETTING(SET_FILTER) == FILTER_XBRZ || (SETTING(SET_FILTER) != FILTER_SMOOTH && tex == 2 && ss_in_map_view())) {
++    int eff_filter = active_filter();
++    if (eff_filter == FILTER_XBRZ || (eff_filter != FILTER_SMOOTH && tex == 2 && ss_in_map_view())) {
 +        ps5_xbrz_scale4(px, w, h, scaled, tex >= 2);
 +        SDL_UpdateTexture(v->smooth[tex], &(SDL_Rect){0, 0, w * SMOOTH_SCALE, h * SMOOTH_SCALE}, scaled,
 +                          w * SMOOTH_SCALE * 4);
-+    } else if (SETTING(SET_FILTER) == FILTER_SMOOTH) {
++    } else if (eff_filter == FILTER_SMOOTH) {
          scale2x(px, w, h, scale2x_tmp);
          scale2x(scale2x_tmp, w * 2, h * 2, scaled);
          SDL_UpdateTexture(v->smooth[tex], &(SDL_Rect){0, 0, w * SMOOTH_SCALE, h * SMOOTH_SCALE}, scaled,
@@ -209,20 +424,36 @@ index 9372515..0152437 100644
  }
  
  /* LCD (DS) filter: the DS screen's pixel grid, after Gigaherz's lcd3x shader (public domain): within each
-@@ -1220,7 +1286,11 @@ static int draw_shaded(const SDL_FRect *shown, const int *screens, int nshown, i
+@@ -1220,7 +1411,12 @@ static int draw_shaded(const SDL_FRect *shown, const int *screens, int nshown, i
  
  /* Draws part s (native pixels) of screen `tex` at d: the screen, then its HD art over it. */
  static void draw_tex(const View *v, int tex, SDL_FRect s, SDL_FRect d) {
 -    int k = !view_shader(v) && SETTING(SET_FILTER) == FILTER_SMOOTH ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
 +#ifdef EGG_PS5
-+    int k = !view_shader(v) && (SETTING(SET_FILTER) == FILTER_SMOOTH || SETTING(SET_FILTER) == FILTER_XBRZ || (tex == 2 && ss_in_map_view())) ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
++    int eff_filter = active_filter();
++    int k = !view_shader(v) && (eff_filter == FILTER_SMOOTH || eff_filter == FILTER_XBRZ || (tex == 2 && ss_in_map_view())) ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
 +#else
 +    int k = !view_shader(v) && (SETTING(SET_FILTER) == FILTER_SMOOTH || (tex == 2 && ss_in_map_view())) ? SMOOTH_SCALE : 1, hk = v->hd_k[tex];
 +#endif
      SDL_RenderTexture(v->ren, k > 1 ? v->smooth[tex] : v->native[tex], &(SDL_FRect){s.x * k, s.y * k, s.w * k, s.h * k}, &d);
      if (hk) SDL_RenderTexture(v->ren, v->hd_tex[tex], &(SDL_FRect){s.x * hk, s.y * hk, s.w * hk, s.h * hk}, &d);
  }
-@@ -1364,6 +1434,8 @@ void display_steam_pick(void) {
+@@ -1307,11 +1503,12 @@ static void draw_screens(View *v) {
+         draw_battle_ui(v, x, y, n, cw, ch);
+     }
+     if (minimap_shown(v)) draw_minimap(ren, (float)n * (main_shown(v) ? (float)ch / SCREEN_H : 1));
+-    SDL_Texture *grid = !shader && SETTING(SET_FILTER) == FILTER_LCD ? lcd_grid(v, n) : NULL;
++    int eff_filter = active_filter();
++    SDL_Texture *grid = !shader && eff_filter == FILTER_LCD ? lcd_grid(v, n) : NULL;
+     for (int i = 0; grid && i < nshown; i++) SDL_RenderTextureTiled(ren, grid, NULL, 1, &shown[i]);
+     SDL_SetRenderTarget(ren, NULL);
+     if (!shader || !draw_shaded(shown, screens, nshown, cw, ch, &dest)) {
+-        SDL_SetTextureScaleMode(internal, SETTING(SET_FILTER) == FILTER_PIXEL ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
++        SDL_SetTextureScaleMode(internal, eff_filter == FILTER_PIXEL ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
+         SDL_RenderTexture(ren, internal, NULL, &dest);
+     }
+     SDL_FRect m;
+@@ -1364,6 +1561,8 @@ void display_steam_pick(void) {
      pick_open = 1;
  #ifdef __ANDROID__
      android_pick_folder();
@@ -231,7 +462,7 @@ index 9372515..0152437 100644
  #else
      SDL_ShowOpenFolderDialog(steam_folder_chosen, NULL, primary.win, steam_path[0] ? steam_path : NULL, false);
  #endif
-@@ -1523,6 +1595,13 @@ int display_init(void) {
+@@ -1523,6 +1722,13 @@ int display_init(void) {
              if (fps_values[i] == fps) SETTING(SET_FRAMERATE) = i;
          rt_log("display: screen up to %d Hz, framerate %d", hz, fps);
      }
@@ -245,9 +476,12 @@ index 9372515..0152437 100644
  #endif
      se_init(steam_path); /* the Steam copy: the menu lists its settings */
      list_steam_languages();
-@@ -1608,7 +1687,14 @@ static void submit_second(const uint32_t *bottom) {
+@@ -1606,9 +1812,16 @@ static void battle_ui_frame(const uint32_t *bottom) {
+ static void submit_second(const uint32_t *bottom) {
+     static uint32_t *hd_out;
      static size_t hd_have;
-     int filter = SETTING(SET_FILTER), w = SCREEN_W, h = SCREEN_H;
+-    int filter = SETTING(SET_FILTER), w = SCREEN_W, h = SCREEN_H;
++    int filter = active_filter(), w = SCREEN_W, h = SCREEN_H;
      const uint32_t *px = color_corrected(bottom, w, h), *base = px;
 +#ifdef EGG_PS5
 +    if (filter == FILTER_XBRZ) {
@@ -260,7 +494,7 @@ index 9372515..0152437 100644
          scale2x(px, w, h, scale2x_tmp);
          scale2x(scale2x_tmp, w * 2, h * 2, scaled);
          base = scaled, w *= SMOOTH_SCALE, h *= SMOOTH_SCALE;
-@@ -1627,7 +1713,11 @@ static void submit_second(const uint32_t *bottom) {
+@@ -1627,7 +1840,11 @@ static void submit_second(const uint32_t *bottom) {
          }
      }
      /* Sharp and LCD: the Internal resolution, Auto for this display's own size (internal_scale) */
@@ -272,7 +506,33 @@ index 9372515..0152437 100644
      second_display_submit(base, w, h, enlarge, hd, k, part, filter == FILTER_LCD);
      reupload_second = 0;
  }
-@@ -1886,6 +1976,9 @@ void display_setting_set(int id, int v) {
+@@ -1792,6 +2009,15 @@ int display_setting_shown(int id) {
+     case SET_DISCORD: return 0; /* no Discord app pipe to reach */
+     case SET_WINDOW: return 0; /* always full screen (apply_window_mode) */
+     case SET_SECOND: return 1; /* the activity's second display (EggActivity), no window of its own */
++#endif
++#ifdef EGG_PS5
++    case SET_DISCORD:
++    case SET_WINDOW:
++    case SET_SECOND:
++    case SET_FRAMESKIP:
++    case SET_VSYNC:
++    case SET_SHADER:
++        return 0; /* desktop / mobile-only on PS5 */
+ #endif
+     case SET_LANGUAGE: return !RT_JAPAN;
+     case SET_LANGUAGE_JP: return RT_JAPAN;
+@@ -1819,7 +2045,9 @@ int display_setting_shown(int id) {
+     case SET_MINIMAP: return minimap_allowed(&primary);
+     case SET_MINIMAP_SIZE:
+     case SET_MINIMAP_BG: return SETTING(SET_MINIMAP) && minimap_allowed(&primary);
++#ifndef EGG_PS5
+     case SET_SHADER: return settings[SET_SHADER].count > 1;
++#endif
+     case SET_FONT_BIG: return SETTING(SET_MODS) && gfxfont_has_ttf(0);
+     case SET_FONT_SMALL: return SETTING(SET_MODS) && gfxfont_has_ttf(1);
+     case SET_RESOLUTION:
+@@ -1886,6 +2114,9 @@ void display_setting_set(int id, int v) {
          return;
      }
      settings[id].value = v;
@@ -282,6 +542,14 @@ index 9372515..0152437 100644
      switch (id) {
      case SET_WINDOW:
          if (v != WINDOW_WINDOWED) last_full = v;
+@@ -1906,6 +2137,7 @@ void display_setting_set(int id, int v) {
+     case SET_VSYNC: SDL_SetRenderVSync(primary.ren, v); break;
+     case SET_FRAMESKIP: video_set_frameskip(v); break;
+     case SET_RESOLUTION: reupload_second = 1; break;
++    case SET_MODS:
+     case SET_FILTER:
+     case SET_COLOR: reupload = 1; break;
+     }
 diff --git a/runtime/display.h b/runtime/display.h
 index f06460e..f24b233 100644
 --- a/runtime/display.h
@@ -314,7 +582,7 @@ index dc6bf69..b5fd68b 100644
          if (!ok) {
              char msg[1200];
 diff --git a/runtime/gfx_mod.c b/runtime/gfx_mod.c
-index 236c1b3..70e785b 100644
+index 236c1b3..5331746 100644
 --- a/runtime/gfx_mod.c
 +++ b/runtime/gfx_mod.c
 @@ -26,9 +26,14 @@
@@ -332,7 +600,7 @@ index 236c1b3..70e785b 100644
  
  #include <SDL3/SDL.h>
  
-@@ -41,13 +46,113 @@
+@@ -41,13 +46,193 @@
  
  #define SCALE_MAX 8
  
@@ -383,6 +651,86 @@ index 236c1b3..70e785b 100644
 +static _Atomic uint8_t *pack_ref;
 +static SDL_Mutex *pack_mu;
 +static int pack_active;
++
++#define MISS_SLOTS 16384u
++#define MISS_MASK (MISS_SLOTS - 1u)
++typedef struct MissRec {
++    uint64_t hash;
++    uint8_t bytes[64];
++    uint8_t bpp8, pad[3];
++    uint32_t reserved;
++} MissRec;
++_Static_assert(sizeof(MissRec) == 80, "MissRec must be 80 bytes");
++
++static int miss_log_on;
++static _Atomic uint64_t miss_seen[MISS_SLOTS];
++static SDL_Mutex *miss_mu;
++static FILE *miss_fp;
++static uint32_t miss_logged;
++
++static void miss_log_init(void) {
++    const char *env = SDL_getenv("EGG_LOG_MISSES");
++    if (!env || env[0] != '1') return;
++    char path[1100];
++    snprintf(path, sizeof path, "%stile_misses.bin", rt_data_dir());
++    miss_fp = fopen(path, "wb");
++    if (!miss_fp) {
++        rt_log("gfxmod: EGG_LOG_MISSES=1 failed to open %s", path);
++        return;
++    }
++    miss_mu = SDL_CreateMutex();
++    if (!miss_mu) {
++        fclose(miss_fp);
++        miss_fp = NULL;
++        return;
++    }
++    memset((void *)miss_seen, 0, sizeof miss_seen);
++    miss_logged = 0;
++    miss_log_on = 1;
++    rt_log("gfxmod: EGG_LOG_MISSES=1 active -> %s", path);
++}
++
++static void miss_log_record(const uint8_t *t, int bpp8, uint64_t h) {
++    int sz = bpp8 ? 64 : 32;
++    uint8_t nonzero = 0;
++    for (int i = 0; i < sz; i++) nonzero |= t[i];
++    if (!nonzero) return;
++    uint64_t tag = h ? h : 1ULL;
++    uint32_t s = (uint32_t)h & MISS_MASK;
++    for (uint32_t p = 0; p < 16; p++) {
++        uint64_t v = atomic_load_explicit(&miss_seen[(s + p) & MISS_MASK], memory_order_relaxed);
++        if (v == tag) return;
++        if (!v) break;
++    }
++    SDL_LockMutex(miss_mu);
++    for (uint32_t p = 0; p < 64; p++) {
++        uint32_t idx = (s + p) & MISS_MASK;
++        uint64_t v = atomic_load_explicit(&miss_seen[idx], memory_order_relaxed);
++        if (v == tag) {
++            SDL_UnlockMutex(miss_mu);
++            return;
++        }
++        if (!v) {
++            atomic_store_explicit(&miss_seen[idx], tag, memory_order_release);
++            if (miss_fp) {
++                MissRec rec;
++                memset(&rec, 0, sizeof rec);
++                rec.hash = h;
++                memcpy(rec.bytes, t, (size_t)sz);
++                rec.bpp8 = (uint8_t)(bpp8 ? 1 : 0);
++                fwrite(&rec, sizeof rec, 1, miss_fp);
++                fflush(miss_fp);
++                miss_logged++;
++                if (miss_logged == 1 || (miss_logged % 250u) == 0)
++                    rt_log("gfxmod: tile_misses.bin logged %u unique missed VRAM tiles", miss_logged);
++            }
++            break;
++        }
++    }
++    SDL_UnlockMutex(miss_mu);
++}
++
++int gfxmod_pack_active(void) { return pack_active; }
 +
 +static int pack_read_at(void *dst, size_t len, uint64_t off) {
 +#ifndef _WIN32
@@ -448,7 +796,7 @@ index 236c1b3..70e785b 100644
  static uint64_t tile_hash(const uint8_t *t, int bpp8) {
      uint64_t h = 1469598103934665603ull ^ (uint64_t)bpp8;
      for (int i = 0; i < (bpp8 ? 64 : 32); i++) h = (h ^ t[i]) * 1099511628211ull;
-@@ -82,8 +187,10 @@ static int add_hd(const uint8_t *t, int bpp8, int scale, int indexed, void *px)
+@@ -82,8 +267,10 @@ static int add_hd(const uint8_t *t, int bpp8, int scale, int indexed, void *px)
      uint64_t h = tile_hash(t, bpp8);
      uint32_t n = lookup(t, bpp8, h);
      if (n) {
@@ -460,7 +808,7 @@ index 236c1b3..70e785b 100644
          return 0;
      }
      if (entry_count == entry_cap) {
-@@ -92,7 +199,12 @@ static int add_hd(const uint8_t *t, int bpp8, int scale, int indexed, void *px)
+@@ -92,7 +279,12 @@ static int add_hd(const uint8_t *t, int bpp8, int scale, int indexed, void *px)
      }
      if (!entry_count) entry_count = 1; /* number 0: none */
      Entry *e = &entries[entry_count++];
@@ -474,7 +822,27 @@ index 236c1b3..70e785b 100644
      memcpy(e->bytes, t, bpp8 ? 64 : 32);
      if (entry_count * 2 > slot_mask) rebuild_slots();
      else {
-@@ -115,7 +227,86 @@ uint32_t gfxmod_find(const uint8_t *t, int bpp8) {
+@@ -106,16 +298,103 @@ static int add_hd(const uint8_t *t, int bpp8, int scale, int indexed, void *px)
+ int gfxmod_hd_scale(void) { return SDL_max(SDL_max(hd_scale, gfxfont_hd_scale()), button_art_on()); }
+ 
+ uint32_t gfxmod_find(const uint8_t *t, int bpp8) {
+-    uint32_t n = entry_count > 1 ? lookup(t, bpp8, tile_hash(t, bpp8)) : 0;
+-    if (n || bpp8) return n;
+-    n = button_art_find(t); /* the gamepad's icons, where no mod has art for the tile */
+-    return n ? n : gfxfont_find(t);
++    uint64_t h = tile_hash(t, bpp8);
++    uint32_t n = entry_count > 1 ? lookup(t, bpp8, h) : 0;
++    if (n) return n;
++    if (!bpp8) {
++        n = button_art_find(t); /* the gamepad's icons, where no mod has art for the tile */
++        if (n) return n;
++        n = gfxfont_find(t);
++        if (n) return n;
++    }
++    if (miss_log_on) miss_log_record(t, bpp8, h);
++    return 0;
+ }
+ 
  const GfxHdTile *gfxmod_tile(uint32_t n) {
      if (n >= GFXFONT_TILES) return gfxfont_tile(n);
      if (n >= BUTTON_ART_TILES) return button_art_tile(n);
@@ -548,6 +916,7 @@ index 236c1b3..70e785b 100644
 +    pack_data_offset = hdr.data_offset;
 +    hd_scale = (int)hdr.max_scale;
 +    pack_active = 1;
++    miss_log_init();
 +    rt_log("gfxmod: hd_pack.bin: %u HD tiles (%ux), %u MiB Clock-LRU cache ready in %u ms",
 +           hdr.count, hdr.max_scale, (unsigned)((PACK_CACHE_SLOTS * PACK_TILE_BYTES) >> 20),
 +           (unsigned)(SDL_GetTicks() - t0));
@@ -562,7 +931,7 @@ index 236c1b3..70e785b 100644
  }
  
  /* ---- the images ---- */
-@@ -733,9 +924,11 @@ void gfxmod_load(void) {
+@@ -733,9 +1012,11 @@ void gfxmod_load(void) {
      Uint64 t0 = SDL_GetTicks();
      char root[1024];
      snprintf(root, sizeof root, "%smods/graphics/", rt_data_dir());
@@ -574,6 +943,18 @@ index 236c1b3..70e785b 100644
          char dir[1100];
          snprintf(dir, sizeof dir, "%s%s/", root, kinds[k]);
          list.fonts = !strcmp(kinds[k], "fonts");
+diff --git a/runtime/gfx_mod.h b/runtime/gfx_mod.h
+index 9700ca2..df26d1a 100644
+--- a/runtime/gfx_mod.h
++++ b/runtime/gfx_mod.h
+@@ -13,6 +13,7 @@ typedef struct GfxHdTile { int scale, indexed, bpp8; const void *px; } GfxHdTile
+ 
+ /* The scale HD frames are drawn at: the largest of the HD tiles (0: none loaded). Any thread. */
+ int gfxmod_hd_scale(void);
++int gfxmod_pack_active(void);
+ /* The HD tile replacing the native tile with these bytes (32, or 64 at 8 bits per pixel); 0 if none: the HD images'
+  * (their table does not change after gfxmod_load), else letters a font mod drew (gfx_font.c: game thread). */
+ uint32_t gfxmod_find(const uint8_t *tile, int bpp8);
 diff --git a/runtime/local_achievements.c b/runtime/local_achievements.c
 index f82c096..13dbcf3 100644
 --- a/runtime/local_achievements.c
@@ -1442,6 +1823,202 @@ index d9f8ee7..7ce360f 100644
              continue;
          }
          unsigned ch = next_char(&p);
+diff --git a/runtime/video.c b/runtime/video.c
+index ce36efb..4f3d112 100644
+--- a/runtime/video.c
++++ b/runtime/video.c
+@@ -3853,18 +3853,19 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+         int first = (bldcnt >> layer[0]) & 1, second = (bldcnt >> (8 + layer[1])) & 1;
+         int sprite_shows = layer[0] == 4; /* the sprite on top, or seen through a translucent layer on top */
+         int weight = 16;    /* the top layer's share, and the colour added (HD sources) */
++        int weight2 = 0;    /* the second layer's share when alpha-blended (HD sources) */
+         uint16_t added = 0;
+         int blended = 0;    /* the second layer shows through the top one */
+         if (layer[0] == 0 && is3d && a3d[x] < 31 && second) { /* the 3D layer's own translucency */
+             blended = 1;
+             int ea = (a3d[x] + 1) / 2;
+             c = blend(col[0], col[1], ea, 16 - ea), sprite_shows |= layer[1] == 4;
+-            weight = ea, added = blend(col[1], 0, 16 - ea, 0);
++            weight = ea, weight2 = 16 - ea, added = blend(col[1], 0, 16 - ea, 0);
+         } else if (layer[0] == 4 && o->alpha[x] != 0xFF && second) {
+             blended = 1;
+             int ea = o->alpha[x] == 0xFE ? eva : o->alpha[x], eb = o->alpha[x] == 0xFE ? evb : 16 - o->alpha[x];
+             c = blend(col[0], col[1], ea, eb);
+-            weight = ea, added = blend(col[1], 0, eb, 0);
++            weight = ea, weight2 = eb, added = blend(col[1], 0, eb, 0);
+         } else if ((ctl & 0x20) && first) {
+             /* Beyond the room a layer blended over the room's has nothing under it but the void: blended over that
+              * (black), as the fog drawn as a layer of its own is. At 60 fps Trann Dome's fog (BG0, over BG1-BG3)
+@@ -3873,7 +3874,7 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+             if (effect == 1 && second) {
+                 blended = 1;
+                 c = blend(col[0], col[1], eva, evb), sprite_shows |= layer[1] == 4;
+-                weight = eva, added = blend(col[1], 0, evb, 0);
++                weight = eva, weight2 = evb, added = blend(col[1], 0, evb, 0);
+             } else if (effect == 2) {
+                 c = brighten(c, evy, 1);
+                 weight = 16 - evy, added = blend(0x7FFF, 0, evy, 0);
+@@ -3920,6 +3921,8 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+         if (hd) {
+             const HdLine *h = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
+             uint32_t s = h && (dst[x] || to_still) && !cut ? h->src[x] : 0;
++            const HdLine *h2 = blended ? (layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL) : NULL;
++            uint32_t s2 = h2 && (dst[x] || to_still) && !cut ? h2->src[x] : 0;
+             uint16_t below = found > 1 ? col[1] : backdrop;
+             /* What shows there without the top layer: the second blended with the third as the screen blends
+              * them (a translucent cloud over the world map, under a place name: its letters' clear texels showed
+@@ -3931,13 +3934,23 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+              * on a panel sprite). */
+             if (layer[0] == 4 && (o->under[x] & OPAQUE) && (layer[1] > 3 || o->under_prio[x] <= pr[layer[1]]))
+                 below = o->under[x] & 0x7FFF;
+-            VideoHd r = s ? (VideoHd){s, h->pal[x], (uint8_t)weight, added, below} : (VideoHd){0};
+-            if (ui_top) hd[x] = o->hd.src[x] ? (VideoHd){o->hd.src[x], o->hd.pal[x], 16, 0, 0} : (VideoHd){0};
++            VideoHd r = {0};
++            if (s && s2) {
++                r = (VideoHd){.tile = s, .tile2 = s2, .pal = h->pal[x], .pal2 = h2->pal[x],
++                              .weight = (uint8_t)weight, .weight2 = (uint8_t)weight2, .added = 0, .below = below};
++            } else if (s) {
++                r = (VideoHd){.tile = s, .pal = h->pal[x], .weight = (uint8_t)weight, .added = added, .below = below};
++            } else if (s2) {
++                uint16_t top_add = blend(col[0], 0, weight, 0);
++                uint16_t under2 = found > 2 ? col[2] : backdrop;
++                r = (VideoHd){.tile = s2, .pal = h2->pal[x], .weight = (uint8_t)weight2, .added = top_add, .below = under2};
++            }
++            if (ui_top) hd[x] = o->hd.src[x] ? (VideoHd){.tile = o->hd.src[x], .pal = o->hd.pal[x], .weight = 16} : (VideoHd){0};
+             else if (to_still) hd_still[FROW(e, y) + x] = r, hd[x] = (VideoHd){0};
+             else hd[x] = r;
+             if (cloud && !cut) {
+                 uint32_t cs = src[0] == bgline[0] ? bghd[0].src[x] : 0;
+-                hd_still[FROW(e, y) + x] = cs ? (VideoHd){cs, bghd[0].pal[x], 16, 0, 0} : (VideoHd){0};
++                hd_still[FROW(e, y) + x] = cs ? (VideoHd){.tile = cs, .pal = bghd[0].pal[x], .weight = 16} : (VideoHd){0};
+             }
+         }
+     }
+@@ -4325,6 +4338,7 @@ advance:
+                 VideoHd *r = &hd[x];
+                 if (!r->tile) continue;
+                 r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
++                r->weight2 = (uint8_t)(r->weight2 * (16 - f) >> 4);
+                 r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
+                 r->below = brighten(r->below, f, mmode == 1);
+             }
+@@ -4338,6 +4352,7 @@ advance:
+             VideoHd *r = &hd_ui[y * VIDEO_LINE_MAX + x];
+             if (hd_on && r->tile) {
+                 r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
++                r->weight2 = (uint8_t)(r->weight2 * (16 - f) >> 4);
+                 r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
+                 r->below = brighten(r->below, f, mmode == 1);
+             }
+@@ -4792,24 +4807,25 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+             }
+             int first = (bldcnt >> layer[0]) & 1, second = (bldcnt >> (8 + layer[1])) & 1;
+             int sprite_shows = layer[0] == 4; /* the sprite on top, or seen through a translucent layer on top */
+-            int weight = 16;    /* the top layer's share, and the colour added (HD sources) */
++            int weight = 16;
++            int weight2 = 0;    /* the top layer's share, and the colour added (HD sources) */
+             uint16_t added = 0;
+             int blended = 0;    /* the second layer shows through the top one */
+             if (layer[0] == 0 && is3d && a3d[x] < 31 && second) { /* the 3D layer's own translucency */
+                 blended = 1;
+                 int ea = (a3d[x] + 1) / 2;
+                 c = blend(col[0], col[1], ea, 16 - ea), sprite_shows |= layer[1] == 4;
+-                weight = ea, added = blend(col[1], 0, 16 - ea, 0);
++                weight = ea, weight2 = 16 - ea, added = blend(col[1], 0, 16 - ea, 0);
+             } else if (layer[0] == 4 && o->alpha[x] != 0xFF && second) {
+                 blended = 1;
+                 int ea = o->alpha[x] == 0xFE ? eva : o->alpha[x], eb = o->alpha[x] == 0xFE ? evb : 16 - o->alpha[x];
+                 c = blend(col[0], col[1], ea, eb);
+-                weight = ea, added = blend(col[1], 0, eb, 0);
++                weight = ea, weight2 = eb, added = blend(col[1], 0, eb, 0);
+             } else if ((ctl & 0x20) && first) {
+                 if (effect == 1 && second) {
+                     blended = 1;
+                     c = blend(col[0], col[1], eva, evb), sprite_shows |= layer[1] == 4;
+-                    weight = eva, added = blend(col[1], 0, evb, 0);
++                    weight = eva, weight2 = evb, added = blend(col[1], 0, evb, 0);
+                 } else if (effect == 2) {
+                     c = brighten(c, evy, 1);
+                     weight = 16 - evy, added = blend(0x7FFF, 0, evy, 0);
+@@ -4856,6 +4872,8 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+             if (hd) {
+                 const HdLine *h = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
+                 uint32_t s = h && (dst[x] || to_still) && !cut ? h->src[x] : 0;
++                const HdLine *h2 = blended ? (layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL) : NULL;
++                uint32_t s2 = h2 && (dst[x] || to_still) && !cut ? h2->src[x] : 0;
+                 uint16_t below = found > 1 ? col[1] : backdrop;
+                 /* What shows there without the top layer: the second blended with the third as the screen blends
+                  * them (a translucent cloud over the world map, under a place name: its letters' clear texels showed
+@@ -4867,13 +4885,23 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+                  * on a panel sprite). */
+                 if (layer[0] == 4 && (o->under[x] & OPAQUE) && (layer[1] > 3 || o->under_prio[x] <= pr[layer[1]]))
+                     below = o->under[x] & 0x7FFF;
+-                VideoHd r = s ? (VideoHd){s, h->pal[x], (uint8_t)weight, added, below} : (VideoHd){0};
+-                if (ui_top) hd[x] = o->hd.src[x] ? (VideoHd){o->hd.src[x], o->hd.pal[x], 16, 0, 0} : (VideoHd){0};
++                VideoHd r = {0};
++                if (s && s2) {
++                    r = (VideoHd){.tile = s, .tile2 = s2, .pal = h->pal[x], .pal2 = h2->pal[x],
++                                  .weight = (uint8_t)weight, .weight2 = (uint8_t)weight2, .added = 0, .below = below};
++                } else if (s) {
++                    r = (VideoHd){.tile = s, .pal = h->pal[x], .weight = (uint8_t)weight, .added = added, .below = below};
++                } else if (s2) {
++                    uint16_t top_add = blend(col[0], 0, weight, 0);
++                    uint16_t under2 = found > 2 ? col[2] : backdrop;
++                    r = (VideoHd){.tile = s2, .pal = h2->pal[x], .weight = (uint8_t)weight2, .added = top_add, .below = under2};
++                }
++                if (ui_top) hd[x] = o->hd.src[x] ? (VideoHd){.tile = o->hd.src[x], .pal = o->hd.pal[x], .weight = 16} : (VideoHd){0};
+                 else if (to_still) hd_still[FROW(e, y) + x] = r, hd[x] = (VideoHd){0};
+                 else hd[x] = r;
+                 if (cloud && !cut) {
+                     uint32_t cs = src[0] == bgline[0] ? bghd[0].src[x] : 0;
+-                    hd_still[FROW(e, y) + x] = cs ? (VideoHd){cs, bghd[0].pal[x], 16, 0, 0} : (VideoHd){0};
++                    hd_still[FROW(e, y) + x] = cs ? (VideoHd){.tile = cs, .pal = bghd[0].pal[x], .weight = 16} : (VideoHd){0};
+                 }
+             }
+         }
+@@ -4907,6 +4935,7 @@ advance:
+                 VideoHd *r = &hd[x];
+                 if (!r->tile) continue;
+                 r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
++                r->weight2 = (uint8_t)(r->weight2 * (16 - f) >> 4);
+                 r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
+                 r->below = brighten(r->below, f, mmode == 1);
+             }
+@@ -4920,6 +4949,7 @@ advance:
+             VideoHd *r = &hd_ui[y * VIDEO_LINE_MAX + x];
+             if (hd_on && r->tile) {
+                 r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
++                r->weight2 = (uint8_t)(r->weight2 * (16 - f) >> 4);
+                 r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
+                 r->below = brighten(r->below, f, mmode == 1);
+             }
+@@ -5064,7 +5094,7 @@ static void snap_restore(const RenderSnap *s, Engine *e, int y) {
+ }
+ 
+ static int hd_differs(const VideoHd *a, const VideoHd *b) {
+-    return a->tile != b->tile || a->pal != b->pal || a->weight != b->weight || a->added != b->added || a->below != b->below;
++    return a->tile != b->tile || a->tile2 != b->tile2 || a->pal != b->pal || a->pal2 != b->pal2 || a->weight != b->weight || a->weight2 != b->weight2 || a->added != b->added || a->below != b->below;
+ }
+ 
+ /* 1 when what the line wrote differs from ref (taken after the reference drew it); what: the first difference. */
+diff --git a/runtime/video.h b/runtime/video.h
+index 9291382..b72259b 100644
+--- a/runtime/video.h
++++ b/runtime/video.h
+@@ -23,9 +23,12 @@
+ /* HD graphics mods: where a pixel's colour came from (video.c), to draw it again from HD art (display.c). */
+ typedef struct VideoHd {
+     uint32_t tile;     /* gfxmod tile << 8 | texel x << 5 | texel y << 2 | hflip << 1 | vflip; 0: none (the colour stays) */
++    uint32_t tile2;    /* second layer HD tile when alpha-blended (0: none) */
+     uint8_t pal;       /* palette row | engine B << 4 | sprite palette << 5 */
++    uint8_t pal2;      /* second layer palette row | engine B << 4 | sprite palette << 5 */
+     uint8_t weight;    /* the texel's share of the colour, 0-16 */
+-    uint16_t added;    /* BGR555 added to it (blending, brightness) */
++    uint8_t weight2;   /* second layer texel share when tile2 != 0, 0-16 */
++    uint16_t added;    /* BGR555 added to it (blending when tile2 == 0, brightness) */
+     uint16_t below;    /* BGR555 under it: shown where the HD art is transparent */
+ } VideoHd;
+ /* The shown screens' sources (as video_copy_frame's buffers) and the palette RAM of the frame. */
 diff --git a/tools/battle_ui_test.c b/tools/battle_ui_test.c
 index cb92e55..ff0e6fd 100644
 --- a/tools/battle_ui_test.c

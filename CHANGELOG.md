@@ -2,6 +2,36 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.5.1] — 2026-12-28
+
+### Added
+- **Dual-Layer HD Alpha-Blending (`runtime/video.h`, `runtime/video.c`, `runtime/display.c`):** Extended `VideoHd` with a second HD layer (`tile2`, `pal2`, `weight2`) and added per-texel dual-layer blending (`sample_hd_texel()`, `hd_mix2()`) in `compose_rows()`. Previously, translucent overlays (2300 AD dome fog in Proto/Arris/Trann/Keeper's Domes, Death Peak snow, End of Time transport pillars, water ripples) collapsed the underlying room into a single 1× BGR555 pixel; both the translucent overlay and the room/sprites underneath now render and blend at full 4× HD (and lower HD layers are promoted when only the bottom layer has HD art).
+- **Curated 4K PS5 defaults & `Auto` graphics filter (`runtime/display.c`, `runtime/gfx_mod.h`, `runtime/gfx_mod.c`):** Locked `#ifdef EGG_PS5` defaults to **11× internal resolution**, **77% zoom out**, **16:9 aspect**, **Smaller** zoomed-out text, **60 fps**, **Off** frame skip, and **Graphics filter: `Auto`** (which dynamically resolves via `gfxmod_pack_active()` to **`Sharp`** when `hd_pack.bin` is active — avoiding both xBRZ double-filtering and `FILTER_PIXEL`'s integer letterboxing/nearest-neighbor shimmer — and falls back to **`xBRZ 4x`** when no HD pack is loaded). Added one-time `cfgver = 2` migration so existing `eggoftime.ini` files automatically adopt the new baseline while preserving future user changes.
+- **Tuned `OLED` color profile (`runtime/display.c`):** Added **`OLED`** (`SET_COLOR = 4`) using a custom monotonic 256-entry LUT (true `0` black, lifted shadow toe to prevent dark-room crush in 600 AD / 2300 AD, ~1.16 midtone contrast, soft highlight roll-off to `255`), applied at zero extra CPU cost across native, xBRZ, clouds, and 4× HD layers.
+- **Opt-in VRAM tile-miss diagnostic logger (`runtime/gfx_mod.c`):** Added zero-overhead `EGG_LOG_MISSES=1` (`env.txt`-gated) logging that deduplicates missed non-empty VRAM tiles in a 16,384-slot hash set and writes 80-byte records to `/data/eggoftime/tile_misses.bin` for HD pack coverage verification.
+
+### Changed
+- **Tightened PS5 System Settings menus (`runtime/display.c`):** Hid desktop and mobile-only rows (`Window mode`, `Second screen window`, `Discord status`, `Frame skip`, `V-Sync`, `Shader`) under `#ifdef EGG_PS5` in `display_setting_shown()`.
+
+### Fixed
+- **HD packer precedence inversion & palette-less sprite safety (`ps5/tools/pack_hd.py`):** Reversed last-writer-wins walk order from alphabetical (`frames/` → `screens/` → `sheets/`, where raw 8×8 tile sheets overwrote composed sprites and backgrounds) to **`sheets/` → `screens/` → `frames/`**, and added a safe synthetic palette fallback when `palette_for()` returns `None` for dynamically paletted ROM sprites.
+
+### Documentation
+- Updated `README.md` for `v0.5.1` Builder Kits, Dual-Layer HD Alpha-Blending, curated 4K PS5 defaults (`cfgver = 2` migration), `Auto` filter coupling, and the new `OLED` color profile.
+
+### Verification
+- **Windows Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Windows-v0.5.1.zip` (`157.9 MiB` / `165532071` bytes, `3458` entries)
+- **Windows Builder Kit SHA-256:** `806e69ae15859ea703c85af6f9d82e39085894b260d359e55d65297e8128c730`
+- **Linux/WSL2 Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Linux-v0.5.1.zip` (`103.5 MiB` / `108490984` bytes, `3296` entries)
+- **Linux/WSL2 Builder Kit SHA-256:** `e56dc648b76ac95796106295c4fdd8b7da1452c7d29aef15962776d53019833c`
+- **Clean-Room Verification:**
+  - Native Windows `cmd.exe /d /c build.cmd` inside a folder path with spaces (zero WSL2): passed in `105.7s` (`eboot.bin` `68379402` bytes, SHA-256 `3c5cc341610a3dc17708b24688a7ae0122b79fa7f9ae25c029cb6e8ec56367a3`).
+  - Isolated Linux `/tmp` extraction + `build.sh`: passed in `138s` (`eboot.bin` `68379402` bytes, SHA-256 `b22354897686a375ed26f3a4c478452c5b7aa902251a6c088363dbecbecab945` — exact byte-size parity with Windows).
+  - Audit: all 71 prebuilt `runtime/*.o` objects confirmed free of `gen/` dependencies (`ninja -t deps`); zero ROMs, generated C files, binaries, upscaled packs, or commercial fonts in repository or either archive.
+- **Hardware Verification:** Verified live on FW 13.42 PS5 confirming `cfgver = 2` default migration, tightened PS5 menus, `Auto` filter coupling, `OLED` color profile, Dual-Layer HD Alpha-Blending inside 2300 AD fogged domes, and full-game 4× HD rendering across NPCs, props, world maps, and rooms with a locally generated 138,416-tile v2 `hd_pack.bin`.
+
+---
+
 ## [v0.5.0] — 2026-12-28
 
 ### Added
