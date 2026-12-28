@@ -2,6 +2,29 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.5.0] — 2026-12-28
+
+### Added
+- **4K Binary HD Pack Streamer (`runtime/gfx_mod.c`):** Added `EGGHD01` 4 KiB-aligned binary pack support (`hd_pack.bin`) streamed directly from PS5 NVMe through a lock-free atomic fast path and thread-safe **128 MiB Clock-LRU cache** (`PACK_CACHE_SLOTS = 32768`, ~133 MiB total RAM, `< 5 ms` boot safely inside PS5's 1 GiB RAM limit). Automatically skips loose PNG directory scanning when `hd_pack.bin` is active while keeping `fonts/` and `steam/` active, and falls back to loose PNGs when absent.
+- **Dual-Index Live-Palette Engine (`runtime/display.c`):** Added `indexed = 2` SWAR 17-step live DS palette blending per 32×32 HD texel (`idx0`/`idx1` with weight `0..16`) before `hd_mix()`, preserving 100% authentic live DS palettes across shared tilesets, BG3 mist/overlays, fades, animated Save Points and Time Gates, and palette-swapped enemies with smooth anti-aliased edges.
+- **Clean-Room HD Pack Host Tooling (`ps5/tools/pack_hd.py`, `ps5/tools/convert_hd_livepal.c`):** Added portable CLI tools to pack user-supplied 4× PNG mod trees into 4 KiB-aligned `hd_pack.bin` archives (exact FNV-1a tile-key hashing, block deduplication, SHA-256 stamping) and convert v1 static-RGBA packs into v2 Dual-Index Live-Palette packs across 8 threads.
+
+### Documentation
+- Updated `README.md` for `v0.5.0` Builder Kits, `/data/eggoftime/mods/graphics/` paths, and an **Optional 4K HD Texture Packs & Custom Fonts** guide covering `pack_hd.py`, `convert_hd_livepal.c`, `Off (Pixel)` filter usage, and user-supplied bold `.ttf` + `font.ini` sizing (`9.5` / `7.5`).
+
+### Verification
+- **Windows Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Windows-v0.5.0.zip` (`157.9 MiB` / `165527194` bytes)
+- **Windows Builder Kit SHA-256:** `708915d18a5a41d8952d2f885f4b4696c896de08dff43f6ab34b4231095cd371`
+- **Linux/WSL2 Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Linux-v0.5.0.zip` (`103.5 MiB` / `108486107` bytes)
+- **Linux/WSL2 Builder Kit SHA-256:** `c56464a25edc279b4a9a519ff9998e7fa300de188d07cd6f052da84aee424a19`
+- **Clean-Room Verification:**
+  - Native Windows `cmd.exe /d /c build.cmd` inside a folder path with spaces (zero WSL2): passed in `109.8s` (`eboot.bin` `68374010` bytes, SHA-256 `4ea4a6faa0ef678e95b820158ed96dc1465f611518c539156daa1afb45be394b`).
+  - Isolated Linux `/tmp` extraction + `build.sh`: passed (`eboot.bin` `68374010` bytes, SHA-256 `e4d4b3f956fa24e54bb64aa2886d34f10980b657f9bd957f52cc6f377c379fca` — exact byte-size parity with Windows).
+  - Audit: zero ROMs, generated C files, binaries, upscaled packs, or commercial fonts in repository or either archive.
+- **Hardware Verification:** Verified on FW 13.42 PS5 with a full-game 51,817-tile v2 `hd_pack.bin` (`2 ms` cache init) and bold TrueType UI fonts (`font.ini` `9.5` / `7.5`), confirming clean shared tilesets (`Bg_0169`), drifting void mist (`Bg_0007`), animated Save Points/Time Gates, menus, and crisp text with **System Settings → Graphics filter** set to `Off (Pixel)`.
+
+---
+
 ## [v0.4.4] — 2026-12-26
 
 ### Fixed
