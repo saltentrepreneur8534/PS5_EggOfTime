@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index faf6d90..a3b860c 100644
+index faf6d90..5ace886 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1329,6 +1329,37 @@ if(SDL_HAPTIC)
@@ -143,6 +143,133 @@ index 47ce42c..833d9a4 100644
  extern SDL_JoystickDriver SDL_PSP_JoystickDriver;
  extern SDL_JoystickDriver SDL_VITA_JoystickDriver;
  extern SDL_JoystickDriver SDL_N3DS_JoystickDriver;
+diff --git a/src/render/vulkan/SDL_render_vulkan.c b/src/render/vulkan/SDL_render_vulkan.c
+index 692dea7..18a0bf3 100644
+--- a/src/render/vulkan/SDL_render_vulkan.c
++++ b/src/render/vulkan/SDL_render_vulkan.c
+@@ -4616,6 +4616,122 @@ static bool VULKAN_CreateRenderer(SDL_Renderer *renderer, SDL_Window *window, SD
+     return true;
+ }
+ 
++
++#ifdef SDL_VIDEO_DRIVER_PS5
++#include "ps5_vk_interop.h"
++
++int SDL_PS5_VulkanBeginCustomPass(SDL_Renderer *renderer,
++                                  SDL_Texture *in0,
++                                  SDL_Texture *in1,
++                                  SDL_Texture *out_tex,
++                                  Ps5VkPassCtx *ctx)
++{
++    if (!renderer || !renderer->internal || !in0 || !in1 || !out_tex || !ctx) {
++        return 0;
++    }
++    if (!renderer->name || SDL_strcmp(renderer->name, "vulkan") != 0) {
++        return 0;
++    }
++    VULKAN_RenderData *rendererData = (VULKAN_RenderData *)renderer->internal;
++    VULKAN_TextureData *td0 = (VULKAN_TextureData *)in0->internal;
++    VULKAN_TextureData *td1 = (VULKAN_TextureData *)in1->internal;
++    VULKAN_TextureData *tdo = (VULKAN_TextureData *)out_tex->internal;
++    if (!rendererData->device || !td0 || !td1 || !tdo) {
++        return 0;
++    }
++
++    VULKAN_EnsureCommandBuffer(rendererData);
++    if (rendererData->currentRenderPass != VK_NULL_HANDLE) {
++        vkCmdEndRenderPass(rendererData->currentCommandBuffer);
++        rendererData->currentRenderPass = VK_NULL_HANDLE;
++    }
++
++    VULKAN_TextureData *ins[2] = { td0, td1 };
++    for (int i = 0; i < 2; i++) {
++        if (ins[i]->mainImage.imageLayout != VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
++            VkAccessFlags src_acc = (ins[i]->mainImage.imageLayout == VK_IMAGE_LAYOUT_UNDEFINED)
++                ? 0
++                : (VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT);
++            VkPipelineStageFlags src_stg = (ins[i]->mainImage.imageLayout == VK_IMAGE_LAYOUT_UNDEFINED)
++                ? VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT
++                : (VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
++            VULKAN_RecordPipelineImageBarrier(rendererData,
++                src_acc,
++                VK_ACCESS_SHADER_READ_BIT,
++                src_stg,
++                VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
++                VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
++                ins[i]->mainImage.image,
++                &ins[i]->mainImage.imageLayout);
++        }
++    }
++
++    if (tdo->mainImage.imageLayout != VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL) {
++        VkAccessFlags src_acc = (tdo->mainImage.imageLayout == VK_IMAGE_LAYOUT_UNDEFINED)
++            ? 0
++            : (VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_READ_BIT);
++        VkPipelineStageFlags src_stg = (tdo->mainImage.imageLayout == VK_IMAGE_LAYOUT_UNDEFINED)
++            ? VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT
++            : (VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT);
++        VULKAN_RecordPipelineImageBarrier(rendererData,
++            src_acc,
++            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
++            src_stg,
++            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
++            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
++            tdo->mainImage.image,
++            &tdo->mainImage.imageLayout);
++    }
++
++    SDL_zero(*ctx);
++    ctx->instance = rendererData->instance;
++    ctx->physical_device = rendererData->physicalDevice;
++    ctx->device = rendererData->device;
++    ctx->graphics_queue = rendererData->graphicsQueue;
++    ctx->cmd = rendererData->currentCommandBuffer;
++    ctx->frame_index = rendererData->currentCommandBufferIndex;
++    ctx->frame_count = rendererData->swapchainImageCount;
++    for (int i = 0; i < 2; i++) {
++        ctx->in_images[i] = ins[i]->mainImage.image;
++        ctx->in_views[i] = ins[i]->mainImage.imageView;
++        ctx->in_formats[i] = ins[i]->mainImage.format;
++        ctx->in_w[i] = ins[i]->width;
++        ctx->in_h[i] = ins[i]->height;
++    }
++    ctx->out_image = tdo->mainImage.image;
++    ctx->out_view = tdo->mainImage.imageView;
++    ctx->out_format = tdo->mainImage.format;
++    ctx->out_w = tdo->width;
++    ctx->out_h = tdo->height;
++    return 1;
++}
++
++void SDL_PS5_VulkanEndCustomPass(SDL_Renderer *renderer, SDL_Texture *out_tex)
++{
++    if (!renderer || !renderer->internal || !out_tex || !out_tex->internal) {
++        return;
++    }
++    VULKAN_RenderData *rendererData = (VULKAN_RenderData *)renderer->internal;
++    VULKAN_TextureData *tdo = (VULKAN_TextureData *)out_tex->internal;
++    if (!rendererData->currentCommandBuffer) {
++        return;
++    }
++
++    VULKAN_RecordPipelineImageBarrier(rendererData,
++        VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
++        VK_ACCESS_SHADER_READ_BIT,
++        VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
++        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
++        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
++        tdo->mainImage.image,
++        &tdo->mainImage.imageLayout);
++
++    rendererData->currentPipelineState = NULL;
++    rendererData->viewportDirty = true;
++    rendererData->cliprectDirty = true;
++}
++#endif // SDL_VIDEO_DRIVER_PS5
++
+ SDL_RenderDriver VULKAN_RenderDriver = {
+     VULKAN_CreateRenderer, "vulkan"
+ };
 diff --git a/src/video/SDL_sysvideo.h b/src/video/SDL_sysvideo.h
 index 1fdc5bf..4189995 100644
 --- a/src/video/SDL_sysvideo.h

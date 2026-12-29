@@ -2,6 +2,21 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [v0.5.2] — 2026-12-29 — Layer-Aware HD-2D Lite Lighting & Opaque Tile Pinhole Fix
+
+### Layer-Aware HD-2D Lite Lighting (RADV Vulkan 6-Pass Post-Processor)
+- **Zero-stall SDL3 Vulkan interop (`ps5/patches/sdl.patch`, `ps5/src/ps5_vk_interop.h`):** Added `SDL_PS5_VulkanBeginCustomPass` / `SDL_PS5_VulkanEndCustomPass` to record custom Vulkan passes directly inside SDL3's active frame command buffer without stalls or mid-frame vertex buffer resets.
+- **6-pass RADV shader pipeline (`ps5/src/ps5_hd2d.{h,c}`, `ps5/shaders/hd2d_*.{vert,frag}`, `ps5/src/ps5_hd2d_spv.h`):** RGBA16F Dual Kawase emissive bloom chain (`W/4 → W/8 → W/16`), World BG-only procedural Sobel micro-normal relief, UV-normalized top/bottom field/overworld tilt-shift (auto-disabled in battles, warps, menus, and FMVs), OLED-safe highlight shoulder, and era split-tone color grading. All 4 SPIR-V shaders are pre-compiled and validated with `spirv-val --target-env vulkan1.0` (zero `glslc` dependency in Builder Kits).
+- **Strict hardware layer masking (`runtime/video.{h,c}`):** Tags DS alpha-blended light layers, 3D effects, and brightness-effect emitters at full emissive priority, restricts opaque World BG bloom to pure all-channel peak white (sunlit windows), keeps all opaque party/NPC sprites unlit so characters never self-glow, and splits HUD/dialogue/minimap/System Settings/trophy popups cleanly after HD-2D compositing (`runtime/display.{h,c}`).
+- **ROM-driven *Chrono Trigger* era grading (`runtime/discord_presence.{h,c}`, `runtime/sched.c`):** Reads Overlay 12's location-to-era table from ROM on VBlank, mapping End of Time (`area == 0x5c`) and Spekkio's room (`area == 0x5d`) to era `0x2C`.
+- **Live Picture settings (`runtime/display.{h,c}`, `runtime/system_menu.c`):** Added **HD-2D Lighting** (`Off` / `Subtle` [default] / `Rich` / `Custom`) plus Custom sub-controls (**Emissive bloom**, **BG surface relief**, **Tilt-shift depth**, **Era color grade**) stored in `eggoftime.ini` with pure `[a-z]` keys compatible with `cfgver = 2`. Kept `Graphics filter = Auto` and the curated `v0.5.1` Picture menu layout intact.
+
+### 4K HD Pack Pinhole Fix
+- **Automatic opaque-tile sealing (`runtime/gfx_mod.{h,c}`, `runtime/display.c`):** Detects 100% opaque native 8×8 DS tiles (zero index-0 pixels) at `hd_pack.bin` load time (`GfxHdTile.opaque`) and falls back to the native pixel instead of `below` on any AI-upscaled transparent corner texel, eliminating repeating lower-layer pinhole leaks in solid black room borders (e.g., Medina House over portal backgrounds) across all existing packs without rebuilding them.
+
+### Roadmap Note
+- Future updates will focus on further refining the HD-2D lighting pipeline and overhauling all game graphics using **EggHD Studio**.
+
 ## [v0.5.1] — 2026-12-28
 
 ### Added
