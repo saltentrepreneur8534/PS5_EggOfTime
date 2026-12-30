@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 560 tags shipped, forty-seven areas complete: the whole Present, the whole Middle Ages, and in the Future the five domes, Site 16 and 32, the Derelict Factory and the Abandoned Sewers.
-**Next, in the Future: Geno Dome, Death Peak, Sun Temple, Sun Shrine** (`regions.py` gives the ids).
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 569 tags shipped, fifty-one areas complete: the whole Present, the whole Middle Ages and the whole Future.
+**Next: Prehistory** (`regions.py` gives the ids).
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms (Middle Ages: 0x1F1, not checked).
 
 ## Rules
@@ -120,6 +120,19 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   untagged on purpose: monitors, portholes, wall arrows and panel readouts (they never change), barrels, slime, chests, and the
   red floor strips, which pulse faintly (the user's decision). Not checked: the factory with its lasers off, where their light should
   fade with the beams, and every screen of the big rooms.
+- **Geno Dome, 1 more tag:** built from the Factory's tiles, so its LEDs, lift pads and lasers were lit already. Its orange lamps and gate lamps
+  are on, so its rooms joined `warnlamp` and `gatelamp` in `LOCS`. The new tile is the teal bar beside its gates, also found lit in the Sewers. The red lamp
+  beside some gates pulses between red and orange, and its light follows. Left untagged on purpose: consoles, panel readouts, wall arrows, the white
+  domes on the floors, robots, the doll, chests, slime, sparkles, the red floor strips, and the screens and beam of the scripted scene in 0x10C
+  (effects pass). 0x07E has no doors: `7e 8 8` works, and starts a fight. Not checked: every screen of the big rooms.
+- **0x07E's moving belt:** its lamps are tagged but hardly glow in the PC pictures. `track()` in `ps5_lightmap.c` follows a light only if it moves less than
+  18 pixels between two drawn frames, else its fade-in starts again. The belt moves 12 a captured frame; at 1080p the PC build probably drops frames
+  and passes 18. At full speed it should hold. **Look at it in the live test.**
+- **Sun Temple, 8 more tags:** the small flames in the columns (`columnflame`). Left untagged on purpose: the bright floor and the glow it casts on the rails
+  (the game already paints both; the user's decision), the amber caps on the wall ornaments (they never change), statues, the sparkle. The Son of
+  Sun fight was not seen.
+- **Death Peak and the Sun Shrine (Future), no new tags:** the peak is outdoors and its caves (0x107, 0x108) have no lights. The shrine's two torches are Heckran
+  Cave's. Left untagged on purpose: eyes, save points, sparkles, berries, the shrine's painted shaft of light.
 - **Site 16 and Site 32, no tags:** ruins outdoors, without lights. Left untagged on purpose: the jet bikes, sparkles, enemies.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
@@ -162,11 +175,14 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/elc.py` | Lists the captures |
 | `python3 $W/elc.py OUT.png COLS MUL NAME[@x,y,w,h[,shot]]...` | Shows captures or crops enlarged, to find box coordinates |
 | `python3 $W/crop.py OUT.png COLS MUL NAME@x,y,w,h[,shot]...` | The same crops, but reads only the captures named: much faster |
-| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 30 s for 300 captures |
+| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 45 s for 650 captures; with `MARK=0` before it, it skips `marks.png` and takes a few seconds: run it in full once the boxes are final |
 | `python3 $W/marked.py OUT.png COLS MUL NAME[@x,y,w,h]...` | The overlay of the shipped tags for the captures named only. Under a second |
 | `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
 | `python3 $W/anim.py OUT.png NAME...` | Captures with every texel that changes over the 32 frames in magenta: shows at once what is live. No use where fog drifts |
 | `python3 $W/blink.py NAME@x,y,w,h...` | How much the colours in a box change over a capture's frames: tells a live, blinking lamp from an idle console. Drifting fog adds small changes |
+| `python3 $W/where.py KIND...` | Every capture in which a kind's tags show, with the number of texels: has a new tag reached another room? About 10 s |
+| `python3 $W/void.py NAME...` | After `ba.sh`, for its rooms: how dark places changed. Is black still black? |
+| `bash $W/capall.sh "7f 8 25" ...` | `cap.sh` for any number of rooms, four at a time |
 | `python3 $W/flames.py` | Lists flames in the Heckran Cave captures and how much of each is tagged; edit it for other areas |
 | `bash $W/ba.sh subtle "torch 1b2 16 16" "inn c 56 10"` | 1080p, xBRZ 4x, without and with the lights: `run/ba-subtle.png` |
 | `python3 $W/px.py FILE.bmp x,y...` | Colours at points: is black still black? |
@@ -258,11 +274,14 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Site 32, Future | 0x0DF-0x0E1 | **Complete** (outdoors, without lights; 0x0E0 was checked at several positions, not every screen) |
 | Derelict Factory, Future | 0x0E4-0x0EB, 0x103, 0x1B5 | **Complete** (not seen with its lasers off; big rooms were checked at several positions, not every screen) |
 | Abandoned Sewers, Future | 0x0EC-0x0ED | **Complete** (checked at several positions, not every screen) |
+| Geno Dome, Future | 0x07E-0x080, 0x0F8-0x0FA, 0x100-0x102, 0x10B-0x10D | **Complete** (big rooms were checked at several positions, not every screen; 0x07E's lamps need the live test) |
+| Death Peak, Future | 0x0F4-0x0F7, 0x104, 0x106-0x109, 0x1EF | **Complete** (without lights; checked at several positions, not every screen) |
+| Sun Temple, Future | 0x0FB | **Complete** (the Son of Sun fight not seen) |
+| Sun Shrine, Future | 0x0FF | **Complete** |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Future: Geno Dome, Death Peak, Sun Temple, Sun Shrine.
    - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
      its ruins, Sun Shrine.
    - Antiquity: Enhasa, Kajar, Zeal Palace, Land Bridge, Skyway, Algetty, Terra Cave, Mudbeast Den, Mountain of Woe, Ocean
@@ -276,8 +295,8 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
 **Still open:**
 
 - The sanctum of Fiendlord's Keep (0x0AC) during the Magus fight: do its candelabra show, and should they then give light?
-- The live test on a PS5 for 60 fps frame pacing.
+- The live test on a PS5 for 60 fps frame pacing. Look at the lamps beside 0x07E's moving belt too.
 - **Torches go dark while a text box is open at the top** (renderer, not tags; not fixed). The lighting mask marks the box's
   rows, 30-93 of the picture's 248, as interface, but the room shown there still has its torches, just below the box as
-  drawn. Those give no light until the box closes. Seen at `15 25 9` and `78 25 9`, where the guards stop Crono. Likely
+  drawn. Those give no light until the box closes. Seen at `15 25 9` and `78 25 9`, where the guards stop Crono, and in 0x0F9 and 0x0FA. Likely
   place: `ui_px` and `mask_box_bgs` in `video.c` (`ps5/patches/egg-of-time.patch`).

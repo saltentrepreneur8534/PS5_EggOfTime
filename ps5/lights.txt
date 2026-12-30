@@ -30,6 +30,7 @@ light liftpad like=magic color=5cf03c glow=0.7 pool=0.8 radius=48 flicker=0.05 d
 light warnlamp like=lamp color=ff6a28 glow=1 pool=1 radius=48 dim=0.08 haze=0.12 reach=0.5 solid=1
 light laser like=neon color=auto glow=1 pool=0.7 radius=36 flicker=0.05 dim=0.05 haze=0.08 solid=1
 light gatelamp like=neon color=auto glow=0.9 pool=1.4 radius=40 flicker=0 dim=0 haze=0.1 solid=1
+light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -630,9 +631,9 @@ tile b351f180a98ae820 4 0000000000030f1f liftpad
 tile bbc7e765af3e68fd 4 1f0f030000000000 liftpad
 tile f84a19365222a605 4 0000000000c0f0f8 liftpad
 
-# Warning lamps (Derelict Factory)
-tile 48800aa02dd69798 4 0080c08040c08000 warnlamp loc=e7,eb
-tile 7eaff204c22a5203 4 0001030102030100 warnlamp loc=e7,eb
+# Warning lamps (Derelict Factory); Warning lamps (Factory and Geno Dome)
+tile 48800aa02dd69798 4 0080c08040c08000 warnlamp loc=e7,eb,7e,f9,fa,100,10c
+tile 7eaff204c22a5203 4 0001030102030100 warnlamp loc=e7,eb,7e,f9,fa,100,10c
 
 # Lasers (Derelict Factory)
 tile 132e8281d0685a46 4 0808080808080808 laser
@@ -665,11 +666,26 @@ tile f5039486d61e2415 4 0808080808080808 laser
 tile f7c0dab7c45efcc2 4 0808080808080808 laser
 tile ff38d84b3aaf7a03 4 0808080808080808 laser
 
+# Gate lamps (Factory and Sewers); Gate lamps (Factory, Sewers and Geno Dome)
+tile 1479688b045ba947 4 000080c040408000 gatelamp loc=eb,ec,f8,fa,100,10b,10c
+tile fe759340e78cebb7 4 0000030706060300 gatelamp loc=eb,ec,f8,fa,100,10b,10c
+
 # Gate lamps (Factory and Sewers)
-tile 1479688b045ba947 4 000080c040408000 gatelamp loc=eb,ec
-tile afce53f3b4a303e3 4 000080c040408000 gatelamp loc=eb,ec
-tile f50a92d8199861e1 4 0000030706060300 gatelamp loc=eb,ec
-tile fe759340e78cebb7 4 0000030706060300 gatelamp loc=eb,ec
+tile afce53f3b4a303e3 4 000080c040408000 gatelamp loc=eb,ec,f8,fa,100,10b,10c
+tile f50a92d8199861e1 4 0000030706060300 gatelamp loc=eb,ec,f8,fa,100,10b,10c
+
+# Gate lamps (Factory, Sewers and Geno Dome)
+tile 2be31794d4e9926f 4 0020202020200000 gatelamp loc=eb,ec,f8,fa,100,10b,10c
+
+# Column flames (Sun Temple)
+tile 0b81f07ba007e7b3 4 0303020101050100 columnflame
+tile 1d5f463119d1d2c6 4 0307070301050101 columnflame
+tile 60a1c66465a70353 4 0103010501010001 columnflame
+tile 6b34fb1b438b7e26 4 80c0808000000000 columnflame
+tile 7cfce12e12d4acf8 4 0103020200000000 columnflame
+tile 90ef4195bfaa3450 4 c0a0c040c0c08000 columnflame
+tile a24a14aa881bb222 4 c0c0c08080000040 columnflame
+tile c7c5146a64f6fc93 4 c0a0c0c08040c080 columnflame
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
