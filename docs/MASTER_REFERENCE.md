@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 137 tags shipped, five areas complete.
-**Next: End of Time.**
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 161 tags shipped, six areas complete.
+**Next: the rest of the Present, from Crono's house (0x001-0x002) and Lucca's on.**
 
 ## Rules
 
@@ -38,6 +38,12 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   All 32 frames of each capture were checked: nothing else is tagged. Left untagged on purpose: the yellow and orange sprays on
   the tables (flowers in vases, not flames), pies, plants, stoves, the desk lamp in 0x022 (not lit). Sunlight from the kitchen
   windows does fall on the food on the counters; that is wanted.
+- **End of Time, 24 more tags:** 18 `portal` and 6 `lamppost`, two kinds of their own at the top of `lights.txt`. The portals glow
+  by their own texels (`glow`), with `haze` 0: they touch corner to corner, so the renderer joins them into one box-shaped
+  light, and any haze fills the gaps between them. The void stays slightly darker than without lights (mean about 7.5 of 255,
+  against 8.4). Left untagged on purpose: the bucket that leads to the Day of Lavos, the bushes, the sparkles.
+- **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
+  it has at least a quarter share (`weight2` 4 of 16). Before, a portal lit the outline of Robo standing before it.
 
 ### Checked, and not checked
 
@@ -111,16 +117,14 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Guardia Castle, Present and Middle Ages | 0x015-0x01B, 0x026, 0x1B6, 0x1B8-0x1B9, 0x1E6-0x1E9; 0x078-0x07C, 0x1D4, 0x1E0 | **Complete** |
 | Guardia dungeon ("Prison Towers"), Present | 0x01C-0x01E, 0x047-0x048, 0x04B | **Complete** (0x01C and 0x04B are outdoors, without lights) |
 | Medina, Present | 0x01F, 0x021-0x024, 0x027 | **Complete** (0x01F is outdoors, without lights; its south end was only looked at, not captured) |
+| End of Time | 0x1D0-0x1D1, 0x1D9, 0x054 | **Complete** (0x1D1, Spekkio's room, and 0x1D9, the Epoch, have no lights) |
 
 Crono's house (0x001-0x002) and Lucca's (0x009) share Truce's window tiles and were captured for them, but have not been gone
 over as areas of their own.
 
 ## What comes next, in this order
 
-1. **End of Time**: 0x1D0-0x1D1, 0x1D9 (and 0x054). Tested start: `1d0 24 22` (platform with the lamp post). The teleport portals
-   and warp screens must stand out: use `magic` or a kind of their own. **0x5C is the *area* number the game uses for the era
-   colours, not a location; warp to the ids given here.** Spekkio's area is 0x5D.
-2. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
+1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
    - Present: the rest of Crono's and Lucca's houses, Leene Square, Guardia Forest, Zenan Bridge, Melchior's Cabin, Forest
      Ruins, Heckran Cave, Porre, Fiona's Shrine and Forest, Choras, West Cape, Sun Shrine, Northern Ruins.
    - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,

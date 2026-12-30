@@ -2592,7 +2592,7 @@ index ce36efb..19d954b 100644
 +                else if (!pass && bg < 4) mr = 64u, mg = blended ? 160u : 255u;
 +                if (src_on) {
 +                    const HdLine *top = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
-+                    const HdLine *low = !blended ? NULL : layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL;
++                    const HdLine *low = !blended || weight2 < 4 ? NULL : layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL; /* not through a sprite all but opaque */
 +                    light = top ? (uint32_t)lm_light_at(top->src[x]) : 0;
 +                    if (!light && low) light = (uint32_t)lm_light_at(low->src[x]); /* a lamp in the fog */
 +                    if (light) mr = 0; /* the light map says how it glows */

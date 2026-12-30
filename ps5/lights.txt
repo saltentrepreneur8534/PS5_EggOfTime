@@ -4,6 +4,8 @@ light duskslit like=sunwindow color=ffb45c pool=1.2 radius=80 haze=0.22
 light breach like=sunwindow pool=1.3 radius=68 skew=0 haze=0.28
 light stainedglass like=sunwindow color=ffe29a pool=1.2 radius=120 haze=0.2 skew=0 solid=1
 light lantern like=flame pool=1.2 radius=48 flicker=0 dim=0.2
+light portal like=magic color=3c8cff glow=1.8 pool=0.8 radius=56 flicker=0.1 dim=0.3 haze=0 solid=0.5
+light lamppost like=lamp pool=1.7 glow=2.2 radius=140 dim=0.3 haze=0.8 reach=0.3 solid=0.85
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -167,3 +169,31 @@ tile f3d56f7deb2aafd8 4 0100000000000000 stainedglass
 tile f4adf8312e49ceec 4 00000000000080c0 stainedglass
 tile f73a873e5b18879e 4 0703030101000000 stainedglass
 tile fbec337e604a75c8 4 e0e8fefef6fefbfe stainedglass
+
+# Portals (End of Time)
+tile 060f0267ba9613bb 4 fffffffc38000000 portal
+tile 12422e039630152c 4 ff7f7f3f3f0f0300 portal
+tile 3a710e5dcc5c8f73 4 ffffffffffffffff portal
+tile 3aa1eb58d0bace9b 4 ffffffffffffffff portal
+tile 3d675e30bcb821f1 4 ffffffffffffffff portal
+tile 8423a4ac0e59482b 4 fffff3f1e0c00000 portal
+tile 87df7886302a168f 4 ffff7f7f3e1c0000 portal
+tile b9f61c332b94f0e3 4 fffffefccc800000 portal
+tile c1f933601ba61c11 4 ffffffffffffffff portal
+tile c8d9fe9b65c31d33 4 ffffffffffffffff portal
+tile cbd58c350ac26fcd 4 ffff7f4f07030000 portal
+tile db0011a9aee1ad09 4 ffffffffffffffff portal
+tile e14e7629da545429 4 ffffffffffffffff portal
+tile e6ca7705986efc26 4 030f1f3f7f7fffff portal
+tile e952785ba4744369 4 ffffffffffffffff portal
+tile f485a73e2c0b2118 4 ffff7b3100000000 portal
+tile f66976c36f70f483 4 ffffffffffffffff portal
+tile f7d954015278ecf7 4 fffffefe7c380000 portal
+
+# Lamp post (End of Time)
+tile 1a38c2dc5516cf76 4 0000000000000040 lamppost
+tile 3f4b6736485ec8d2 4 0000000000000002 lamppost
+tile 662bf49e4aa66426 4 6060e0e070707030 lamppost
+tile 7add451ed4633e30 4 0800000000000000 lamppost
+tile b993c69a18ab6aea 4 1008000000000000 lamppost
+tile e06823cf8375d3d1 4 060606060e0e0e0c lamppost
