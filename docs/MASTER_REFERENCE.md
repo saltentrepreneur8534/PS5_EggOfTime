@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 503 tags shipped, thirty-eight areas complete: the whole Present and the whole Middle Ages.
-**Next, in the Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers** (`regions.py` gives the ids).
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 514 tags shipped, forty-three areas complete: the whole Present, the whole Middle Ages, and the Future's five domes.
+**Next, in the Future: Site 16 and 32, Derelict Factory, Abandoned Sewers** (`regions.py` gives the ids).
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms (Middle Ages: 0x1F1, not checked).
 
 ## Rules
@@ -105,6 +105,13 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   into the black pits of 0x1EA. `clawwindow` is straight, soft and `solid` 1; the pits are now 0.10 of 255 on average, 6 at most. The caves,
   0x0C3-0x0C5, have no lights. Left untagged on purpose: the two gold ornaments hanging in 0x128 (no flame, not animated; the user's
   decision), the throne, eggs, the green glints on the pillars under the torches.
+- **The Future's domes, 11 more tags:** the sealed doors' yellow emblem (`sealemblem`) and small teal lamps (`seallamp`), and the teal gauge on
+  the Enertrons (`enertron`, 0x0D2, 0x0D6, 0x0E2), whose pods are dark. All doors share tiles; they are tagged in 0x0D0, where no fog lies
+  over them. The emblem's `pool` is low on purpose: more turns the door's teal plate olive. The gauge's brightness varies without any tags
+  too, so two pictures can differ. Left untagged on purpose: consoles and big monitors (still over 32 frames where measured, so idle), the
+  sparkle on the console in 0x0D8, the Epoch, robots, the save point, and the time gate in 0x0E3 (effects pass). Not checked: every screen
+  of 0x0D7, 0x0D9 and 0x0DD, and the domes at other points of the story, such as with the sealed doors open. `e2 56 20` starts a robot
+  fight: use `e2 60 24` and `e2 60 32`.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -149,6 +156,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 30 s for 300 captures |
 | `python3 $W/marked.py OUT.png COLS MUL NAME[@x,y,w,h]...` | The overlay of the shipped tags for the captures named only. Under a second |
 | `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
+| `python3 $W/blink.py NAME@x,y,w,h...` | How much the colours in a box change over a capture's frames: tells a live, blinking lamp from an idle console. Drifting fog adds small changes |
 | `python3 $W/flames.py` | Lists flames in the Heckran Cave captures and how much of each is tagged; edit it for other areas |
 | `bash $W/ba.sh subtle "torch 1b2 16 16" "inn c 56 10"` | 1080p, xBRZ 4x, without and with the lights: `run/ba-subtle.png` |
 | `python3 $W/px.py FILE.bmp x,y...` | Colours at points: is black still black? |
@@ -231,11 +239,16 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Sun Shrine, Middle Ages | 0x0BF | **Complete** |
 | Giant's Claw, Middle Ages | 0x06D-0x06F, 0x0C3-0x0C5, 0x128-0x129, 0x1EA | **Complete** (big rooms were checked at several positions, not every screen) |
 | Fiendlord's Keep, Middle Ages | 0x07D, 0x0A5-0x0B0, 0x1BE-0x1BF, 0x1D5-0x1D7; 0x02E, 0x03C | **Complete** (the Magus fight not seen; big rooms were checked at several positions, not every screen) |
+| Bangor Dome, Future | 0x0D0-0x0D1 | **Complete** (0x0D1 has no lights) |
+| Trann Dome, Future | 0x0D2-0x0D3 | **Complete** (0x0D3 has no lights) |
+| Arris Dome and its substructure, Future | 0x0D6, 0x0D7-0x0DD, 0x158 | **Complete** (only 0x0D6 and 0x0D9 have lights; 0x0D7, 0x0D9 and 0x0DD were checked at several positions, not every screen) |
+| Proto Dome, Future | 0x0E2-0x0E3 | **Complete** (0x0E3's time gate is for the effects pass) |
+| Keeper's Dome, Future | 0x0F1-0x0F3 | **Complete** (0x0F3, the Epoch's hangar, has no lights; sealed doors not seen open) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
+   - Future: Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
    - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
      its ruins, Sun Shrine.
    - Antiquity: Enhasa, Kajar, Zeal Palace, Land Bridge, Skyway, Algetty, Terra Cave, Mudbeast Den, Mountain of Woe, Ocean

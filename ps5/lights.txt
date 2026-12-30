@@ -21,6 +21,9 @@ light fiendflame like=flame color=5a6cff glow=0 pool=0.8 radius=72 dim=0 haze=0 
 light idolflame like=flame color=ff9a3c glow=0 pool=0.6 radius=110 dim=0 haze=0 solid=1
 light greenflame like=flame color=7cff48 pool=1.7 radius=90
 light clawwindow like=sunwindow color=f0e2b8 pool=1.2 radius=90 skew=0 haze=0.16 dim=0.2 solid=1
+light sealemblem like=magic color=ffe890 glow=0.7 pool=0.4 radius=64 flicker=0.05 dim=0.1 haze=0.06 solid=1
+light seallamp like=magic color=38c8c0 glow=1 pool=1.3 radius=64 flicker=0 dim=0 haze=0 solid=1
+light enertron like=magic color=38d8c8 glow=1.2 pool=1.4 radius=52 flicker=0.05 dim=0.1 haze=0 solid=1
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -584,6 +587,23 @@ tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 clawwindow loc=6d,6e,6f,c5,128,129,1ea
 tile 712cabb1bf5d6b3d 4 00000000000000e0 clawwindow loc=6d,6e,6f,c5,128,129,1ea
 tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=6d,6e,6f,c5,128,129,1ea
 tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=6d,6e,6f,c5,128,129,1ea
+
+# Sealed doors, the emblem (Future domes)
+tile 21f9e52c7be41174 4 000000002020a090 sealemblem
+tile 8dc6ae2981dd4891 4 900808d244089490 sealemblem
+tile 9059eee2ffc028c3 4 b86c240200000000 sealemblem
+
+# Sealed doors, the lamps (Future domes)
+tile 21f9e52c7be41174 4 0000000100000000 seallamp
+tile 50c47d15e8f7a24c 4 0000000000000004 seallamp
+tile 7c57281b4b2585c6 4 000000c000000000 seallamp
+tile 9059eee2ffc028c3 4 0000000000002000 seallamp
+tile b6a9fe061d61fedc 4 0000000000200000 seallamp
+tile e08f4646cd793283 4 0000008000000000 seallamp
+tile f52ac5848cf34f91 4 0020000000000000 seallamp
+
+# Enertrons (Future domes)
+tile b900163d33278547 4 0080008000800000 enertron
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
