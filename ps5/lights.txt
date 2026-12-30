@@ -13,6 +13,7 @@ light blueflame like=flame color=4a9cff pool=2 radius=100
 light hearth like=flame pool=1.6 radius=80 dim=0.15
 light candle like=lantern color=ffd878 pool=1.1 radius=52
 light nave like=sunwindow color=fff0c8 pool=1.2 radius=100 skew=0 haze=0.2
+light tablecandle like=flame pool=1.4 radius=72 dim=0.15
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -395,10 +396,8 @@ tile fdcef3bb02b8d2c2 4 00000000c0d4fcdc sunwindow
 
 # Fireplaces (Middle Ages houses)
 tile 0e4aeeddf9fbd406 4 0e1f0b0200000000 hearth
-tile 1e6331ba7bef75a3 4 00000000030c0000 hearth
 tile 34e1e562ad75c51e 4 0000000000011b1b hearth
 tile 37c4ae8ed0e1440d 4 e0e8c04080000000 hearth
-tile 857dceb6449616da 4 0000000106980000 hearth
 tile a2b3934a667b23e7 4 e0c0c04080000000 hearth
 tile c4eee90a14a19b68 4 0000000000001f3f hearth
 tile d9638dc0be605ba1 4 000000000000f8ec hearth
@@ -444,3 +443,11 @@ tile ce3780e59bc22e8f 4 ffffffffffffe000 nave loc=c8
 # Wall candles (Manolia Cathedral)
 tile 8f8ced43575ed923 4 00000000182c3c18 candle loc=82
 tile 8f8ced43575ed923 4 00000000182c3c18 candle loc=83
+
+# Candle (Frog's burrow)
+tile 0fe26cc84cd7fdee 4 18183c3c3e1e0c0c tablecandle loc=8d
+tile 1f617fa39a3d6807 4 081c3e3c5c0c0c28 tablecandle loc=8d
+tile 468368ba42342834 4 0800000000001008 tablecandle loc=8d
+tile e052c7d20734177d 4 1000000010180804 tablecandle loc=8d
+tile ee7c5499b6e4f2a6 4 18383c3c3c1c0810 tablecandle loc=8d
+tile f939506494d7744e 4 2c040c0c10000000 tablecandle loc=8d

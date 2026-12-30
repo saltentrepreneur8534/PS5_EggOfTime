@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 379 tags shipped, twenty-five areas complete, the whole Present among them.
-**Next, in the Middle Ages: Zenan Bridge (0x085-0x087), Dorino (0x088-0x08B), Denadoro Mountains (0x08E-0x097), Porre (0x098-0x09D).**
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 383 tags shipped, thirty-one areas complete, the whole Present among them.
+**Next, in the Middle Ages: Sunken Desert, Magic Cave, Fiendlord's Keep** (`regions.py` gives the ids).
 
 ## Rules
 
@@ -77,6 +77,13 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   are tagged (`NOSHAFT` in `tag.py`). The candles' tile is used twice, one above the other, so each candle also lights a few
   texels just above its flame. Fiona's Shrine's window tile is used here too; it is now tied to 0x039. Left untagged on purpose:
   the green sparkles, the organ. 0x083's top end was not seen: the PC build crashes when started there (`83 22 6`, `83 22 25`).
+- **Zenan Bridge, Dorino, Denadoro Mountains, Porre and Fiona's Villa (Middle Ages), no new tags:** the houses use Middle Ages Truce's
+  tiles, so its windows and fireplaces already light them; the bridge and the mountains are outdoors, without lights. All 32 frames
+  of each capture were checked. Two log tiles of the fireplaces (`hearth`) are also painted under the cooking pots in 0x08A and
+  0x09B; they are no longer tagged (`SKIP` in `tag.py`), so cooking fires stay dark. Left untagged on purpose: flowers in vases, pots,
+  the mountains' white sky, rainbows and water, and the shaft of light over the sword in 0x097 (painted, its source is out of sight).
+- **Cursed Woods, 6 more tags:** the candle in Frog's burrow (`tablecandle`), tied to 0x08D, as Guardia's dungeon loads two of its
+  tiles too. The woods themselves have no lights.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -107,7 +114,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/elc.py` | Lists the captures |
 | `python3 $W/elc.py OUT.png COLS MUL NAME[@x,y,w,h[,shot]]...` | Shows captures or crops enlarged, to find box coordinates |
 | `python3 $W/crop.py OUT.png COLS MUL NAME@x,y,w,h[,shot]...` | The same crops, but reads only the captures named: much faster |
-| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 10 s for 60 captures |
+| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 30 s for 300 captures |
 | `python3 $W/marked.py OUT.png COLS MUL NAME[@x,y,w,h]...` | The overlay of the shipped tags for the captures named only. Under a second |
 | `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
 | `python3 $W/flames.py` | Lists flames in the Heckran Cave captures and how much of each is tagged; edit it for other areas |
@@ -179,12 +186,17 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Truce, Middle Ages | 0x072-0x076 | **Complete** |
 | Guardia Forest, Middle Ages | 0x077 | **Complete** (outdoors, without lights) |
 | Manolia Cathedral, Middle Ages | 0x081-0x084, 0x0C6-0x0CB | **Complete** (0x083's top end not seen) |
+| Zenan Bridge, Middle Ages | 0x085-0x087 | **Complete** (outdoors, without lights) |
+| Dorino, Middle Ages | 0x088-0x08B | **Complete** |
+| Cursed Woods, Middle Ages | 0x02B, 0x08C-0x08D | **Complete** (only 0x08D, Frog's burrow, has a light) |
+| Denadoro Mountains, Middle Ages | 0x08E-0x097 | **Complete** (without lights; the big maps were checked at several positions, not every screen) |
+| Porre, Middle Ages | 0x098-0x09D | **Complete** |
+| Fiona's Villa, Middle Ages | 0x09E | **Complete** |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Middle Ages: Zenan Bridge, Dorino, Denadoro Mountains, Porre,
-     Cursed Woods, Fiona's Villa, Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
+   - Middle Ages: Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
    - Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
    - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
      its ruins, Sun Shrine.
