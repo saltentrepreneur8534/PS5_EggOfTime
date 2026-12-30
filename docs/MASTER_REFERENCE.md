@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 514 tags shipped, forty-three areas complete: the whole Present, the whole Middle Ages, and the Future's five domes.
-**Next, in the Future: Site 16 and 32, Derelict Factory, Abandoned Sewers** (`regions.py` gives the ids).
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 560 tags shipped, forty-seven areas complete: the whole Present, the whole Middle Ages, and in the Future the five domes, Site 16 and 32, the Derelict Factory and the Abandoned Sewers.
+**Next, in the Future: Geno Dome, Death Peak, Sun Temple, Sun Shrine** (`regions.py` gives the ids).
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms (Middle Ages: 0x1F1, not checked).
 
 ## Rules
@@ -112,6 +112,15 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   sparkle on the console in 0x0D8, the Epoch, robots, the save point, and the time gate in 0x0E3 (effects pass). Not checked: every screen
   of 0x0D7, 0x0D9 and 0x0DD, and the domes at other points of the story, such as with the sealed doors open. `e2 56 20` starts a robot
   fight: use `e2 60 24` and `e2 60 32`.
+- **Derelict Factory and Abandoned Sewers, 46 more tags:** lasers (`laser`), green lift pads (`liftpad`, also where they show through the
+  gratings of 0x0EB), indicator LEDs and floor lamps (`led`), the sewers' tubes (`tubelamp`), the factory's orange lamps (`warnlamp`), and
+  the lamps beside the gates (`gatelamp`). The lasers are painted into the rooms' own tiles, so `laser` and `gatelamp` have
+  `color=auto`: the light follows the texels, red on a closed gate and teal on an open one. The sewers' `warnlamp` tiles and 0x0E7's
+  `gatelamp` tiles are switched off, so both kinds hold only where they are lit (`LOCS` in `tag.py`); add a room there if its lamps are on. Left
+  untagged on purpose: monitors, portholes, wall arrows and panel readouts (they never change), barrels, slime, chests, and the
+  red floor strips, which pulse faintly (the user's decision). Not checked: the factory with its lasers off, where their light should
+  fade with the beams, and every screen of the big rooms.
+- **Site 16 and Site 32, no tags:** ruins outdoors, without lights. Left untagged on purpose: the jet bikes, sparkles, enemies.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -156,6 +165,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 30 s for 300 captures |
 | `python3 $W/marked.py OUT.png COLS MUL NAME[@x,y,w,h]...` | The overlay of the shipped tags for the captures named only. Under a second |
 | `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
+| `python3 $W/anim.py OUT.png NAME...` | Captures with every texel that changes over the 32 frames in magenta: shows at once what is live. No use where fog drifts |
 | `python3 $W/blink.py NAME@x,y,w,h...` | How much the colours in a box change over a capture's frames: tells a live, blinking lamp from an idle console. Drifting fog adds small changes |
 | `python3 $W/flames.py` | Lists flames in the Heckran Cave captures and how much of each is tagged; edit it for other areas |
 | `bash $W/ba.sh subtle "torch 1b2 16 16" "inn c 56 10"` | 1080p, xBRZ 4x, without and with the lights: `run/ba-subtle.png` |
@@ -244,11 +254,15 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Arris Dome and its substructure, Future | 0x0D6, 0x0D7-0x0DD, 0x158 | **Complete** (only 0x0D6 and 0x0D9 have lights; 0x0D7, 0x0D9 and 0x0DD were checked at several positions, not every screen) |
 | Proto Dome, Future | 0x0E2-0x0E3 | **Complete** (0x0E3's time gate is for the effects pass) |
 | Keeper's Dome, Future | 0x0F1-0x0F3 | **Complete** (0x0F3, the Epoch's hangar, has no lights; sealed doors not seen open) |
+| Site 16, Future | 0x0D4-0x0D5 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Site 32, Future | 0x0DF-0x0E1 | **Complete** (outdoors, without lights; 0x0E0 was checked at several positions, not every screen) |
+| Derelict Factory, Future | 0x0E4-0x0EB, 0x103, 0x1B5 | **Complete** (not seen with its lasers off; big rooms were checked at several positions, not every screen) |
+| Abandoned Sewers, Future | 0x0EC-0x0ED | **Complete** (checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Future: Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
+   - Future: Geno Dome, Death Peak, Sun Temple, Sun Shrine.
    - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
      its ruins, Sun Shrine.
    - Antiquity: Enhasa, Kajar, Zeal Palace, Land Bridge, Skyway, Algetty, Terra Cave, Mudbeast Den, Mountain of Woe, Ocean
