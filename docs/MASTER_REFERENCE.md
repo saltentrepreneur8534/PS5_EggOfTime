@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 137 tags shipped, four areas complete.
-**Next: Medina.**
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 137 tags shipped, five areas complete.
+**Next: End of Time.**
 
 ## Rules
 
@@ -34,6 +34,10 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   (daylight through the hole in the cell wall, straight down so that it stays in its cell) and `stainedglass` (the courtroom).
   The kitchen lamps are Truce's tiles and the braziers share tiles with Bekkler's tent. Left untagged on purpose: stoves and
   cooking fires, chips on the tables, the sky, the light strips beside doors.
+- **Medina, no new tags:** its houses are built from Truce's tiles, so the shipped tags already light every lamp and window.
+  All 32 frames of each capture were checked: nothing else is tagged. Left untagged on purpose: the yellow and orange sprays on
+  the tables (flowers in vases, not flames), pies, plants, stoves, the desk lamp in 0x022 (not lit). Sunlight from the kitchen
+  windows does fall on the food on the counters; that is wanted.
 
 ### Checked, and not checked
 
@@ -106,17 +110,17 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Truce house interiors, Present | 0x00C-0x012 | **Complete** |
 | Guardia Castle, Present and Middle Ages | 0x015-0x01B, 0x026, 0x1B6, 0x1B8-0x1B9, 0x1E6-0x1E9; 0x078-0x07C, 0x1D4, 0x1E0 | **Complete** |
 | Guardia dungeon ("Prison Towers"), Present | 0x01C-0x01E, 0x047-0x048, 0x04B | **Complete** (0x01C and 0x04B are outdoors, without lights) |
+| Medina, Present | 0x01F, 0x021-0x024, 0x027 | **Complete** (0x01F is outdoors, without lights; its south end was only looked at, not captured) |
 
 Crono's house (0x001-0x002) and Lucca's (0x009) share Truce's window tiles and were captured for them, but have not been gone
 over as areas of their own.
 
 ## What comes next, in this order
 
-1. **Medina**, Present: 0x01F, 0x021-0x024, 0x027.
-2. **End of Time**: 0x1D0-0x1D1, 0x1D9 (and 0x054). Tested start: `1d0 24 22` (platform with the lamp post). The teleport portals
+1. **End of Time**: 0x1D0-0x1D1, 0x1D9 (and 0x054). Tested start: `1d0 24 22` (platform with the lamp post). The teleport portals
    and warp screens must stand out: use `magic` or a kind of their own. **0x5C is the *area* number the game uses for the era
    colours, not a location; warp to the ids given here.** Spekkio's area is 0x5D.
-3. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
+2. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
    - Present: the rest of Crono's and Lucca's houses, Leene Square, Guardia Forest, Zenan Bridge, Melchior's Cabin, Forest
      Ruins, Heckran Cave, Porre, Fiona's Shrine and Forest, Choras, West Cape, Sun Shrine, Northern Ruins.
    - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,
