@@ -1,6 +1,11 @@
 # Egg of Time light map. Tagged from room captures; format: docs/LIGHTS.md
 
-# Torches (Norstein Bekkler's tent, 1b2)
+light duskslit like=sunwindow color=ffb45c pool=1.2 radius=80 haze=0.22
+light breach like=sunwindow pool=1.3 radius=68 skew=0 haze=0.28
+light stainedglass like=sunwindow color=ffe29a pool=1.2 radius=120 haze=0.2 skew=0 solid=1
+light lantern like=flame pool=1.2 radius=48 flicker=0 dim=0.2
+
+# Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
 tile 0a7b80271db81f16 4 000000070f1f3f3f flame
 tile 0ba4754282698117 4 c060f0f0f8f0e000 flame
@@ -46,10 +51,12 @@ tile bbe15f4e8b3e9857 4 007f7ffeff7f7f7f sunwindow
 tile f0ad51ffe171d38c 4 7f7e7e7fffffffff sunwindow
 
 # Wall lamps (Truce houses)
-tile 1e13c7ae727d8ad9 4 0000010302030100 lamp
 tile 37ac53ba918b8ae7 4 f0f0f06000000000 lamp
-tile 7ee3ddca73c14192 4 000080c040c08000 lamp
 tile a06b91164d4bf1bd 4 00000000000060f0 lamp
+
+# Wall lamps (Guardia Castle kitchen); Wall lamps (Truce houses)
+tile 1e13c7ae727d8ad9 4 0000010302030100 lamp
+tile 7ee3ddca73c14192 4 000080c040c08000 lamp
 
 # Kitchen and plain windows (Truce houses)
 tile 0767904d513f2248 4 ff40ffffffffffff sunwindow
@@ -69,3 +76,94 @@ tile e7ecef5564986c06 4 000024042068fcfe sunwindow
 tile ea9397d1baa231b0 4 fcfcf8f0fcfcfcfc sunwindow
 tile f41a5c8ee1ed11c9 4 fe40fcfcfcfcfcfc sunwindow
 tile fa187dbbcd141beb 4 7f7f7f7f7f7f7f0e sunwindow
+
+# Torches (Guardia Castle and dungeon)
+tile 00113d371b4e68d1 4 0000040000030707 flame
+tile 418989b6928e9e3a 4 c0e0f0f0a0800000 flame
+tile 42a092406a3fa016 4 c0e0e0e0f0e08000 flame
+tile 51adfd0726e7f2d7 4 c0c0c0c080800000 flame
+tile 53f0e6923e9bb081 4 c0c0c0c0e0a00000 flame
+tile 5862bc6acfdf77fe 4 0000040000030707 flame
+tile 630f275c6efac9b5 4 000000000090e0c0 flame
+tile 76118ab6b3957e33 4 000000000090e0c0 flame
+tile 79542c67feef8c95 4 0000040000030307 flame
+tile 8cae1e698efce15e 4 000000000090e0c0 flame
+tile 993406c9f4939201 4 0f1f1f0f0f030000 flame
+tile a8908cb36c7ddd21 4 000000000090e0c0 flame
+tile aa79f7bd7b8fb22f 4 07070f0f05030004 flame
+tile b07ba4f56c4c8c59 4 070f1f0707030000 flame
+tile b9a1eb48f181e304 4 070f0f0f07020100 flame
+tile f5373f7cb352ccd4 4 0000040000030307 flame
+
+# Braziers (Guardia dungeon)
+tile 7ebdbd2a90b3d6cc 4 0008000000000000 flame
+
+# Wall lanterns (Guardia dungeon)
+tile 67f2e3c3a454953b 4 0101000000010000 lantern
+tile 8531c7ec42ff5a45 4 0040602040600000 lantern
+tile eef703dc54c00776 4 0020b0b010a0b030 lantern
+
+# Cell windows (Guardia dungeon)
+tile 0faf699ccdb1f91f 4 0101010101010101 duskslit
+tile 1e5a347beb0bba04 4 0101010101010101 duskslit
+tile a1d19926a09bc1e0 4 0001010101010101 duskslit
+tile cf06dc7bb9ddc493 4 0100000000000000 duskslit
+
+# Hole in the cell wall (Guardia dungeon)
+tile 66b8d648723789bc 4 0000000000000001 breach
+tile 782698fbdd967201 4 c0f8e4e683c08000 breach
+tile 81c05645fb6f14da 4 071f7fffff00073f breach
+tile 8f8ced43575ed923 4 ffffffffffffffff breach loc=47
+tile d28afb28f2cde9d5 4 00000008527c60f8 breach
+
+# Tall windows (Guardia Castle)
+tile 17ad34f014b93c21 4 0000000000000007 sunwindow
+tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f sunwindow
+tile 353cd4eb859656bb 4 f0c0000000000000 sunwindow
+tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f sunwindow
+tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 sunwindow
+tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 sunwindow
+tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 sunwindow
+tile 712cabb1bf5d6b3d 4 00000000000000e0 sunwindow
+tile 8060f915c6fb088e 4 0f01000000000000 sunwindow
+tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f sunwindow
+
+# Stair window (Guardia dungeon)
+tile 0b79f9ff64a797d0 4 0000000000000303 duskslit
+tile 16ef3767a43644e4 4 0303030303030303 duskslit
+tile 4a3f1556cc45dc26 4 0303030303030300 duskslit
+
+# Stained glass (Guardia Castle courtroom)
+tile 0845bf9315641d1e 4 7f34b87e39703808 stainedglass
+tile 1ab115e567ad998d 4 09010f0f0f0f070f stainedglass
+tile 20669745a2105d07 4 0000008000008000 stainedglass
+tile 2aef9d560469dc86 4 fcfffffffffdffff stainedglass
+tile 2fd8810aafdeac1e 4 0f0f0f0f0f070301 stainedglass
+tile 37953182c93b9c11 4 fefefcfcfcfe7e3c stainedglass
+tile 393f3119ec6460a1 4 0000060101050d0b stainedglass
+tile 3b01403aad8ba610 4 ffbfb3fbfdfcfefe stainedglass
+tile 404cb4cf2d280a86 4 0001000000000000 stainedglass
+tile 5244f77b58fb1661 4 effffffff7f8fbfd stainedglass
+tile 561d7d385a6d8583 4 000000f000000000 stainedglass
+tile 707d0eda905a54af 4 ffffffffff3f0c02 stainedglass
+tile 73599473f14eaa50 4 0f070f0f0f0f0f0f stainedglass
+tile 75c4a8854ed9561d 4 fefffefcfc7e0818 stainedglass
+tile 765059af6464f32d 4 1f2f3f1f7f7fffff stainedglass
+tile 8d562bbbd0e0e9d6 4 f8fdfdfefcffffff stainedglass
+tile 9258ea6e3529dee2 4 fffffffffffffbe7 stainedglass
+tile 9f867148ae5ec7f2 4 8080008000000000 stainedglass
+tile a1763952e5092768 4 0000000000008080 stainedglass
+tile a256b2f70793d8aa 4 fffff7cf2697bedf stainedglass
+tile abbde8781c6e0fad 4 3c3ebcf0f0f8f8fc stainedglass
+tile ac86b7ed3bb63547 4 0000d6feff3f5f3f stainedglass
+tile ad990cfc1e2e5a68 4 0f8f87c3bbffffff stainedglass
+tile af8a56d0b0dd701a 4 fcfcfdfdffffff7f stainedglass
+tile c1c78b8c681b66ec 4 00000cbc7dfcfcfc stainedglass
+tile db45b843ab8ff1c6 4 0608700100000000 stainedglass
+tile dc97e2dc9d72f04a 4 fcf3ef9e79f1c68b stainedglass
+tile f1185350211f7c7a 4 0000008000000000 stainedglass
+tile f24fb3cdabe4b2ac 4 b0a0002068400000 stainedglass
+tile f3d56f7deb2aafd8 4 0100000000000000 stainedglass
+tile f4adf8312e49ceec 4 00000000000080c0 stainedglass
+tile f73a873e5b18879e 4 0703030101000000 stainedglass
+tile fbec337e604a75c8 4 e0e8fefef6fefbfe stainedglass

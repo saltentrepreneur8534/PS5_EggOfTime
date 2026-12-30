@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 62 tags shipped, two areas complete.
-**Next: Guardia Castle and its dungeon.**
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 137 tags shipped, four areas complete.
+**Next: Medina.**
 
 ## Rules
 
@@ -27,7 +27,13 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   top of `ps5_lightmap.c`.
 - **Shipped file:** `ps5/lights.txt` is put beside `eboot.bin` by source builds and by both Builder Kits
   (`package-builder-kit.sh`, `package-windows-kit.sh`, `build-win.py`, `link-title.sh`). It needs nothing from `gen/` or the ROM.
-- **First 62 tags:** 30 flame, 4 lamp, 28 sunwindow. None on characters, plants, food, stoves, clocks or the gate's eyes.
+- **First 62 tags** (Bekkler's tent, Truce): 30 flame, 4 lamp, 28 sunwindow. None on characters, plants, food, stoves, clocks
+  or the gate's eyes.
+- **Guardia Castle and its dungeon, 75 more tags:** 17 flame, 10 sunwindow, and four kinds of their own, set at the top of
+  `lights.txt`: `lantern` (small, keeps off black), `duskslit` (a short amber ray from cell and stair windows), `breach`
+  (daylight through the hole in the cell wall, straight down so that it stays in its cell) and `stainedglass` (the courtroom).
+  The kitchen lamps are Truce's tiles and the braziers share tiles with Bekkler's tent. Left untagged on purpose: stoves and
+  cooking fires, chips on the tables, the sky, the light strips beside doors.
 
 ### Checked, and not checked
 
@@ -48,20 +54,21 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Command | What it does |
 |---|---|
 | `python3 $W/regions.py [WORD]...` | Lists era, area, location ids and save points (`id x y`: safe places to start) |
+| `python3 $W/exits.py 15 1d` | Lists where the game itself enters those locations, as `id x y` for the next two commands, and each room's own doors |
 | `bash $W/scout.sh "1d 13 10" "47 17 32"` | Starts the game there and takes two plain pictures each: `run/scout.png` |
 | `bash $W/cap.sh "1d 13 10"` | Captures the room: `run/c1d_13_10/light_captures/*.elc` |
 | `python3 $W/elc.py` | Lists the captures |
 | `python3 $W/elc.py OUT.png COLS MUL NAME[@x,y,w,h[,shot]]...` | Shows captures or crops enlarged, to find box coordinates |
-| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png` |
+| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 10 s for 60 captures |
 | `bash $W/ba.sh subtle "torch 1b2 16 16" "inn c 56 10"` | 1080p, xBRZ 4x, without and with the lights: `run/ba-subtle.png` |
 | `python3 $W/px.py FILE.bmp x,y...` | Colours at points: is black still black? |
 | `bash $W/rebuild.sh` | Rebuilds the PC game after a change to `ps5_lightmap.c` or `ps5_hd2d.c`. For shaders run `ps5/tools/build-shaders.sh` first |
 
 ### One area, step by step
 
-1. `regions.py` for the ids. `scout.sh` for each room, starting at a save point where there is one, otherwise by trying
-   coordinates. Up to four rooms at once.
-2. `cap.sh` for each room with lights. A big room needs several positions; a capture covers what the camera sees.
+1. `regions.py` for the ids, `exits.py` for real coordinates. No exit leads to a room entered from the world map (most of
+   Medina): try a few tiles inside its own doors, which `exits.py` also lists, with `scout.sh`. Up to four rooms at once.
+2. `cap.sh` straight at those coordinates, four at a time. A big room needs several positions; a capture covers what the camera sees.
 3. Find each light with `elc.py`. Add a line to `L` in `lights_def.py`:
    `('c1d_13_10','flame','Torches (Guardia dungeon)',fire,[(x0,y0,x1,y1),...])`. The predicate only trims the box to the light:
    `fire`, `pane` and `globe` exist; write another where they do not fit.
@@ -75,6 +82,13 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 - **How the warp works:** `warp.py` edits a copy of `base.sav`: save slot at 0x28; location (u16) at +0x428 and +0x434, X at
   +0x42A, Y at +0x42B; checksum (u32) at +0 is the sum of bytes +4 to +0x27FF. The scripts then load that save with timed keys;
   the room is up after about 16 seconds.
+- **Room exit table:** the ROM file `PS_BIN/K_NEW3.BIN` holds every room's exits at 0xF386: 513 u16 offsets from the table's
+  start, one per location (0x000-0x1FF, and the end), then 7-byte records: x, y, size and direction, u16 target (low 9 bits: the
+  location), target x, target y. `exits.py` reads it. Entries from the world map are not in it. The rooms new in the DS version (0x214 and up) are not in it.
+- **`tag.py` is fast because** it reads captures in six processes and skips rows unchanged since the frame before. The first
+  version took a minute; its `lights.txt` was byte for byte the same.
+- **A text box hides lights from captures too:** a torch in the band described under "Still open" shows no magenta although its
+  tile is tagged. Check another room with the same tile before adding tags.
 - **Story-gated rooms** load black or play a scene. Crono's ground floor (0x001) has to be played into from a save state:
   `python3 $W/play.py "c1st|9||x3.state|6000:2000|EGG_WIN=640|lighttools=capture"`. `EGG_AUTOKEYS` entries are
   `ms:KEY:held ms`; `ms:SAVESTATE:100` with `EGG_STATE_SAVE_TO=name.state` makes a new state.
@@ -90,20 +104,19 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 |---|---|---|
 | Norstein Bekkler's tent (torch room), Present | 0x1B2 | **Complete** |
 | Truce house interiors, Present | 0x00C-0x012 | **Complete** |
+| Guardia Castle, Present and Middle Ages | 0x015-0x01B, 0x026, 0x1B6, 0x1B8-0x1B9, 0x1E6-0x1E9; 0x078-0x07C, 0x1D4, 0x1E0 | **Complete** |
+| Guardia dungeon ("Prison Towers"), Present | 0x01C-0x01E, 0x047-0x048, 0x04B | **Complete** (0x01C and 0x04B are outdoors, without lights) |
 
 Crono's house (0x001-0x002) and Lucca's (0x009) share Truce's window tiles and were captured for them, but have not been gone
 over as areas of their own.
 
 ## What comes next, in this order
 
-1. **Guardia Castle and its dungeon.** Castle, Present: 0x015-0x01B, 0x026, 0x1B6, 0x1B8-0x1B9, 0x1E6-0x1E9. Dungeon ("Prison
-   Towers" in the location list): 0x01C-0x01E, 0x047-0x048, 0x04B. Castle, Middle Ages: 0x078-0x07C, 0x1D4, 0x1E0.
-   Tested starts: `1d 13 10` (torches; a scene plays) and `47 17 32` (cells and torch corridor).
-2. **Medina**, Present: 0x01F, 0x021-0x024, 0x027.
-3. **End of Time**: 0x1D0-0x1D1, 0x1D9 (and 0x054). Tested start: `1d0 24 22` (platform with the lamp post). The teleport portals
+1. **Medina**, Present: 0x01F, 0x021-0x024, 0x027.
+2. **End of Time**: 0x1D0-0x1D1, 0x1D9 (and 0x054). Tested start: `1d0 24 22` (platform with the lamp post). The teleport portals
    and warp screens must stand out: use `magic` or a kind of their own. **0x5C is the *area* number the game uses for the era
    colours, not a location; warp to the ids given here.** Spekkio's area is 0x5D.
-4. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
+3. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
    - Present: the rest of Crono's and Lucca's houses, Leene Square, Guardia Forest, Zenan Bridge, Melchior's Cabin, Forest
      Ruins, Heckran Cave, Porre, Fiona's Shrine and Forest, Choras, West Cape, Sun Shrine, Northern Ruins.
    - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,
@@ -119,4 +132,10 @@ over as areas of their own.
 **Left for a separate pass, on purpose, after the static tagging:** animated flame flicker and ripples, and battle and magic
 effects. (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
 
-**Still open:** the live test on a PS5 for 60 fps frame pacing.
+**Still open:**
+
+- The live test on a PS5 for 60 fps frame pacing.
+- **Torches go dark while a text box is open at the top** (renderer, not tags; not fixed). The lighting mask marks the box's
+  rows, 30-93 of the picture's 248, as interface, but the room shown there still has its torches, just below the box as
+  drawn. Those give no light until the box closes. Seen at `15 25 9` and `78 25 9`, where the guards stop Crono. Likely
+  place: `ui_px` and `mask_box_bgs` in `video.c` (`ps5/patches/egg-of-time.patch`).

@@ -8,8 +8,8 @@ uses). `lights.txt` holds hashes, texel masks and settings, no game data.
 The game comes with a `lights.txt` beside `eboot.bin` (`ps5/lights.txt` in the source). Your own,
 `/data/eggoftime/mods/lights/lights.txt`, is read after it: its tags add to the shipped ones and win where both name a tile.
 
-**Mapped so far:** Norstein Bekkler's tent (0x1B2) and the houses of Truce, Present (0x00C-0x012): 62 tags. Next are Guardia
-Castle and its dungeon, Medina, then the End of Time. The full order, and how to capture and tag rooms on a PC without the
+**Mapped so far:** Norstein Bekkler's tent (0x1B2) and the houses of Truce, Present (0x00C-0x012), Guardia
+Castle in the Present and the Middle Ages, and its dungeon: 137 tags. Next are Medina, then the End of Time. The full order, and how to capture and tag rooms on a PC without the
 console, are in [MASTER_REFERENCE.md](MASTER_REFERENCE.md).
 
 ## Tagging lights
@@ -29,6 +29,9 @@ marks what lights without a tag: the DS's own additive layers, translucent brigh
 
 A tag holds wherever the game uses that tile. If it turns up lit somewhere it should not, tag it with **Only in this
 room**. The tagger does so on its own for tiles of one plain colour.
+
+**Known problem:** while a text box is open at the top, torches in the rows just below it (30-93 of 248) give no light, and a
+capture made then has no tiles there. Capture without a text box, or with the light lower in the picture.
 
 ## The file
 
