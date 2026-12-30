@@ -20,6 +20,9 @@ typedef struct LmClass {
     float color[3]; /* linear; negative: the texels' own */
     float glow, pool, radius, flicker, speed, skew;
     float dim;      /* how far a room with this light darkens around it, 0-1 */
+    float haze;     /* the light seen in the air: a halo, or a shaft's rays */
+    float reach;    /* how far a halo goes, as a share of the radius */
+    float solid;    /* how much the light keeps to what can be seen: at 1 black stays black */
 } LmClass;
 typedef struct LmTag { uint64_t texels; int32_t next; uint8_t light, nlocs; uint16_t locs[8]; } LmTag;
 typedef struct LmTile { uint64_t hash; int32_t tag; uint8_t bpp8; } LmTile;
@@ -42,13 +45,13 @@ static LmTable *frame_table; /* the render thread's, for one frame */
 static atomic_int location = -1, tools_mode;
 
 static const LmClass builtin[] = {
-    /*  name       shape         colour (linear)          glow   pool  radius flick  speed skew  dim */
-    {"flame",     SHAPE_POOL,  {1.00f, 0.52f, 0.20f},     1.20f, 1.25f,  84, 0.20f, 1.0f, 0,     0.40f},
-    {"lamp",      SHAPE_POOL,  {1.00f, 0.66f, 0.30f},     1.30f, 0.90f,  72, 0.00f, 1.0f, 0,     0.25f},
-    {"litwindow", SHAPE_POOL,  {1.00f, 0.64f, 0.28f},     0.90f, 0.45f,  40, 0.00f, 1.0f, 0,     0.10f},
-    {"sunwindow", SHAPE_SHAFT, {1.00f, 0.88f, 0.66f},     0.85f, 1.70f, 110, 0.00f, 1.0f, 0.35f, 0.15f},
-    {"neon",      SHAPE_POOL,  {-1, -1, -1},              1.40f, 0.60f,  44, 0.04f, 3.0f, 0,     0.25f},
-    {"magic",     SHAPE_POOL,  {-1, -1, -1},              1.60f, 0.90f,  64, 0.14f, 0.35f, 0,    0.25f},
+    /*  name       shape         colour (linear)          glow   pool  radius flick  speed skew  dim    haze   reach solid */
+    {"flame",     SHAPE_POOL,  {1.00f, 0.52f, 0.20f},     1.20f, 2.20f, 104, 0.20f, 1.0f, 0,     0.45f, 0.26f, 0.42f, 1},
+    {"lamp",      SHAPE_POOL,  {1.00f, 0.66f, 0.30f},     1.30f, 1.50f,  84, 0.00f, 1.0f, 0,     0.35f, 0.34f, 1.00f, 0},
+    {"litwindow", SHAPE_POOL,  {1.00f, 0.64f, 0.28f},     0.90f, 0.60f,  44, 0.00f, 1.0f, 0,     0.10f, 0.12f, 1.00f, 0},
+    {"sunwindow", SHAPE_SHAFT, {1.00f, 0.90f, 0.68f},     0.15f, 2.40f, 140, 0.00f, 1.0f, 0.35f, 0.35f, 0.60f, 1.00f, 0},
+    {"neon",      SHAPE_POOL,  {-1, -1, -1},              1.40f, 0.60f,  44, 0.04f, 3.0f, 0,     0.25f, 0.12f, 1.00f, 0},
+    {"magic",     SHAPE_POOL,  {-1, -1, -1},              1.60f, 0.90f,  64, 0.14f, 0.35f, 0,    0.25f, 0.20f, 1.00f, 0},
 };
 
 static uint64_t tile_hash(const uint8_t *t, int bpp8) { /* as gfx_mod.c */
@@ -162,6 +165,9 @@ static int parse_line(LmTable *t, char *line) {
             else if (!strcmp(w, "speed")) c.speed = number(v, 0, 20, &bad);
             else if (!strcmp(w, "skew")) c.skew = number(v, -2, 2, &bad);
             else if (!strcmp(w, "dim")) c.dim = number(v, 0, 1, &bad);
+            else if (!strcmp(w, "haze")) c.haze = number(v, 0, 1, &bad);
+            else if (!strcmp(w, "reach")) c.reach = number(v, 0.1f, 1, &bad);
+            else if (!strcmp(w, "solid")) c.solid = number(v, 0, 1, &bad);
             else return 0;
             if (bad) return 0;
         }
@@ -559,14 +565,15 @@ static float smooth01(float v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (
 
 #define POOL_W (LM_W / 2)
 #define POOL_H (LM_H / 2)
-static float pool[POOL_H][POOL_W][3];
+static float pool[POOL_H][POOL_W][3], haze[POOL_H][POOL_W][3], solid[POOL_H][POOL_W];
 
 static void light_pool(const Light *l, const LmClass *c, float flick) {
-    float peak = fmaxf(l->col[0], fmaxf(l->col[1], l->col[2])), rgb[3];
+    float peak = fmaxf(l->col[0], fmaxf(l->col[1], l->col[2])), rgb[3], tint[3];
     if (peak < 0.004f) return;
     /* A fade to black takes the lamp's texels with it, and so its light. */
-    float amount = c->pool * l->level * flick * fminf(1, peak * 2.5f);
-    for (int k = 0; k < 3; k++) rgb[k] = amount * (c->color[0] < 0 ? l->col[k] / peak : c->color[k]);
+    float amount = l->level * flick * fminf(1, peak * 2.5f);
+    for (int k = 0; k < 3; k++) rgb[k] = amount * (c->color[0] < 0 ? l->col[k] / peak : c->color[k]), tint[k] = 0;
+    for (int k = 0; k < 3 && amount > 0; k++) tint[k] = amount * powf(rgb[k] / amount, 2.0f); /* air takes a deeper colour */
     float r = c->radius, x0, x1, y0, y1, cy = l->y;
     if (c->shape == SHAPE_SHAFT) {
         float lean = c->skew * r;
@@ -580,20 +587,68 @@ static void light_pool(const Light *l, const LmClass *c, float flick) {
     int iy0 = (int)fmaxf(0, y0 / 2), iy1 = (int)fminf(POOL_H - 1, y1 / 2 + 1);
     for (int y = iy0; y <= iy1; y++) {
         for (int x = ix0; x <= ix1; x++) {
-            float px = (float)x * 2 + 0.5f, py = (float)y * 2 + 0.5f, v;
+            float px = (float)x * 2 + 0.5f, py = (float)y * 2 + 0.5f, v, air;
             if (c->shape == SHAPE_SHAFT) {
                 float d = (py - (l->y - l->hh)) / (l->hh * 2 + r);
                 if (d >= 1) continue;
+                float below = smooth01((py - l->y) / (l->hh + 6));
                 float along = fmaxf(0, d), mid = l->x + c->skew * fmaxf(0, py - l->y);
                 float half = l->hw + r * 0.12f * along, edge = 3 + r * 0.14f * along;
                 v = smooth01((half + edge - fabsf(px - mid)) / (2 * edge)) * (1 - along) * smooth01((py - l->y + l->hh + 4) / 8);
+                /* Its rays part behind the window's middle bar and start under the panes, which stay clear. */
+                float u = (px - mid) / (half + edge);
+                air = v * (0.72f - 0.28f * cosf(u * 6.2832f)) * (0.88f + 0.12f * cosf(u * 23)) * below;
+                v *= 0.4f + 0.6f * below;
             } else { /* from the light's box, so a long tube lights along its length */
                 float dx = fmaxf(0, fabsf(px - l->x) - l->hw) / r, dy = fmaxf(0, fabsf(py - cy) - l->hh) / (r * 0.85f);
                 float q = 1 - (dx * dx + dy * dy);
                 if (q <= 0) continue;
                 v = q * q;
+                float near = fmaxf(0, 1 - (1 - q) / (c->reach * c->reach));
+                air = near * near / (1 + 22 * (1 - near)); /* bright close by, thin before its edge */
             }
-            for (int k = 0; k < 3; k++) pool[y][x][k] += rgb[k] * v;
+            for (int k = 0; k < 3; k++) pool[y][x][k] += rgb[k] * c->pool * v, haze[y][x][k] += tint[k] * c->haze * air;
+            solid[y][x] += (rgb[0] + rgb[1] + rgb[2]) * c->pool * v * c->solid;
+        }
+    }
+}
+
+/* How much of the room is at each half-size pixel: the flat dark around a room has no air for light to show in.
+ * Judged by each pixel's neighbours alone, so that it moves with the camera. */
+#define AIR_BLUR 4
+static float air_in[POOL_H][POOL_W];
+static int is_void(const LmFrame *f, int w, int h, int x, int y) {
+    if (x >= w || y >= h) return 1;
+    const uint32_t *row = f->px + y * f->w;
+    uint32_t c = row[x] & 0xFFFFFFu;
+    if ((c & 255) > 40 || (c >> 8 & 255) > 40 || (c >> 16) > 40) return 0;
+    int l = x < 2 ? 0 : x - 2, r = x + 2 >= w ? w - 1 : x + 2, u = y < 2 ? 0 : y - 2, d = y + 2 >= h ? h - 1 : y + 2;
+    return (row[l] & 0xFFFFFFu) == c && (row[r] & 0xFFFFFFu) == c &&
+           (f->px[u * f->w + x] & 0xFFFFFFu) == c && (f->px[d * f->w + x] & 0xFFFFFFu) == c;
+}
+
+static void find_air(const LmFrame *f, int w, int h) {
+    static uint8_t in[POOL_H][POOL_W], row[POOL_H][POOL_W];
+    const float n = (2 * AIR_BLUR + 1) * (2 * AIR_BLUR + 1);
+    for (int y = 0; y < POOL_H; y++) {
+        for (int x = 0; x < POOL_W; x++) in[y][x] = !is_void(f, w, h, x * 2, y * 2);
+        int s = in[y][0] * AIR_BLUR; /* a running sum, the edges repeated */
+        for (int x = 0; x <= AIR_BLUR; x++) s += in[y][x];
+        for (int x = 0; x < POOL_W; x++) {
+            row[y][x] = (uint8_t)s;
+            s += in[y][x + AIR_BLUR + 1 < POOL_W ? x + AIR_BLUR + 1 : POOL_W - 1] - in[y][x > AIR_BLUR ? x - AIR_BLUR : 0];
+        }
+    }
+    static int sum[POOL_W];
+    for (int x = 0; x < POOL_W; x++) {
+        sum[x] = row[0][x] * AIR_BLUR;
+        for (int y = 0; y <= AIR_BLUR; y++) sum[x] += row[y][x];
+    }
+    for (int y = 0; y < POOL_H; y++) {
+        const uint8_t *add = row[y + AIR_BLUR + 1 < POOL_H ? y + AIR_BLUR + 1 : POOL_H - 1], *sub = row[y > AIR_BLUR ? y - AIR_BLUR : 0];
+        for (int x = 0; x < POOL_W; x++) {
+            air_in[y][x] = smooth01(((float)sum[x] / n - 0.5f) * 2.5f);
+            sum[x] += add[x] - sub[x];
         }
     }
 }
@@ -649,6 +704,8 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
 
     float dim = 0, set = -1;
     memset(pool, 0, sizeof pool);
+    memset(haze, 0, sizeof haze);
+    memset(solid, 0, sizeof solid);
     for (int i = 0; t && i < nlit; i++) {
         const LmClass *c = &t->cls[lit[i].light];
         light_pool(&lit[i], c, flicker(c, lit[i].seed, sec));
@@ -659,11 +716,17 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
     amb += (target - amb) * (1 - expf(-dt * 5));
     *ambient = amb;
     if (nlit) {
+        find_air(f, w, h);
         for (int y = 0; y < POOL_H; y++) {
             for (int x = 0; x < POOL_W; x++) {
-                uint32_t p = 0xFF000000u;
-                for (int k = 0; k < 3; k++) p |= (uint32_t)(sqrtf(fminf(1, pool[y][x][k] / 4)) * 255 + 0.5f) << (8 * k);
+                float all = pool[y][x][0] + pool[y][x][1] + pool[y][x][2] + 0.02f; /* so that the share fades out too */
+                uint32_t p = 0xFF000000u, a = (uint32_t)(fminf(1, solid[y][x] / all) * 255 + 0.5f) << 24;
+                for (int k = 0; k < 3; k++) {
+                    p |= (uint32_t)(sqrtf(fminf(1, pool[y][x][k] / 4)) * 255 + 0.5f) << (8 * k);
+                    a |= (uint32_t)(sqrtf(fminf(1, haze[y][x][k] * air_in[y][x])) * 255 + 0.5f) << (8 * k);
+                }
                 atlas[(2 * LM_H + y) * LM_W + x] = p;
+                atlas[(2 * LM_H + y) * LM_W + POOL_W + x] = a;
             }
         }
     }

@@ -1,0 +1,122 @@
+# Master reference: HD-2D light map
+
+A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
+[LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
+
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 62 tags shipped, two areas complete.
+**Next: Guardia Castle and its dungeon.**
+
+## Rules
+
+- Never commit the ROM, extracted files, captures, pictures made from them, save files or generated code (`gen/`).
+- Never tag by brightness alone. Characters, items, plants, food, appliances, clocks and eyes must not glow. Every tag comes
+  from a box drawn by hand around one light, and is checked on the overlay.
+- Tag and judge with xBRZ 4x, not the HD pack. Show before and after pictures of an area before going on to the next.
+- `ps5/lights.txt` is the only light file. Do not keep test copies of it.
+
+## What was done
+
+- **Light map** (`ps5/src/ps5_lightmap.{h,c}`, `ps5/shaders/hd2d_*`, hooks in `ps5/patches/egg-of-time.patch`): tagged texels
+  of native tiles light the floor, walls and characters. Tiles are known by the hash of their native bytes.
+- **Stronger static glow:** light in the air (`haze`). Flames and lamps have a halo, sun windows slanted rays that start below
+  the panes. It fades out at the room's walls and never shows in the flat dark outside a room.
+- **Flames only:** a tight halo (`reach` 0.42) and a guard that keeps black black (`solid` 1). The dark behind the cage in
+  Bekkler's tent stays at about 5-7 of 255, so the bars are sharp and the eyes stand out.
+- **How it is stored:** the haze uses the unused right half of the half-size strip of the mask atlas: colour as a square root,
+  and in alpha the share of the light that keeps off black. No extra texture or pass. The kinds' values are in the table at the
+  top of `ps5_lightmap.c`.
+- **Shipped file:** `ps5/lights.txt` is put beside `eboot.bin` by source builds and by both Builder Kits
+  (`package-builder-kit.sh`, `package-windows-kit.sh`, `build-win.py`, `link-title.sh`). It needs nothing from `gen/` or the ROM.
+- **First 62 tags:** 30 flame, 4 lamp, 28 sunwindow. None on characters, plants, food, stoves, clocks or the gate's eyes.
+
+### Checked, and not checked
+
+- The PS5 build compiles and links cleanly with this code. **It has not run on a console: 60 fps frame pacing needs a live
+  test.** On a PC, 45 lights at once cost about 2-2.3 ms of CPU a frame, against 0.7 ms before the haze.
+- Both Builder Kits were packaged and built end to end with `lights.txt`, before the flame fix; not again since. The fix
+  changes only sources and shaders the kits already carry.
+- The Windows kit fails at signing when run from a `\\wsl.localhost\` path. Use a normal Windows folder.
+
+## The PC workflow
+
+`build/pc-capture/` is a headless Linux build of the same patched game, with the real renderer and light map on software Vulkan
+(lavapipe). It is git-ignored and **exists only on the development PC: do not delete it, do not commit it, and do not build it
+again from scratch.** `lights_def.py`, the source of every shipped tag, is there too.
+
+Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a location id in hex; `x y` are tiles of 16 pixels.
+
+| Command | What it does |
+|---|---|
+| `python3 $W/regions.py [WORD]...` | Lists era, area, location ids and save points (`id x y`: safe places to start) |
+| `bash $W/scout.sh "1d 13 10" "47 17 32"` | Starts the game there and takes two plain pictures each: `run/scout.png` |
+| `bash $W/cap.sh "1d 13 10"` | Captures the room: `run/c1d_13_10/light_captures/*.elc` |
+| `python3 $W/elc.py` | Lists the captures |
+| `python3 $W/elc.py OUT.png COLS MUL NAME[@x,y,w,h[,shot]]...` | Shows captures or crops enlarged, to find box coordinates |
+| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png` |
+| `bash $W/ba.sh subtle "torch 1b2 16 16" "inn c 56 10"` | 1080p, xBRZ 4x, without and with the lights: `run/ba-subtle.png` |
+| `python3 $W/px.py FILE.bmp x,y...` | Colours at points: is black still black? |
+| `bash $W/rebuild.sh` | Rebuilds the PC game after a change to `ps5_lightmap.c` or `ps5_hd2d.c`. For shaders run `ps5/tools/build-shaders.sh` first |
+
+### One area, step by step
+
+1. `regions.py` for the ids. `scout.sh` for each room, starting at a save point where there is one, otherwise by trying
+   coordinates. Up to four rooms at once.
+2. `cap.sh` for each room with lights. A big room needs several positions; a capture covers what the camera sees.
+3. Find each light with `elc.py`. Add a line to `L` in `lights_def.py`:
+   `('c1d_13_10','flame','Torches (Guardia dungeon)',fire,[(x0,y0,x1,y1),...])`. The predicate only trims the box to the light:
+   `fire`, `pane` and `globe` exist; write another where they do not fit.
+4. `tag.py`, then look at `run/marks.png` whole and `run/zoom.png` close up. Magenta anywhere but on a light is a mistake.
+   A tag holds wherever its tile is used, so look at the rooms done before as well.
+5. `ba.sh subtle` for the before and after pictures. Check dark places with `px.py`.
+6. With the user's approval, commit `ps5/lights.txt` and mark the area below.
+
+### Good to know
+
+- **How the warp works:** `warp.py` edits a copy of `base.sav`: save slot at 0x28; location (u16) at +0x428 and +0x434, X at
+  +0x42A, Y at +0x42B; checksum (u32) at +0 is the sum of bytes +4 to +0x27FF. The scripts then load that save with timed keys;
+  the room is up after about 16 seconds.
+- **Story-gated rooms** load black or play a scene. Crono's ground floor (0x001) has to be played into from a save state:
+  `python3 $W/play.py "c1st|9||x3.state|6000:2000|EGG_WIN=640|lighttools=capture"`. `EGG_AUTOKEYS` entries are
+  `ms:KEY:held ms`; `ms:SAVESTATE:100` with `EGG_STATE_SAVE_TO=name.state` makes a new state.
+- **At most four games at once.** With eight the timed keys are missed.
+- **Names in `run/` that start with `c` are captures.** `tag.py` reads all of them, and `lights_def.py` needs every one it
+  names. Also keep `app0`, `a` (the link to the ROM) and `*.state`. The rest of `run/` can go at any time.
+- **After pulling a new `egg-of-time.patch`:** back up your own edits in `../egg-of-time` before moving it to the new patch, then
+  build with `ps5/tools/build.sh`.
+
+## Where it stands
+
+| Area | Locations | State |
+|---|---|---|
+| Norstein Bekkler's tent (torch room), Present | 0x1B2 | **Complete** |
+| Truce house interiors, Present | 0x00C-0x012 | **Complete** |
+
+Crono's house (0x001-0x002) and Lucca's (0x009) share Truce's window tiles and were captured for them, but have not been gone
+over as areas of their own.
+
+## What comes next, in this order
+
+1. **Guardia Castle and its dungeon.** Castle, Present: 0x015-0x01B, 0x026, 0x1B6, 0x1B8-0x1B9, 0x1E6-0x1E9. Dungeon ("Prison
+   Towers" in the location list): 0x01C-0x01E, 0x047-0x048, 0x04B. Castle, Middle Ages: 0x078-0x07C, 0x1D4, 0x1E0.
+   Tested starts: `1d 13 10` (torches; a scene plays) and `47 17 32` (cells and torch corridor).
+2. **Medina**, Present: 0x01F, 0x021-0x024, 0x027.
+3. **End of Time**: 0x1D0-0x1D1, 0x1D9 (and 0x054). Tested start: `1d0 24 22` (platform with the lamp post). The teleport portals
+   and warp screens must stand out: use `magic` or a kind of their own. **0x5C is the *area* number the game uses for the era
+   colours, not a location; warp to the ids given here.** Spekkio's area is 0x5D.
+4. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
+   - Present: the rest of Crono's and Lucca's houses, Leene Square, Guardia Forest, Zenan Bridge, Melchior's Cabin, Forest
+     Ruins, Heckran Cave, Porre, Fiona's Shrine and Forest, Choras, West Cape, Sun Shrine, Northern Ruins.
+   - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,
+     Cursed Woods, Fiona's Villa, Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
+   - Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
+   - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
+     its ruins, Sun Shrine.
+   - Antiquity: Enhasa, Kajar, Zeal Palace, Land Bridge, Skyway, Algetty, Terra Cave, Mudbeast Den, Mountain of Woe, Ocean
+     Palace, Blackbird, Surviving Village, North Cape, Sun Shrine.
+   - Black Omen, then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
+     Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
+
+**Left for a separate pass, on purpose, after the static tagging:** animated flame flicker and ripples, and battle and magic
+effects. (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
+
+**Still open:** the live test on a PS5 for 60 fps frame pacing.

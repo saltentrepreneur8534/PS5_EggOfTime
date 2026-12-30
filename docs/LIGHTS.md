@@ -8,6 +8,10 @@ uses). `lights.txt` holds hashes, texel masks and settings, no game data.
 The game comes with a `lights.txt` beside `eboot.bin` (`ps5/lights.txt` in the source). Your own,
 `/data/eggoftime/mods/lights/lights.txt`, is read after it: its tags add to the shipped ones and win where both name a tile.
 
+**Mapped so far:** Norstein Bekkler's tent (0x1B2) and the houses of Truce, Present (0x00C-0x012): 62 tags. Next are Guardia
+Castle and its dungeon, Medina, then the End of Time. The full order, and how to capture and tag rooms on a PC without the
+console, are in [MASTER_REFERENCE.md](MASTER_REFERENCE.md).
+
 ## Tagging lights
 
 1. On the PS5: **System Settings → Picture → HD-2D Lighting** on, then **Light tools → Capture rooms**.
@@ -32,7 +36,7 @@ One entry a line; `#` starts a comment line. A line not understood is left out a
 
 ```
 tile <hash, 16 hex digits> <4|8 bits per pixel> <texels, 16 hex digits> <kind> [loc=1c,2f]
-light <name> [like=<kind>] [color=ffb060|auto] [shape=pool|shaft] [glow=] [pool=] [radius=] [flicker=] [speed=] [skew=] [dim=]
+light <name> [like=<kind>] [color=ffb060|auto] [shape=pool|shaft] [glow=] [pool=] [radius=] [flicker=] [speed=] [skew=] [dim=] [haze=] [reach=] [solid=]
 room <location, hex> ambient=<0.2-1>
 ```
 
@@ -49,6 +53,9 @@ room <location, hex> ambient=<0.2-1>
 | `flicker`, `speed` | 0-1, 0-20 | How much it flickers and how fast |
 | `skew` | -2 to 2 | A shaft's slant: columns right per row down |
 | `dim` | 0-1 | How far the room darkens around the light |
+| `haze` | 0-1 | How much of the light shows in the air: a halo around a `pool`, rays in a `shaft`. Never in the flat dark outside a room |
+| `reach` | 0.1-1 | How far the halo of a `pool` goes, as a share of `radius` |
+| `solid` | 0-1 | How much the light keeps to what can be seen: at 1, as for `flame`, black stays black |
 
 | Built-in kind | For |
 |---|---|

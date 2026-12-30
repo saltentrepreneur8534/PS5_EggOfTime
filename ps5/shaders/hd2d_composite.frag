@@ -26,6 +26,13 @@ vec3 pool_at(vec2 m_uv) {
     return e * e * 4.0;
 }
 
+/* The light map's light in the air itself: halos and window rays (linear, 0-1); a: how much of the light here keeps
+ * off black, as a flame's does. */
+vec4 haze_at(vec2 m_uv) {
+    vec4 e = texture(u_mask, haze_uv(m_uv));
+    return vec4(e.rgb * e.rgb, e.a);
+}
+
 float grey(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
 float srgb_luma(vec2 uv) {
@@ -91,7 +98,11 @@ void main() {
     vec3 bloom = texture(u_bloom, v_uv).rgb * (pc.p1.z * world_w);
 
     /* The light map's light, on the ground, the walls and whoever stands there; the room a little darker around it */
-    vec3 pool = pool_at(m_uv) * (pc.p6.w * world_w);
+    vec4 air = haze_at(m_uv);
+    /* Torchlight shows on walls, floors and bars; the dark behind them stays dark */
+    float seen = mix(1.0, smoothstep(0.055, 0.20, max(base_srgb.r, max(base_srgb.g, base_srgb.b))), air.a);
+    bloom *= seen;
+    vec3 pool = pool_at(m_uv) * (pc.p6.w * world_w * seen);
     float ambient = mix(1.0, pc.p5.w, world_w);
     col *= ambient + pool;
 
@@ -137,6 +148,10 @@ void main() {
     /* 3. Selective emissive bloom add with soft highlight shoulder (OLED-safe) */
     col = col + bloom / (vec3(1.0) + 0.85 * col);
 
+    /* Halos and rays add light where the scene itself is dark; bright art under them keeps its detail */
+    vec3 haze = air.rgb * (pc.p6.w * world_w * seen);
+    col += haze / (vec3(1.0) + 1.5 * col);
+
     /* 4. Subtle era-tinted split-tone grading */
     float era_amt = pc.p4.w * world_w;
     if (era_amt > 0.001) {
@@ -149,7 +164,7 @@ void main() {
     }
 
     /* Lit scenes keep their hue near white instead of clipping channel by channel */
-    float lit = clamp(grey(pool) * 2.0, 0.0, 1.0);
+    float lit = clamp(grey(pool) * 2.0 + grey(haze) * 8.0, 0.0, 1.0);
     vec3 over = max(col - 0.8, vec3(0.0));
     col = mix(col, min(col, vec3(0.8)) + over / (1.0 + over / 0.2), lit);
 

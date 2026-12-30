@@ -7,7 +7,10 @@ All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this fi
 ### HD-2D light map
 - **Tagged lights (`ps5/src/ps5_lightmap.{h,c}`, `docs/LIGHTS.md`):** `lights.txt` names the texels of native tiles that give off light (flame, lamp, lit window, sun window, neon, magic, or your own kinds), by tile hash, so it works with xBRZ 4x and HD packs alike. `ps5/lights.txt` ships beside `eboot.bin`, from source builds and both Builder Kits; it covers Norstein Bekkler's tent and the houses of Truce so far. Other rooms look as they did, but for the fixes below.
 - **Light that falls on the scene (`hd2d_composite.frag`):** tagged lights light the floor, walls and characters around them, flicker, darken the room between them, and turn the BG relief toward them; sun windows cast a slanted shaft.
+- **Light in the air (`haze`):** flames and lamps have a halo and sun windows visible rays, kept inside the room. A flame's halo is tight and leaves black as black, so dark doorways and bars stay sharp. The built-in kinds light further and stronger, and sun windows no longer bloom over their own bars.
 - **Light tools (System Settings → Picture):** `Show lights` shows what counts as light; `Capture rooms` saves rooms for `ps5/tools/light_tagger.html`, an offline page for tagging them.
+- **Handoff (`docs/MASTER_REFERENCE.md`):** what is mapped, the PC capture workflow, and the order for the rest of the game: Guardia Castle and its dungeon, Medina, the End of Time, then region by region.
+- **Not yet done:** 60 fps frame pacing has not been tested on a console. Animated flame flicker and ripples, and battle and magic effects, come in a separate pass after the rooms are tagged.
 
 ### Fixed
 - Fog, clouds and shadows no longer count as light and no longer flatten the relief of the room under them; additive layers and bright translucent sprites still glow.

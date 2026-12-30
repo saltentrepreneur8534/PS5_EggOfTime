@@ -16,7 +16,8 @@
 #define LM_H 248
 #define LM_ATLAS_H (LM_H * 2 + LM_H / 2)
 /* rows 0..: the layer mask (R emissive layer, G relief, B UI); rows LM_H..: tagged light (RGB: tint * gain / 4);
- * rows 2 * LM_H..: the light falling on the scene at half size (RGB: sqrt(light / 4)). */
+ * rows 2 * LM_H..: at half size, left the light falling on the scene (RGB: sqrt(light / 4)), right the light seen in
+ * the air (RGB: sqrt(light); A: how much of the light here keeps off black). */
 
 enum { LM_TOOLS_OFF = 0, LM_TOOLS_SHOW = 1, LM_TOOLS_CAPTURE = 2 };
 
