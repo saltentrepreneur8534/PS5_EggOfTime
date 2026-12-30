@@ -10,7 +10,7 @@ The game comes with a `lights.txt` beside `eboot.bin` (`ps5/lights.txt` in the s
 
 **Mapped so far:** Norstein Bekkler's tent (0x1B2) and the houses of Truce, Present (0x00C-0x012), Guardia
 Castle in the Present and the Middle Ages, its dungeon, Medina, the End of Time, Crono's and Lucca's houses, Melchior's Cabin, the Forest Ruins,
-Heckran Cave, Porre, Fiona's Shrine with the campfire scene, Choras, the Present's Sun Shrine, the Northern Ruins, and the Middle Ages' Truce, Manolia Cathedral, Dorino, Porre, Fiona's Villa, Frog's burrow, the Magic Cave and Fiendlord's Keep: 440 tags. Leene Square, Guardia Forest, Zenan Bridge, West Cape, Fiona's Forest, and the Middle Ages' Truce Canyon, Guardia Forest, Zenan Bridge, Denadoro Mountains, Cursed Woods and Sunken Desert were checked and have no lights. The candelabra in the sanctum of Fiendlord's Keep (0x0AC) are painted black and not tagged; the Magus fight there was not checked. Next are Ozzie's Fort, Choras, Giant's Claw and the Sun Shrine in the Middle Ages. The full order, and how to capture and tag rooms on a PC without the
+Heckran Cave, Porre, Fiona's Shrine with the campfire scene, Choras, the Present's Sun Shrine, the Northern Ruins, and the Middle Ages' Truce, Manolia Cathedral, Dorino, Porre, Fiona's Villa, Frog's burrow, the Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw and the Sun Shrine: 503 tags. Leene Square, Guardia Forest, Zenan Bridge, West Cape, Fiona's Forest, and the Middle Ages' Truce Canyon, Guardia Forest, Zenan Bridge, Denadoro Mountains, Cursed Woods and Sunken Desert were checked and have no lights. The candelabra in the sanctum of Fiendlord's Keep (0x0AC) are painted black and not tagged; the Magus fight there was not checked. The Present and the Middle Ages are complete, but for the places new in the DS version; next is the Future. The full order, and how to capture and tag rooms on a PC without the
 console, are in [MASTER_REFERENCE.md](MASTER_REFERENCE.md).
 
 ## Tagging lights
@@ -44,6 +44,8 @@ light <name> [like=<kind>] [color=ffb060|auto] [shape=pool|shaft] [glow=] [pool=
 room <location, hex> ambient=<0.2-1>
 ```
 
+- `loc`: the rooms the tag holds in, in hex; without it, all. **At most 8 a line:** a line with more is left out whole and lights nothing.
+  For more rooms, repeat the line with the rest; lines for one tile add up (the PC workflow's `tag.py` does this by itself).
 - `texels`: bit `y * 8 + x` is the texel at x, y of the unflipped tile.
 - `light` changes a built-in kind or makes a new one. It must come before the tiles that use it. A new kind starts as `lamp`.
 - `room` sets how much of a room's own brightness is left between its lights, in place of the kinds' `dim`.

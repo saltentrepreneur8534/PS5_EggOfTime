@@ -3,8 +3,9 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 440 tags shipped, thirty-four areas complete, the whole Present among them.
-**Next, in the Middle Ages: Ozzie's Fort, Choras, Giant's Claw, Sun Shrine** (`regions.py` gives the ids).
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 503 tags shipped, thirty-eight areas complete: the whole Present and the whole Middle Ages.
+**Next, in the Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers** (`regions.py` gives the ids).
+"Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms (Middle Ages: 0x1F1, not checked).
 
 ## Rules
 
@@ -94,10 +95,31 @@ A self-contained handoff for mapping the lights of the whole game. The file form
 - **The sanctum's hidden candelabra:** 0x0AC holds candelabra painted pure black, so `candelabra` holds in the seven rooms where they
   can be seen (`LOCS` in `tag.py`). **Not checked: the Magus fight.** If the room brightens there and the candles show, they give no
   light; adding `ac` to that list would light them in the dark walk too. The sanctum opens with a text box: press A before a picture.
+- **Ozzie's Fort, no new tiles:** its candelabra are the Keep's four tiles, so its five rooms that show them (0x0B1, 0x0B3, 0x0B4, 0x0B7,
+  0x0B8) joined `candelabra` in `LOCS`. Left untagged on purpose: chests, the winches, the blade.
+- **Choras and the Sun Shrine (Middle Ages), no new tags:** Middle Ages Truce's tags light Choras' windows and fireplaces, and Heckran
+  Cave's light the shrine's two torches. Left untagged on purpose: flowers in vases, food, clocks, the cooking fire in 0x0BC, the
+  shrine's painted shaft of light and its sparkle.
+- **Giant's Claw, 59 more tags:** green torches and braziers (`greenflame`) and tall windows (`clawwindow`), both held to the Claw's rooms by
+  `LOCS`. The torches and windows share tiles with the castle's: the torches were lit orange, and the windows' slanted shafts fell
+  into the black pits of 0x1EA. `clawwindow` is straight, soft and `solid` 1; the pits are now 0.10 of 255 on average, 6 at most. The caves,
+  0x0C3-0x0C5, have no lights. Left untagged on purpose: the two gold ornaments hanging in 0x128 (no flame, not animated; the user's
+  decision), the throne, eggs, the green glints on the pillars under the torches.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
   it has at least a quarter share (`weight2` 4 of 16). Before, a portal lit the outline of Robo standing before it.
+
+### At most 8 rooms on a tile line
+
+The game reads at most 8 rooms in one `loc=` (`LmTag.locs[8]` in `ps5_lightmap.c`). It **leaves out the whole line** if there are more, so the
+light goes dark in every room it names, not only in those past the eighth. Ozzie's Fort made `candelabra` twelve rooms long and hit this.
+
+- `tag.py` now splits a longer list by itself into several lines for the same tile, 8 rooms each. Write `LOCS` as long as needed.
+  By hand, split it the same way: lines for one tile add up. A split counts as more tags (`candelabra`: 4 tiles, 8 lines).
+- The overlays (`marks.png`, `marked.py`) and `frames.py` do **not** know the limit and show such a tag as good. Only the game tells: after
+  `ba.sh`, its line `lights: ... tiles, ... tags` must not end in `(some lines left out)`, and its tags must equal those `tag.py` printed. `run/after-*/out.txt`
+  names the lines left out.
 
 ### Checked, and not checked
 
@@ -204,12 +226,15 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Fiona's Villa, Middle Ages | 0x09E | **Complete** |
 | Sunken Desert, Middle Ages | 0x09F-0x0A1 | **Complete** (without lights) |
 | Magic Cave, Middle Ages | 0x0A3-0x0A4, 0x1B3 | **Complete** (only 0x0A4 has lights) |
+| Ozzie's Fort, Middle Ages | 0x0B1-0x0B5, 0x0B7-0x0B8 | **Complete** (0x0B2 and 0x0B5 have no lights) |
+| Choras, Middle Ages | 0x0B9-0x0BE | **Complete** |
+| Sun Shrine, Middle Ages | 0x0BF | **Complete** |
+| Giant's Claw, Middle Ages | 0x06D-0x06F, 0x0C3-0x0C5, 0x128-0x129, 0x1EA | **Complete** (big rooms were checked at several positions, not every screen) |
 | Fiendlord's Keep, Middle Ages | 0x07D, 0x0A5-0x0B0, 0x1BE-0x1BF, 0x1D5-0x1D7; 0x02E, 0x03C | **Complete** (the Magus fight not seen; big rooms were checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Middle Ages: Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
    - Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
    - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
      its ruins, Sun Shrine.

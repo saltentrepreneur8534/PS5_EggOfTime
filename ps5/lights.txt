@@ -19,6 +19,8 @@ light keeplamp like=flame pool=1.5 radius=76 dim=0.12
 light towerlight like=litwindow color=ffc85a glow=0.8 pool=0.3 radius=24 dim=0 haze=0.15 solid=1
 light fiendflame like=flame color=5a6cff glow=0 pool=0.8 radius=72 dim=0 haze=0 solid=1
 light idolflame like=flame color=ff9a3c glow=0 pool=0.6 radius=110 dim=0 haze=0 solid=1
+light greenflame like=flame color=7cff48 pool=1.7 radius=90
+light clawwindow like=sunwindow color=f0e2b8 pool=1.2 radius=90 skew=0 haze=0.16 dim=0.2 solid=1
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -476,12 +478,6 @@ tile b6d233f5849ea47b 4 c0c0808080c0c0a0 keeplamp
 tile f078cbb52da58281 4 0000000000008080 keeplamp
 tile f371f8a39b1f1061 4 00000000000080c0 keeplamp
 
-# Candelabra (Fiendlord's Keep)
-tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,1d5,1d6
-tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,1d5,1d6
-tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=3c,7d,a6,a9,aa,1d5,1d6
-tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=3c,7d,a6,a9,aa,1d5,1d6
-
 # Blue flames (Fiendlord's Keep, the sanctum)
 tile 12017cfebccb1181 4 8080e0e0e0c00000 fiendflame loc=ac
 tile 153c4a7df8528512 4 c0c0c08000000000 fiendflame loc=ac
@@ -523,3 +519,78 @@ tile cd2fa3b471024392 4 3f1f1f1f0f0f0703 idolflame loc=ac
 tile d334d7abf24199c1 4 f8f0f0f0e0707478 idolflame loc=ac
 tile d562ca8f1caaf8b2 4 1f1f1f3f3f3f3f3f idolflame loc=ac
 tile e517f07992049e29 4 fcf8f8f8f8f8f8f0 idolflame loc=ac
+
+# Green torches (Giant's Claw)
+tile 00113d371b4e68d1 4 0000041000030707 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 418989b6928e9e3a 4 c0e0f0f0f0f0a040 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 42a092406a3fa016 4 c0e0e0e0f0e0e0c0 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 51adfd0726e7f2d7 4 c0c0c0c0c0c08000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 53f0e6923e9bb081 4 c0c0c0c0e0f0e040 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 5862bc6acfdf77fe 4 0000041000030707 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 630f275c6efac9b5 4 000000000090e0c0 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 76118ab6b3957e33 4 000000000090e0c0 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 79542c67feef8c95 4 0000041000030307 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 8cae1e698efce15e 4 000000000090e0c0 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 993406c9f4939201 4 0f1f3f3f1f1f0f0c greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile a8908cb36c7ddd21 4 000000000090e0c0 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile aa79f7bd7b8fb22f 4 07070f1f1f0f0f0d greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile b07ba4f56c4c8c59 4 070f1f1f1f0f0310 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile b9a1eb48f181e304 4 070f0f0f0f0f0701 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile f5373f7cb352ccd4 4 0000041000030307 greenflame loc=6d,6e,6f,c5,128,129,1ea
+
+# Green braziers (Giant's Claw)
+tile 0ba84760d1a76b02 4 fefefebe7a160404 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 113d88e393ae59ef 4 4000000000000000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 1a7f9ca690efd04f 4 f8f8f8fcfefefefe greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 1f0c098fcc32d623 4 8000000000000000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 1fc6882ae8bb8562 4 00000000e0f8fcfc greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 20ce242228fa92a3 4 0800000000000000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 21272832a522aece 4 40c0800000000000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 28a30e14da520e15 4 000000031f3f7f7f greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 3d38842d7614ed34 4 fffffffefefcf0e0 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 44d7cf1aff4ff5a5 4 000000031f3f7f7f greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 4d56dbd3ee0cfd70 4 fefefefcbcb80804 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 58607aedbc94fff6 4 fcf8f8f8fcfcfcfc greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 5f408b8f978f8083 4 7f7f7f7f7f7d7840 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 60d43300edd80c9c 4 000000031f3f7f7f greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 61aa9057413105c7 4 00000000e0f8fcfc greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 6b483af8133c92f7 4 7f7fcf8707030302 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 7291a85c1e048ddd 4 7f7f3f7fffffff3f greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 97dae6e71d3aa2ca 4 f8f8f8feffffffff greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 9906b02f0080baac 4 0707070303020004 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 9f6b18ca11d5210e 4 0000000001010303 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile 9fb94c2a5f4dbc30 4 7f7fffffffffffff greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile a9458ecbd2812426 4 000000031f3f7f7f greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile ac5660c50f7af666 4 7f7f3f3f3f3f3f3f greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile ba6f212bf13cbed5 4 00000000e0f0fcfc greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile bca267488b520355 4 0440402000000000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile c169e0ad0142ecec 4 fcfcfefeffffffff greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile c1f52372b316c000 4 ffffffffff3f3e1c greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile ca198dcab2fd841d 4 7f7f7f7fffffffff greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile d72ea7284cf00c43 4 7f7f7f7f77e18000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile ee9116da595745c3 4 8080000000000000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile f1f390f311f9eb6f 4 00000000e0f8fcfc greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile f97db8739220e88d 4 fffffffffaf0f0e0 greenflame loc=6d,6e,6f,c5,128,129,1ea
+tile fffdeb7bc52a6109 4 0400000000000000 greenflame loc=6d,6e,6f,c5,128,129,1ea
+
+# Tall windows (Giant's Claw)
+tile 17ad34f014b93c21 4 0000000000000007 clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile 353cd4eb859656bb 4 f0c0000000000000 clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile 712cabb1bf5d6b3d 4 00000000000000e0 clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=6d,6e,6f,c5,128,129,1ea
+tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=6d,6e,6f,c5,128,129,1ea
+
+# Candelabra (Fiendlord's Keep)
+tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
+tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6
+tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
+tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6
+tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
+tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=b7,b8,1d5,1d6
+tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
+tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=b7,b8,1d5,1d6
