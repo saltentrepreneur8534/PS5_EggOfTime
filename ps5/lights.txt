@@ -6,6 +6,7 @@ light stainedglass like=sunwindow color=ffe29a pool=1.2 radius=120 haze=0.2 skew
 light lantern like=flame pool=1.2 radius=48 flicker=0 dim=0.2
 light portal like=magic color=3c8cff glow=1.8 pool=0.8 radius=56 flicker=0.1 dim=0.3 haze=0 solid=0.5
 light lamppost like=lamp pool=1.7 glow=2.2 radius=140 dim=0.3 haze=0.8 reach=0.3 solid=0.85
+light barrier like=magic color=5a78ff glow=0.5 pool=2.2 radius=120 flicker=0.06 dim=0.25 haze=0 solid=0.5
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -198,3 +199,15 @@ tile 662bf49e4aa66426 4 6060e0e070707030 lamppost
 tile 7add451ed4633e30 4 0800000000000000 lamppost
 tile b993c69a18ab6aea 4 1008000000000000 lamppost
 tile e06823cf8375d3d1 4 060606060e0e0e0c lamppost
+
+# Sealed pyramid (Forest Ruins)
+tile 3cce421015dd9bef 4 fffcf0c000000000 barrier loc=2a
+tile 3fc53dcc05a3d197 4 fffffffffffcf0c0 barrier loc=2a
+tile 444770054b67cceb 4 ffffffffffffffff barrier loc=2a
+tile 57b2d935704a7287 4 ffffffffffffffff barrier loc=2a
+tile 5ecdfe8cb6bc6783 4 ffffffffffffffff barrier loc=2a
+tile 8f8ced43575ed923 4 ffffffffffffffff barrier loc=2a
+tile b4aecdc19519dd4b 4 ffffffffffffffff barrier loc=2a
+tile bfbebeffb2fddf63 4 ffffffffffffffff barrier loc=2a
+tile f028692e3cbe685f 4 fffffffffffcf0c0 barrier loc=2a
+tile fd4af34b7a1b7b9f 4 ffffffffffffffff barrier loc=2a
