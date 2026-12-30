@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 287 tags shipped, sixteen areas complete.
-**Next: Choras (0x03A-0x03B, 0x03D-0x03E), West Cape (0x03F) and the Sun Shrine (0x040).** Fiona's Forest (0x053) is still to do.
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 287 tags shipped, twenty areas complete.
+**Next: the Northern Ruins, the last of the Present, then the Middle Ages.**
 
 ## Rules
 
@@ -59,6 +59,11 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   0x039) is a straight shaft. One tile paints the windows, their shafts and the central beam, so only the panes' top row is
   tagged; the beam's top shares it. Left untagged on purpose: the golden head on the altar (it has eyes).
 - **Porre, no new tags:** built from Truce's tiles.
+- **Choras, West Cape, the Sun Shrine and Fiona's Forest, no new tags:** Choras is built from Truce's tiles, and the Sun Shrine's
+  two torches are Heckran Cave's, tagged in every frame. All 32 frames of 16 captures were checked. Left untagged on purpose: the
+  bright sky and its glint on the water at West Cape, the shaft of light in the shrine (the game already paints it), the
+  torches' baskets, and the save point in the forest, like the sparkles before it. The shrine was only seen as the capture save
+  has it, not at other points of the story.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -149,12 +154,16 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Forest Ruins, Present | 0x02A | **Complete** (with the pyramid sealed) |
 | Heckran Cave, Present | 0x02F-0x031 | **Complete** (0x031 has no torches) |
 | Porre, Present | 0x032-0x038 | **Complete** |
-| Fiona's Shrine and the campfire scene, Present | 0x039, 0x1B4 | **Complete** (the forest itself, 0x053, is not done) |
+| Fiona's Shrine and the campfire scene, Present | 0x039, 0x1B4 | **Complete** |
+| Choras, Present | 0x03A-0x03B, 0x03D-0x03E | **Complete** |
+| West Cape, Present | 0x03F | **Complete** (outdoors, without lights) |
+| Sun Shrine, Present | 0x040 | **Complete** |
+| Fiona's Forest, Present | 0x053 | **Complete** (outdoors, without lights) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Present: Choras, West Cape, Sun Shrine, Northern Ruins, Fiona's Forest (0x053).
+   - Present: Northern Ruins.
    - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,
      Cursed Woods, Fiona's Villa, Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
    - Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
@@ -166,7 +175,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
      Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
 
 **Left for a separate pass, on purpose, after the static tagging:** animated flame flicker and ripples, and battle and magic
-effects, among them the Telepods' flash and the gate opening at Leene Square. (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
+effects, among them the Telepods' flash and the gate opening at Leene Square, and all save points together (dark until then). (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
 
 **Still open:**
 
