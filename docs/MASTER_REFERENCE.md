@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 569 tags shipped, fifty-one areas complete: the whole Present, the whole Middle Ages and the whole Future.
-**Next: Prehistory** (`regions.py` gives the ids).
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 624 tags shipped, fifty-eight areas complete: the whole Present, the whole Middle Ages, the whole Future, and the first seven areas of Prehistory.
+**Next: Prehistory, batch 2:** Tyranno Lair, Tyranno Lair Ruins and the Sun Shrine (0x147). `regions.py` gives the ids.
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms (Middle Ages: 0x1F1, not checked).
 
 ## Rules
@@ -134,6 +134,15 @@ A self-contained handoff for mapping the lights of the whole game. The file form
 - **Death Peak and the Sun Shrine (Future), no new tags:** the peak is outdoors and its caves (0x107, 0x108) have no lights. The shrine's two torches are Heckran
   Cave's. Left untagged on purpose: eyes, save points, sparkles, berries, the shrine's painted shaft of light.
 - **Site 16 and Site 32, no tags:** ruins outdoors, without lights. Left untagged on purpose: the jet bikes, sparkles, enemies.
+- **Ioka, 49 more tags:** the huts' fires (`hutfire`), and at the feast (0x118) the torches (`feasttorch`) and the bonfire (`bonfire`). `hutfire` is weak on
+  purpose, as the game already paints the firelight: with more `glow` and `haze` the logs turn pale yellow. The upper half of the bonfire's flame has no
+  tile in the captures, so only its lower half is tagged; no seam shows. Left untagged on purpose: the lit stones round the fires, the meat, the soup in 0x118,
+  statues, the daylight at the huts' doors and through the gap in 0x114's wall (still, and painted in the door's colours). The feast's camera is
+  fixed, so all four captures show one view.
+- **Reptite Lair, 6 more tags:** its torches, as `flame`, in 0x11B, 0x11C, 0x11F, 0x120 and 0x121; the other rooms seen have none. The baskets start one dark
+  row below the flames. Left untagged on purpose: the baskets, the bright exit in 0x11B, nests, chests, enemies.
+- **Mystic Mountains, Forest Maze, Hunting Range, Laruba Ruins and Dactyl Nest, no tags:** outdoors, without lights. Left untagged on purpose: the time gate in 0x110
+  (effects pass), glints on water, orange flowers, the orange blocks in 0x11A, the sunset sky in 0x127.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -278,12 +287,18 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Death Peak, Future | 0x0F4-0x0F7, 0x104, 0x106-0x109, 0x1EF | **Complete** (without lights; checked at several positions, not every screen) |
 | Sun Temple, Future | 0x0FB | **Complete** (the Son of Sun fight not seen) |
 | Sun Shrine, Future | 0x0FF | **Complete** |
+| Mystic Mountains, Prehistory | 0x110-0x112 | **Complete** (outdoors, without lights; the time gate is for the effects pass) |
+| Ioka, Prehistory | 0x113-0x118 | **Complete** (0x117, the village by day, has no lights) |
+| Forest Maze, Prehistory | 0x119-0x11A | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Reptite Lair, Prehistory | 0x0DE, 0x11B-0x122 | **Complete** (0x0DE, 0x11D, 0x11E and 0x122 have no lights; big rooms were checked at several positions, not every screen) |
+| Hunting Range, Prehistory | 0x123 | **Complete** (outdoors, without lights; checked at several positions, not every screen, and not in the rain) |
+| Laruba Ruins, Prehistory | 0x124 | **Complete** (outdoors, without lights; checked at two positions) |
+| Dactyl Nest, Prehistory | 0x125-0x127 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
-     its ruins, Sun Shrine.
+   - Prehistory: Tyranno Lair and its ruins, Sun Shrine.
    - Antiquity: Enhasa, Kajar, Zeal Palace, Land Bridge, Skyway, Algetty, Terra Cave, Mudbeast Den, Mountain of Woe, Ocean
      Palace, Blackbird, Surviving Village, North Cape, Sun Shrine.
    - Black Omen, then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
@@ -295,6 +310,8 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
 **Still open:**
 
 - The sanctum of Fiendlord's Keep (0x0AC) during the Magus fight: do its candelabra show, and should they then give light?
+- **The upper half of the feast's bonfire (0x118) has no tile in the captures** (cause not found; a few patches of the ground and other sprites
+  there have none either). It cannot be tagged, so only the lower half of the flame gives light. No seam shows in the PC pictures.
 - The live test on a PS5 for 60 fps frame pacing. Look at the lamps beside 0x07E's moving belt too.
 - **Torches go dark while a text box is open at the top** (renderer, not tags; not fixed). The lighting mask marks the box's
   rows, 30-93 of the picture's 248, as interface, but the room shown there still has its torches, just below the box as

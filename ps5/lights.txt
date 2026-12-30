@@ -31,6 +31,9 @@ light warnlamp like=lamp color=ff6a28 glow=1 pool=1 radius=48 dim=0.08 haze=0.12
 light laser like=neon color=auto glow=1 pool=0.7 radius=36 flicker=0.05 dim=0.05 haze=0.08 solid=1
 light gatelamp like=neon color=auto glow=0.9 pool=1.4 radius=40 flicker=0 dim=0 haze=0.1 solid=1
 light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
+light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
+light feasttorch like=flame pool=1.6 radius=96 dim=0.1
+light bonfire like=campfire pool=1.5 radius=120 dim=0.1
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -686,6 +689,69 @@ tile 7cfce12e12d4acf8 4 0103020200000000 columnflame
 tile 90ef4195bfaa3450 4 c0a0c040c0c08000 columnflame
 tile a24a14aa881bb222 4 c0c0c08080000040 columnflame
 tile c7c5146a64f6fc93 4 c0a0c0c08040c080 columnflame
+
+# Hut fires (Ioka)
+tile 0bc4f19070797757 4 7a3a3f3f1e030000 hutfire
+tile 138a947da12bf7cf 4 00000000000040f0 hutfire
+tile 2821d99a27540eac 4 00010181e3e3f1f1 hutfire
+tile 2c21219119dad32a 4 00010181e1f7f7f7 hutfire
+tile 459443870d867f93 4 ffcf2fce19011000 hutfire
+tile 5f7017e5068be30d 4 00010080e3e3e1f1 hutfire
+tile 648550f912821fda 4 7f3f3f3b1e030000 hutfire
+tile 712895d7912318f9 4 cf07030100000000 hutfire
+tile 7fb8a31b4bcb5c96 4 00010180e0e1f9f9 hutfire
+tile 81df2509488faf2c 4 7a393d3d0c030000 hutfire
+tile 83b721ede5848c94 4 f766bb2e09c15000 hutfire
+tile 88062e56e6a6d368 4 08070b0703030b0b hutfire
+tile 8a2197d62f0d0c48 4 e040c080c0800000 hutfire
+tile 91450510f25e9d50 4 f1e0e08000000080 hutfire
+tile 94b5ee7430ca3450 4 f0f0f8e8ece8d8f0 hutfire
+tile b0040ac6d4ec24ce 4 10f0f8f9f3e7c7c7 hutfire
+tile c02b674189260958 4 0f0f0f0707030705 hutfire
+tile c03b00f5419ae509 4 10f0e8517afefef3 hutfire
+tile c9d171358de41743 4 10f0e0f1f0f4e9fb hutfire
+tile cd9f7e5988a930dd 4 b7f3fbee39211000 hutfire
+tile d6ac4f81df94ca60 4 0000000000000d3f hutfire
+tile dc2903c32d1ac92e 4 3ff777ce01011000 hutfire
+tile dea7f0dae1d41e01 4 563d7d3f1e030000 hutfire
+tile e7b6d15b1cf4e9f5 4 2080c0e0e0f0f8f0 hutfire
+tile f1596eb9186dd703 4 00e0a0f179fdfd3d hutfire
+
+# Torches (Ioka, the feast)
+tile 1c5dc593bb3feb34 4 00c0c0e0d0c8e4e4 feasttorch
+tile 23cba13eac050802 4 5f5f7f3f7f3f1f1f feasttorch
+tile 2f07ec07169228ef 4 000000030f1f2f5f feasttorch
+tile 43590f04dcc5ba38 4 1f9fcf0f0f0f7333 feasttorch
+tile 458a19cb2a942542 4 c0600040c0c08000 feasttorch
+tile 45c89ff894623608 4 07270320e0e0e400 feasttorch
+tile 57c995158a8bb315 4 5f5f7f3f7f3f1f17 feasttorch
+tile 6126168059d4d806 4 f0f8f8f8f0200080 feasttorch
+tile 64e82dd5afead752 4 fef6fefcfcf8f0f0 feasttorch
+tile 706a7f6a8c5d7ce8 4 5f5f7f3f7f3f1f1f feasttorch
+tile 711f0a491bde93e6 4 5f7f7f7f7f7f3f7f feasttorch
+tile 79e58ca713d791bb 4 6171730302000000 feasttorch
+tile 7a264b8c407195f7 4 f8f8c8a0e0c0c000 feasttorch
+tile 7ec42b1209769f18 4 000203030f1f2f5f feasttorch
+tile 958f8fc5c1298b33 4 1701010b0f030001 feasttorch
+tile a902fdb7e45f6d86 4 f6fefeecfcf8f8f8 feasttorch
+tile aa9542649850d1d6 4 f0e060000000e0e0 feasttorch
+tile b98ca0eae3f6b139 4 fef6fefcfcf8f8f8 feasttorch
+tile c470fdab2bad0bfb 4 000000e0d0c8e4e4 feasttorch
+tile f8b510164e92da05 4 f6f6feecfcf8e0c0 feasttorch
+
+# Bonfire (Ioka, the feast)
+tile 9ce161e3b239020f 4 7f3f3f7fffffffff bonfire
+tile b8c418af382af8d9 4 00000000000060fe bonfire
+tile ca91afca7f8e07f1 4 0301030704001170 bonfire
+tile d9ee2c5acfcb2a25 4 040ec2e0f2f0f4f2 bonfire
+
+# Torches (Reptite Lair)
+tile 2e260ea31f61e854 4 0000000000f8e0e0 flame
+tile 36e18b7af136a648 4 e0f0f0f0e0e0e080 flame
+tile 53f782bf3680290e 4 070f0f0f27070301 flame
+tile a8e1f2ac35f6fb29 4 1301010000000000 flame
+tile efdff1d89cd2fb10 4 0010000000000000 flame
+tile f3e2353b94bb1ca8 4 00000000000f0707 flame
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
