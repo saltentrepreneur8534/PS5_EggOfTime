@@ -9,6 +9,10 @@ light lamppost like=lamp pool=1.7 glow=2.2 radius=140 dim=0.3 haze=0.8 reach=0.3
 light barrier like=magic color=5a78ff glow=0.5 pool=2.2 radius=120 flicker=0.06 dim=0.25 haze=0 solid=0.5
 light campfire like=flame pool=1.6 radius=110 dim=0.2
 light shrinewindow like=sunwindow color=fff0c8 pool=1.4 radius=110 skew=0 haze=0.25
+light blueflame like=flame color=4a9cff pool=2 radius=100
+light hearth like=flame pool=1.6 radius=80 dim=0.15
+light candle like=lantern color=ffd878 pool=1.1 radius=52
+light nave like=sunwindow color=fff0c8 pool=1.2 radius=100 skew=0 haze=0.2
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -265,7 +269,7 @@ tile f6941d3fcc2e1807 4 0000000000c0e0e0 flame
 tile fca9b1a74bf0521d 4 e0e0e0c0c0800000 flame
 
 # Tall windows (Fiona's Shrine)
-tile ce3780e59bc22e8f 4 fcfcfcfcfcfca000 shrinewindow
+tile ce3780e59bc22e8f 4 fcfcfcfcfcfca000 shrinewindow loc=39
 
 # Campfire (Fiona's Forest)
 tile 0053e7c94d470d16 4 df7fffffffffffff campfire
@@ -334,3 +338,109 @@ tile e2ad728d08d65961 4 fefeffffffffffff campfire
 tile e70f6beb5b5fc2cb 4 8fe7f79b0f0f0f1f campfire
 tile fa768bc5ecbb41b3 4 0707070301000000 campfire
 tile fe816f07b4970543 4 1f3f7f7f67230302 campfire
+
+# Blue torches (Northern Ruins)
+tile 00113d371b4e68d1 4 00000c1000030707 blueflame loc=41,42,43,44,45,46,49
+tile 418989b6928e9e3a 4 c0e0f0f0f0f0a040 blueflame loc=41,42,43,44,45,46,49
+tile 42a092406a3fa016 4 c0e0e0e0f0e0e0c0 blueflame loc=41,42,43,44,45,46,49
+tile 51adfd0726e7f2d7 4 c0c0c0c0c0c08000 blueflame loc=41,42,43,44,45,46,49
+tile 53f0e6923e9bb081 4 c0c0c0c0e0f0e040 blueflame loc=41,42,43,44,45,46,49
+tile 5862bc6acfdf77fe 4 00000c1000030707 blueflame loc=41,42,43,44,45,46,49
+tile 630f275c6efac9b5 4 000000000090e0c0 blueflame loc=41,42,43,44,45,46,49
+tile 76118ab6b3957e33 4 000000000090e0c0 blueflame loc=41,42,43,44,45,46,49
+tile 79542c67feef8c95 4 00000c1000030307 blueflame loc=41,42,43,44,45,46,49
+tile 8cae1e698efce15e 4 000000000090e0c0 blueflame loc=41,42,43,44,45,46,49
+tile 993406c9f4939201 4 0f1f3f3f1f1f0f0c blueflame loc=41,42,43,44,45,46,49
+tile a8908cb36c7ddd21 4 000000000090e0c0 blueflame loc=41,42,43,44,45,46,49
+tile aa79f7bd7b8fb22f 4 07070f1f1f0f0f0d blueflame loc=41,42,43,44,45,46,49
+tile b07ba4f56c4c8c59 4 070f1f1f1f0f0310 blueflame loc=41,42,43,44,45,46,49
+tile b9a1eb48f181e304 4 070f0f0f0f0f0701 blueflame loc=41,42,43,44,45,46,49
+tile f5373f7cb352ccd4 4 00000c1000030307 blueflame loc=41,42,43,44,45,46,49
+
+# Blue braziers (Northern Ruins)
+tile 02148970ed687730 4 0303030303030307 blueflame loc=41,42,43,44,45,46,49
+tile 03789e563a459ea3 4 0000008000808080 blueflame loc=41,42,43,44,45,46,49
+tile 03e211b67b66f717 4 e0e4c0c0e8c00000 blueflame loc=41,42,43,44,45,46,49
+tile 1835a8c665cb7f63 4 0303030103030301 blueflame loc=41,42,43,44,45,46,49
+tile 2410383d0f70cc33 4 0000008000808080 blueflame loc=41,42,43,44,45,46,49
+tile 25061d15c1defb6a 4 007e897effffffff blueflame loc=41,42,43,44,45,46,49
+tile 41d4794ae424b720 4 c0c0c0c0808080c0 blueflame loc=41,42,43,44,45,46,49
+tile 4432c1e06c55aba9 4 3f1f070301000000 blueflame loc=41,42,43,44,45,46,49
+tile 57cb731ebbae1b15 4 e0c0400000000000 blueflame loc=41,42,43,44,45,46,49
+tile 5ba22a0ffb57855a 4 007e997effffffff blueflame loc=41,42,43,44,45,46,49
+tile 6a61476c00c13083 4 0307070703030100 blueflame loc=41,42,43,44,45,46,49
+tile 717b169eda6b306d 4 9f0f1f3c18082400 blueflame loc=41,42,43,44,45,46,49
+tile 7cd779d6d33287d0 4 03070707070f0f07 blueflame loc=41,42,43,44,45,46,49
+tile 8310d957f0793926 4 fffffffffffffffe blueflame loc=41,42,43,44,45,46,49
+tile 97ddbbe86df01805 4 ffffffffffffff7f blueflame loc=41,42,43,44,45,46,49
+tile 9e8860acb3cba1f2 4 c0c0e0e0c0c08000 blueflame loc=41,42,43,44,45,46,49
+tile b4cfa74563de8422 4 0000000010103060 blueflame loc=41,42,43,44,45,46,49
+tile c090fb487daa4fb6 4 ffffffffffffcf8f blueflame loc=41,42,43,44,45,46,49
+tile c251e9707a9090da 4 0000000000010103 blueflame loc=41,42,43,44,45,46,49
+tile c4104b4b68c088e7 4 c0c080c0c0c0e0c0 blueflame loc=41,42,43,44,45,46,49
+tile c9b98fdb03e883f0 4 c080000000000000 blueflame loc=41,42,43,44,45,46,49
+tile d0626db7f8f92655 4 c0c0e0e0c0c0e0e0 blueflame loc=41,42,43,44,45,46,49
+tile d12c3cb8a263c561 4 ffffffffffffffff blueflame loc=41,42,43,44,45,46,49
+tile d147c1b6eb390baf 4 007e957effffffff blueflame loc=41,42,43,44,45,46,49
+tile dd0fbd03a1565dc8 4 fffc726000000000 blueflame loc=41,42,43,44,45,46,49
+tile dfa91422332bf9bc 4 007e997effffffff blueflame loc=41,42,43,44,45,46,49
+tile f209bb02920ac8a2 4 0000000000010103 blueflame loc=41,42,43,44,45,46,49
+tile f345f0d29bdcc1e3 4 fcfcfcdc8e080000 blueflame loc=41,42,43,44,45,46,49
+
+# Small windows (Middle Ages houses)
+tile 2589479f1bdcc364 4 0000001011353337 sunwindow
+tile 49b8c2c75384d082 4 fcfcfcfcfc000000 sunwindow
+tile ef39c148c7a18662 4 2727373737000000 sunwindow
+tile fdcef3bb02b8d2c2 4 00000000c0d4fcdc sunwindow
+
+# Fireplaces (Middle Ages houses)
+tile 0e4aeeddf9fbd406 4 0e1f0b0200000000 hearth
+tile 1e6331ba7bef75a3 4 00000000030c0000 hearth
+tile 34e1e562ad75c51e 4 0000000000011b1b hearth
+tile 37c4ae8ed0e1440d 4 e0e8c04080000000 hearth
+tile 857dceb6449616da 4 0000000106980000 hearth
+tile a2b3934a667b23e7 4 e0c0c04080000000 hearth
+tile c4eee90a14a19b68 4 0000000000001f3f hearth
+tile d9638dc0be605ba1 4 000000000000f8ec hearth
+tile f924dc01de263245 4 0b09030000000000 hearth
+tile faa4cf0c73308854 4 000000000000b8f8 hearth
+
+# Stained glass (Manolia Cathedral)
+tile 184aac5c8292ac8f 4 0001010100000101 stainedglass
+tile 3824e54a0bd1c15a 4 e0f0c04000000000 stainedglass
+tile 3db60ffaef68401d 4 0000000000008080 stainedglass
+tile 4cb8843abe986944 4 0008000000000000 stainedglass
+tile 5220b01ed7f93a7d 4 0000100000000000 stainedglass
+tile 6829fe6ae8cf9256 4 0010000000000000 stainedglass
+tile 7dc72cdc762b2eda 4 8080808000000000 stainedglass
+tile 8405fdd6d2f7b0fd 4 0101010100000000 stainedglass
+tile bd7d27418b31b8c3 4 8080000000000000 stainedglass
+tile ce3780e59bc22e8f 4 47fffff9e79ef000 stainedglass
+tile d2e795802c374050 4 0000000101000000 stainedglass
+tile d62deb528362c53a 4 0000808000800080 stainedglass
+tile e00e8c6049743f75 4 0000000000000008 stainedglass
+tile e1dc76cf1897ec3c 4 0000080000000000 stainedglass
+
+# White windows (Manolia Cathedral)
+tile 2437968c77d04cab 4 28202020383f0500 nave loc=c8
+tile 2437968c77d04cab 4 2929292929290100 nave loc=81
+tile 294284a9000ed043 4 2929292929292929 nave loc=81
+tile 294284a9000ed043 4 2929292929292929 nave loc=c8
+tile 2ba441953e29293b 4 0000000000949494 nave loc=81
+tile 2ba441953e29293b 4 0000000000949494 nave loc=c8
+tile 3824e54a0bd1c15a 4 e8f8f8f8e0000000 nave loc=c8
+tile 843d46ca58dda045 4 0006161616161616 nave loc=c8
+tile a8db23669f710a2b 4 1606060600000000 nave loc=c8
+tile b15afee911abec0d 4 1616161410061616 nave loc=c8
+tile bc11318d59094015 4 0000000000292929 nave loc=81
+tile bc11318d59094015 4 0000000000292929 nave loc=c8
+tile be01f71a0aa8f703 4 9494949494949494 nave loc=81
+tile be01f71a0aa8f703 4 9494949494949494 nave loc=c8
+tile bfb7636a7f1e01a0 4 140404041cf88000 nave loc=c8
+tile bfb7636a7f1e01a0 4 9494949494908000 nave loc=81
+tile c1fb9585af450dc3 4 1616161616161616 nave loc=c8
+tile ce3780e59bc22e8f 4 ffffffffffffe000 nave loc=c8
+
+# Wall candles (Manolia Cathedral)
+tile 8f8ced43575ed923 4 00000000182c3c18 candle loc=82
+tile 8f8ced43575ed923 4 00000000182c3c18 candle loc=83

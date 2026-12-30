@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 287 tags shipped, twenty areas complete.
-**Next: the Northern Ruins, the last of the Present, then the Middle Ages.**
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 379 tags shipped, twenty-five areas complete, the whole Present among them.
+**Next, in the Middle Ages: Zenan Bridge (0x085-0x087), Dorino (0x088-0x08B), Denadoro Mountains (0x08E-0x097), Porre (0x098-0x09D).**
 
 ## Rules
 
@@ -64,6 +64,19 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   bright sky and its glint on the water at West Cape, the shaft of light in the shrine (the game already paints it), the
   torches' baskets, and the save point in the forest, like the sparkles before it. The shrine was only seen as the capture save
   has it, not at other points of the story.
+- **Northern Ruins, 44 more tags:** blue torches and braziers, a kind of their own, `blueflame`. The torches share their tiles with
+  the castle's warm ones, only in other colours, and were lit orange before. A later line wins over an earlier one for the same texel, so
+  these lines come after `flame` and hold in the ruins' seven rooms only (`LOCS` in `tag.py`). Left untagged on purpose: the
+  pale light painted on the pillars under the torches, chests.
+- **Truce Canyon and Guardia Forest (Middle Ages), no tags:** outdoors in daylight. The canyon's time gate waits for the effects pass.
+- **Truce (Middle Ages), 14 more tags:** the small windows as `sunwindow`, and the fireplaces as `hearth`, a softer `flame`. The other
+  Middle Ages villages are likely built from the same tiles. Left untagged on purpose: the cooking fire and its pot, the
+  flowers on the counters, clocks.
+- **Manolia Cathedral, 34 more tags:** wall candles (`candle`), white windows (`nave`) and the stained glass. A layer of light lies
+  over windows and candles, and its tiles come again in the shafts painted below, so only the tiles not found below a window
+  are tagged (`NOSHAFT` in `tag.py`). The candles' tile is used twice, one above the other, so each candle also lights a few
+  texels just above its flame. Fiona's Shrine's window tile is used here too; it is now tied to 0x039. Left untagged on purpose:
+  the green sparkles, the organ. 0x083's top end was not seen: the PC build crashes when started there (`83 22 6`, `83 22 25`).
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -93,6 +106,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `bash $W/cap.sh "1d 13 10"` | Captures the room: `run/c1d_13_10/light_captures/*.elc` |
 | `python3 $W/elc.py` | Lists the captures |
 | `python3 $W/elc.py OUT.png COLS MUL NAME[@x,y,w,h[,shot]]...` | Shows captures or crops enlarged, to find box coordinates |
+| `python3 $W/crop.py OUT.png COLS MUL NAME@x,y,w,h[,shot]...` | The same crops, but reads only the captures named: much faster |
 | `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 10 s for 60 captures |
 | `python3 $W/marked.py OUT.png COLS MUL NAME[@x,y,w,h]...` | The overlay of the shipped tags for the captures named only. Under a second |
 | `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
@@ -129,7 +143,8 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 - **Story-gated rooms** load black or play a scene. Crono's ground floor (0x001) has to be played into from a save state:
   `python3 $W/play.py "c1st|9||x3.state|6000:2000|EGG_WIN=640|lighttools=capture"`. `EGG_AUTOKEYS` entries are
   `ms:KEY:held ms`; `ms:SAVESTATE:100` with `EGG_STATE_SAVE_TO=name.state` makes a new state.
-- **At most four games at once.** With eight the timed keys are missed.
+- **At most four games at once.** With eight the timed keys are missed, and so they are when `tag.py` runs beside them. The first two rooms
+  of `ba.sh` sometimes miss them anyway (the picture shows the load menu): run those again, not first.
 - **Names in `run/` that start with `c` are captures.** `tag.py` reads all of them, and `lights_def.py` needs every one it
   names. Also keep `app0`, `a` (the link to the ROM) and `*.state`. The rest of `run/` can go at any time.
 - **After pulling a new `egg-of-time.patch`:** back up your own edits in `../egg-of-time` before moving it to the new patch, then
@@ -159,12 +174,16 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | West Cape, Present | 0x03F | **Complete** (outdoors, without lights) |
 | Sun Shrine, Present | 0x040 | **Complete** |
 | Fiona's Forest, Present | 0x053 | **Complete** (outdoors, without lights) |
+| Northern Ruins, Present | 0x041-0x046, 0x049 | **Complete** |
+| Truce Canyon, Middle Ages | 0x070-0x071 | **Complete** (outdoors, without lights; the time gate is for the effects pass) |
+| Truce, Middle Ages | 0x072-0x076 | **Complete** |
+| Guardia Forest, Middle Ages | 0x077 | **Complete** (outdoors, without lights) |
+| Manolia Cathedral, Middle Ages | 0x081-0x084, 0x0C6-0x0CB | **Complete** (0x083's top end not seen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Present: Northern Ruins.
-   - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,
+   - Middle Ages: Zenan Bridge, Dorino, Denadoro Mountains, Porre,
      Cursed Woods, Fiona's Villa, Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
    - Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
    - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
