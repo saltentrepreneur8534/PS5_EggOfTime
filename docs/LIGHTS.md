@@ -5,6 +5,9 @@ window or screen; nothing is guessed from brightness, so a yellow pie never glow
 the same with xBRZ 4x and with an HD pack, as tiles are known by the hash of their native bytes (the key `hd_pack.bin`
 uses). `lights.txt` holds hashes, texel masks and settings, no game data.
 
+The game comes with a `lights.txt` beside `eboot.bin` (`ps5/lights.txt` in the source). Your own,
+`/data/eggoftime/mods/lights/lights.txt`, is read after it: its tags add to the shipped ones and win where both name a tile.
+
 ## Tagging lights
 
 1. On the PS5: **System Settings → Picture → HD-2D Lighting** on, then **Light tools → Capture rooms**.

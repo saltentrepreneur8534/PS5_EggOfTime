@@ -1,0 +1,71 @@
+# Egg of Time light map. Tagged from room captures; format: docs/LIGHTS.md
+
+# Torches (Norstein Bekkler's tent, 1b2)
+tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
+tile 0a7b80271db81f16 4 000000070f1f3f3f flame
+tile 0ba4754282698117 4 c060f0f0f8f0e000 flame
+tile 11d8efebe824fe50 4 f0b0808080200000 flame
+tile 282ebab724bf6830 4 3f3f3f3f3f3f7f7f flame
+tile 2a4cb791ea179e4c 4 000000070f0f1f1f flame
+tile 34adeb90a3c8ddf1 4 0100000008181810 flame
+tile 41f3fc04547a303c 4 3f3f7f7f7f7e7e7f flame
+tile 45bfde03491b3021 4 fefcfc7830000000 flame
+tile 501f0a74e58900e3 4 000000e0f0f0f8f8 flame
+tile 5926988c95921bb4 4 000000070f1f3f3f flame
+tile 5a1a7c88b0df57e4 4 0000000205010101 flame
+tile 5afd4c284d9d3d6e 4 f8f8f8f8f8f8f8f0 flame
+tile 617ebc743638895d 4 000000e0f0f0f8f8 flame
+tile 65646b8923362a2d 4 7f7f3f3f1f070700 flame
+tile 67ed453eed043058 4 3c3e3c34100b0701 flame
+tile 6dfa5a8bd4bf511c 4 3078382000c08000 flame
+tile 73be0b52a62ceb67 4 000000f0f8fcfcfc flame
+tile 76b3a51d6a56ebe2 4 00000040a0808080 flame
+tile 818a01deeeb85b9b 4 1f3f3f1f1f0f0301 flame
+tile 845a5db54a5b3e16 4 8000002030383838 flame
+tile 98aebdcdef73fc1d 4 0000000301180800 flame
+tile 9d091226d0929118 4 f0f8f8f0c0c08000 flame
+tile a13b5083c706ba6e 4 f8fcfcf8f8707070 flame
+tile a5145d3dec60575e 4 000000070f1f1f3f flame
+tile ab83348a0fde8df7 4 fcfcf8f87878f0fa flame
+tile ae7edbee56b8cea4 4 3f3f1f0f07070000 flame
+tile c024f867c6a34b4b 4 000000e0f0f0f8f8 flame
+tile c57d4ee6c6daf209 4 f8f8f0f0e0c080c0 flame
+tile d49499ad8ab655ed 4 3f3f1e1e0f1f1f1c flame
+
+# Curtained windows (Truce houses)
+tile 2aad0addf4ae02cf 4 404a5cfefedefefe sunwindow
+tile 40dc23dd53615e2f 4 00040100006c7bfd sunwindow
+tile 5553dc51fb9eb8e4 4 04047cfcfcf8f8f8 sunwindow
+tile 5b8011c4ae2cae6b 4 7f7f02007e000000 sunwindow
+tile 6e5aa15b301a80e4 4 7f0f7f7f7f7f7f7f sunwindow
+tile 6e7adb36f435e942 4 fe3636eee5f8f8f8 sunwindow
+tile 7557ba3f311bad0e 4 f8f8f8f8f8f8f8d0 sunwindow
+tile 7b861607f9667b2d 4 0000000000000078 sunwindow
+tile bb019e4704ee1520 4 40408000c8000000 sunwindow
+tile bbe15f4e8b3e9857 4 007f7ffeff7f7f7f sunwindow
+tile f0ad51ffe171d38c 4 7f7e7e7fffffffff sunwindow
+
+# Wall lamps (Truce houses)
+tile 1e13c7ae727d8ad9 4 0000010302030100 lamp
+tile 37ac53ba918b8ae7 4 f0f0f06000000000 lamp
+tile 7ee3ddca73c14192 4 000080c040c08000 lamp
+tile a06b91164d4bf1bd 4 00000000000060f0 lamp
+
+# Kitchen and plain windows (Truce houses)
+tile 0767904d513f2248 4 ff40ffffffffffff sunwindow
+tile 12f224a7f2d8bbc5 4 5f5f5f5f007f0000 sunwindow
+tile 1a35c2de37f8c639 4 ffffffffff000000 sunwindow
+tile 289de687707232b0 4 3f3f1f071f1f3f3f sunwindow
+tile 34efafc469a90fa6 4 3f3f3f3f1f000000 sunwindow
+tile 40f802ffb7e2f5dd 4 ffffffffffffffff sunwindow
+tile 5b9e41e7bc7f88f2 4 7f401f1f3f3f3f3f sunwindow
+tile 6da17c3e72b3859b 4 7f7f7f7f7f7f7f7f sunwindow
+tile 9d8f9bda30a7e4a9 4 fefefefefefefee4 sunwindow
+tile a91b74afb62b5d68 4 fefefefefefefefe sunwindow
+tile cc758c4e4967d551 4 fefefefe00fe0000 sunwindow
+tile ddd90bf0ab5b39e3 4 fcfcfcfcf8000000 sunwindow
+tile df261dec2ce10c00 4 0000002f5f5f7f3f sunwindow
+tile e7ecef5564986c06 4 000024042068fcfe sunwindow
+tile ea9397d1baa231b0 4 fcfcf8f0fcfcfcfc sunwindow
+tile f41a5c8ee1ed11c9 4 fe40fcfcfcfcfcfc sunwindow
+tile fa187dbbcd141beb 4 7f7f7f7f7f7f7f0e sunwindow

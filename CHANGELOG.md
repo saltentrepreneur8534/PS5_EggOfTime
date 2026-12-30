@@ -5,7 +5,7 @@ All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this fi
 ## [Unreleased]
 
 ### HD-2D light map
-- **Tagged lights (`ps5/src/ps5_lightmap.{h,c}`, `docs/LIGHTS.md`):** `lights.txt` names the texels of native tiles that give off light (flame, lamp, lit window, sun window, neon, magic, or your own kinds), by tile hash, so it works with xBRZ 4x and HD packs alike. No lights are tagged yet: rooms look as they did, but for the fixes below, until a `lights.txt` is added.
+- **Tagged lights (`ps5/src/ps5_lightmap.{h,c}`, `docs/LIGHTS.md`):** `lights.txt` names the texels of native tiles that give off light (flame, lamp, lit window, sun window, neon, magic, or your own kinds), by tile hash, so it works with xBRZ 4x and HD packs alike. `ps5/lights.txt` ships beside `eboot.bin`, from source builds and both Builder Kits; it covers Norstein Bekkler's tent and the houses of Truce so far. Other rooms look as they did, but for the fixes below.
 - **Light that falls on the scene (`hd2d_composite.frag`):** tagged lights light the floor, walls and characters around them, flicker, darken the room between them, and turn the BG relief toward them; sun windows cast a slanted shaft.
 - **Light tools (System Settings → Picture):** `Show lights` shows what counts as light; `Capture rooms` saves rooms for `ps5/tools/light_tagger.html`, an offline page for tagging them.
 

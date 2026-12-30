@@ -474,6 +474,8 @@ def main(argv: list[str]) -> int:
         if src_asset.is_file():
             shutil.copy2(src_asset, app / "sce_sys" / asset)
 
+    shutil.copy2(kit / "ps5" / "lights.txt", app / "lights.txt")
+
     shutil.copy2(llvm_pie, kit / "build" / "last-title.elf")
     shutil.copy2(rom_path, app / "rom" / "CT.nds")
     mods_src = kit / "res" / "mods"
