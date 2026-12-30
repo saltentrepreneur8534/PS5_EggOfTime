@@ -78,10 +78,20 @@ index 4f538ec..9e007f8 100644
                  }
              }
 diff --git a/runtime/discord_presence.c b/runtime/discord_presence.c
-index ce14dd4..ed8410b 100644
+index ce14dd4..d8e2ef1 100644
 --- a/runtime/discord_presence.c
 +++ b/runtime/discord_presence.c
-@@ -86,6 +86,11 @@ static int64_t posted_start;      /* the play's start, Unix seconds */
+@@ -35,6 +35,9 @@ static unsigned process_id(void) { return (unsigned)getpid(); }
+ #include "display.h"
+ #include "gfx_rom.h"
+ #include "rt.h"
++#ifdef EGG_PS5
++#include "ps5_lightmap.h"
++#endif
+ #include "steam_text.h"
+ #include "ui_text.h"
+ 
+@@ -86,6 +89,11 @@ static int64_t posted_start;      /* the play's start, Unix seconds */
  static int posted_on, posted_new; /* lock held */
  static int game_on = -1;          /* game thread: the setting as last seen */
  static uint32_t last_key, last_time;
@@ -93,7 +103,7 @@ index ce14dd4..ed8410b 100644
  
  static uint32_t le32(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
  
-@@ -375,6 +380,44 @@ static int SDLCALL worker(void *unused) {
+@@ -375,6 +383,45 @@ static int SDLCALL worker(void *unused) {
  
  /* ---- the game thread ---- */
  
@@ -117,6 +127,7 @@ index ce14dd4..ed8410b 100644
 +}
 +
 +void dp_ps5_update_era(void) {
++    lm_set_location((int)rt_r16(LOCATION));
 +    if (!ps5_era_table_tried) {
 +        ps5_era_table_tried = 1;
 +        ps5_era_table_ok = read_table_into(ps5_era_table);
@@ -151,22 +162,23 @@ index a9a2ec2..13daeff 100644
 +int dp_ps5_era(void);
 +#endif
 diff --git a/runtime/display.c b/runtime/display.c
-index 9372515..5fe1b98 100644
+index 9372515..b98d644 100644
 --- a/runtime/display.c
 +++ b/runtime/display.c
-@@ -45,6 +45,11 @@
+@@ -45,6 +45,12 @@
  #include "steam_edges.h"
  #include "steam_presence.h"
  #include "shader.h"
 +#ifdef EGG_PS5
 +#include "ps5_xbrz.h"
 +#include "ps5_hd2d.h"
++#include "ps5_lightmap.h"
 +#include "discord_presence.h"
 +#endif
  #include "single_screen.h"
  #include "system_menu.h"
  #include "ui_font.h"
-@@ -76,7 +81,11 @@ enum { LAYOUT_TOP, LAYOUT_STACKED, LAYOUT_SIDE, LAYOUT_PORTRAIT, LAYOUT_COUNT };
+@@ -76,7 +82,11 @@ enum { LAYOUT_TOP, LAYOUT_STACKED, LAYOUT_SIDE, LAYOUT_PORTRAIT, LAYOUT_COUNT };
  #define LAYOUT_CHOICES LAYOUT_PORTRAIT /* Portrait turns a phone upright: Android's alone */
  #endif
  enum { WINDOW_WINDOWED, WINDOW_BORDERLESS, WINDOW_FULLSCREEN };
@@ -178,7 +190,7 @@ index 9372515..5fe1b98 100644
  enum { ASPECT_ORIGINAL, ASPECT_5_3, ASPECT_16_9 };
  static const char *const layout_names[LAYOUT_COUNT] = {"top", "stacked", "side", "portrait"};
  static const char *const layout_labels[LAYOUT_COUNT] = {"Top screen only", "Screens stacked", "Screens side by side", "Portrait"};
-@@ -116,13 +125,27 @@ static const char *const second_labels[] = {"Auto", "Bottom screen", "Game (TV)"
+@@ -116,13 +126,29 @@ static const char *const second_labels[] = {"Auto", "Bottom screen", "Game (TV)"
  #endif
  static const char *const yesno_names[] = {"no", "yes"};
  static const char *const yesno_labels[] = {"No", "Yes"};
@@ -204,11 +216,13 @@ index 9372515..5fe1b98 100644
 +static const char *const hd2d_lvl_labels[] = {"Off", "Low", "Medium", "High"};
 +static const char *const hd2d_era_names[] = {"off", "subtle", "rich"};
 +static const char *const hd2d_era_labels[] = {"Off", "Subtle", "Rich"};
++static const char *const light_tools_names[] = {"off", "show", "capture"}; /* LM_TOOLS_* */
++static const char *const light_tools_labels[] = {"Off", "Show lights", "Capture rooms"};
 +#endif
  static const char *const language_names[] = {"english", "french"};
  static const char *const language_labels[] = {"English", "Fran\xC3\xA7" "ais"}; /* each in its own language */
  static const char *const language_jp_names[] = {"japanese", "english"};
-@@ -167,10 +190,17 @@ static Setting settings[SET_COUNT] = {
+@@ -167,10 +193,17 @@ static Setting settings[SET_COUNT] = {
  #else
      [SET_SECOND] = {"secondscreen", "Second screen window", 2, 0, onoff_names, onoff_labels},
  #endif
@@ -226,7 +240,7 @@ index 9372515..5fe1b98 100644
      /* Zoomed out, the text boxes and the battle HUD: zoomed out too, or at their original size (draw_ui). */
      [SET_ZOOM_UI] = {"zoomtext", "Zoomed out text", 2, 0, zoom_ui_names, zoom_ui_labels},
      /* Widescreen in rooms narrower than the view: No leaves the room as it is, black beside it (video.c). */
-@@ -189,9 +219,20 @@ static Setting settings[SET_COUNT] = {
+@@ -189,9 +222,21 @@ static Setting settings[SET_COUNT] = {
  #else
      [SET_FRAMESKIP] = {"frameskip", "Frame skip", 5, 0, frameskip_names, frameskip_labels},
  #endif
@@ -244,11 +258,12 @@ index 9372515..5fe1b98 100644
 +    [SET_HD2D_RELIEF] = {"hdrelief", "BG surface relief", 4, 1, hd2d_lvl_names, hd2d_lvl_labels},
 +    [SET_HD2D_TILT] = {"hdtilt", "Tilt-shift depth", 4, 1, hd2d_lvl_names, hd2d_lvl_labels},
 +    [SET_HD2D_ERA] = {"hdera", "Era color grade", 3, 1, hd2d_era_names, hd2d_era_labels},
++    [SET_LIGHT_TOOLS] = {"lighttools", "Light tools", 3, LM_TOOLS_OFF, light_tools_names, light_tools_labels},
 +#endif
      [SET_MODS] = {"mods", "Mods", 2, 1, onoff_names, onoff_labels}, /* replacement cutscenes and music (movie.c, music.c) */
      /* The letters of a font file in mods/graphics/fonts: 100% fits the font's line (gfx_font.c). */
      [SET_FONT_BIG] = {"fontbig", "Big font size", 24, 0, font_size_names, font_size_labels},
-@@ -250,6 +291,10 @@ typedef struct View {
+@@ -250,6 +295,10 @@ typedef struct View {
      SDL_Rect hd_rect[7];    /* the part of hd_tex last drawn (native pixels); the rest is transparent */
      SDL_Texture *lcd_mask;  /* LCD filter: one pixel's grid at lcd_mask_n */
      int lcd_mask_n;
@@ -259,20 +274,23 @@ index 9372515..5fe1b98 100644
  } View;
  
  static View primary, secondary; /* secondary.win: NULL while Second screen window is off */
-@@ -290,6 +335,12 @@ static uint32_t *hd_px;                               /* a screen being drawn fr
+@@ -290,6 +339,15 @@ static uint32_t *hd_px;                               /* a screen being drawn fr
  static const VideoHdFrame *hd_frame;                   /* the sources of the screens being uploaded */
  static uint8_t gamma_lut[256];
  static int gamma_lut_for = -1;                         /* the Color value gamma_lut was built for */
 +#ifdef EGG_PS5
 +static uint32_t hd2d_mask_px[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
-+static int hd2d_mask_w, hd2d_mask_h, hd2d_mask_valid;
++static uint32_t hd2d_party_px[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], hd2d_atlas[LM_W * LM_ATLAS_H];
++static int hd2d_mask_w, hd2d_mask_h, hd2d_mask_valid, hd2d_party_on;
++static float hd2d_ambient = 1.0f;
++_Static_assert(LM_W == VIDEO_LINE_MAX && LM_H == VIDEO_ROWS_MAX, "the light map's sizes are the renderer's");
 +static float hd2d_era_cur[9] = {1,1,1, 1,1,1, 1,1,1};
 +static float hd2d_tilt_cur;
 +#endif
  static char ini_path[1024];
  static char capture_path[1024]; /* save the next presented window here (bring-up aid) */
  /* The message box (display_message): drawn into message_px with the runtime's pixel font, which has the menu's
-@@ -404,6 +455,11 @@ static void draw_code_hint(void) {
+@@ -404,6 +462,11 @@ static void draw_code_hint(void) {
      SDL_RenderTexture(ren, tex, &(SDL_FRect){0, 0, (float)w, (float)h}, &(SDL_FRect){4 * k, wh - (h + 4) * k, w * k, h * k});
  }
  
@@ -284,7 +302,7 @@ index 9372515..5fe1b98 100644
  void display_popup(const uint32_t *image, int size, const char *line1, const char *line2, unsigned ms) {
      enum { PAD = 6, GAP = 6 };
      size = image ? SDL_min(size, POPUP_H - 2 * PAD) : 0;
-@@ -414,12 +470,23 @@ void display_popup(const uint32_t *image, int size, const char *line1, const cha
+@@ -414,12 +477,23 @@ void display_popup(const uint32_t *image, int size, const char *line1, const cha
      for (char *t = a; ui_text_width(t) > tw;) t[strlen(t) - 1] = 0; /* cut to the widest popup */
      for (char *t = b; ui_text_width(t) > tw;) t[strlen(t) - 1] = 0;
      popup_w = tx + SDL_max(ui_text_width(a), ui_text_width(b)) + PAD;
@@ -308,7 +326,7 @@ index 9372515..5fe1b98 100644
      for (int y = 0; y < size; y++) {
          for (int x = 0; x < size; x++) {
              uint32_t c = image[y * size + x], *d = &popup_px[(PAD + 1 + y) * popup_w + PAD + x], al = c >> 24, out = 0;
-@@ -470,9 +537,18 @@ static int lookup(const char *const *names, int n, const char *v) {
+@@ -470,9 +544,18 @@ static int lookup(const char *const *names, int n, const char *v) {
  static int framerate_read; /* the ini has a Framerate (else the first start's: display_init) */
  #endif
  
@@ -327,7 +345,7 @@ index 9372515..5fe1b98 100644
  #endif
      FILE *f = fopen(ini_path, "r");
      if (!f) return;
-@@ -488,6 +564,9 @@ static void load_settings(void) {
+@@ -488,6 +571,9 @@ static void load_settings(void) {
          if (!strcmp(key, "shader")) snprintf(saved_shader, sizeof saved_shader, "%s", val);
          if (!strcmp(key, "steamlang")) snprintf(saved_steam_lang, sizeof saved_steam_lang, "%s", val);
          if (!strcmp(key, "steampath")) snprintf(steam_path, sizeof steam_path, "%s", val);
@@ -337,7 +355,7 @@ index 9372515..5fe1b98 100644
          if (!strcmp(key, "swap")) swapped = val[0] == '1';
          else if (!strcmp(key, "secondplace")) {
              SDL_Rect r;
-@@ -504,12 +583,29 @@ static void load_settings(void) {
+@@ -504,12 +590,29 @@ static void load_settings(void) {
      }
      fclose(f);
      if (SETTING(SET_LAYOUT) >= LAYOUT_CHOICES) SETTING(SET_LAYOUT) = LAYOUT_STACKED; /* Portrait off Android */
@@ -367,7 +385,7 @@ index 9372515..5fe1b98 100644
      fprintf(f, "swap = %d\n", swapped);
      if (second_rect.w) fprintf(f, "secondplace = %d, %d, %d, %d\n", second_rect.x, second_rect.y, second_rect.w, second_rect.h);
      if (steam_path[0]) fprintf(f, "steampath = %s\n", steam_path);
-@@ -657,13 +753,22 @@ static int menu_rect(const View *v, SDL_FRect *r) {
+@@ -657,13 +760,22 @@ static int menu_rect(const View *v, SDL_FRect *r) {
      return r->h > 0;
  }
  
@@ -391,7 +409,7 @@ index 9372515..5fe1b98 100644
      if (view_layout(v) == LAYOUT_PORTRAIT) { /* at the top: the pad below */
          SDL_FRect r = fit_portrait((float)ww, (float)wh, integer);
          return (SDL_FRect){r.x + a.x, r.y + a.y, r.w, r.h};
-@@ -782,7 +887,21 @@ static const uint32_t *color_corrected(const uint32_t *px, int w, int h) {
+@@ -782,7 +894,21 @@ static const uint32_t *color_corrected(const uint32_t *px, int w, int h) {
      int v = SETTING(SET_COLOR);
      if (!v) return px;
      if (gamma_lut_for != v) {
@@ -414,7 +432,7 @@ index 9372515..5fe1b98 100644
          gamma_lut_for = v;
      }
      for (int i = 0; i < w * h; i++) {
-@@ -939,6 +1058,44 @@ static inline uint32_t premultiplied(uint32_t c, uint32_t a) {
+@@ -939,6 +1065,44 @@ static inline uint32_t premultiplied(uint32_t c, uint32_t a) {
      return out;
  }
  
@@ -459,7 +477,7 @@ index 9372515..5fe1b98 100644
  static void compose_rows(const HdJob *j) {
      int w = j->w, k = j->k, ow = (j->x1 - j->x0) * k;
      uint8_t at[SCALE_MAX + 1][RES_MAX]; /* by HD scale: the HD texel under each of a pixel's k columns */
-@@ -958,27 +1115,77 @@ static void compose_rows(const HdJob *j) {
+@@ -958,27 +1122,77 @@ static void compose_rows(const HdJob *j) {
              }
              int es = t->scale, n = 8 * es, tx = (r->tile >> 5) & 7, ty = (r->tile >> 2) & 7;
              int hflip = (r->tile >> 1) & 1, vflip = r->tile & 1;
@@ -542,7 +560,7 @@ index 9372515..5fe1b98 100644
                                                                 : hd_mix(a, r->weight, add, j->lut);
                      }
                  }
-@@ -1136,12 +1343,26 @@ static void upload(View *v, int tex, const uint32_t *px, int shown) {
+@@ -1136,12 +1350,26 @@ static void upload(View *v, int tex, const uint32_t *px, int shown) {
          px = clear;
      }
      SDL_UpdateTexture(v->native[tex], &(SDL_Rect){0, 0, w, h}, px, w * 4);
@@ -570,7 +588,7 @@ index 9372515..5fe1b98 100644
  }
  
  /* LCD (DS) filter: the DS screen's pixel grid, after Gigaherz's lcd3x shader (public domain): within each
-@@ -1220,7 +1441,12 @@ static int draw_shaded(const SDL_FRect *shown, const int *screens, int nshown, i
+@@ -1220,7 +1448,12 @@ static int draw_shaded(const SDL_FRect *shown, const int *screens, int nshown, i
  
  /* Draws part s (native pixels) of screen `tex` at d: the screen, then its HD art over it. */
  static void draw_tex(const View *v, int tex, SDL_FRect s, SDL_FRect d) {
@@ -584,7 +602,7 @@ index 9372515..5fe1b98 100644
      SDL_RenderTexture(v->ren, k > 1 ? v->smooth[tex] : v->native[tex], &(SDL_FRect){s.x * k, s.y * k, s.w * k, s.h * k}, &d);
      if (hk) SDL_RenderTexture(v->ren, v->hd_tex[tex], &(SDL_FRect){s.x * hk, s.y * hk, s.w * hk, s.h * hk}, &d);
  }
-@@ -1253,6 +1479,133 @@ static void draw_battle_ui(const View *v, int x, int y, int n, int cw, int ch) {
+@@ -1253,6 +1486,138 @@ static void draw_battle_ui(const View *v, int x, int y, int n, int cw, int ch) {
      draw_tex(v, 6, (SDL_FRect){0, 0, (float)bui_w, (float)bui_h}, (SDL_FRect){(float)x * n, (float)y * n, (float)cw * n, (float)ch * n});
  }
  
@@ -639,6 +657,11 @@ index 9372515..5fe1b98 100644
 +    p->bloom_knee = 0.24f;
 +    p->bloom_intensity = bloom_i[b_lv];
 +    p->sobel_strength = relief_s[r_lv];
++    static const float light_s[4] = {0.0f, 0.70f, 0.95f, 1.20f};
++    static const float dim_s[4] = {0.0f, 0.60f, 0.85f, 1.0f};
++    p->light_strength = light_s[b_lv];
++    p->ambient = 1.0f - (1.0f - hd2d_ambient) * dim_s[b_lv];
++    p->show_lights = SETTING(SET_LIGHT_TOOLS) == LM_TOOLS_SHOW;
 +
 +    int art_k = v->hd_k[2] > 1 ? v->hd_k[2]
 +              : (eff_filter == FILTER_XBRZ || eff_filter == FILTER_SMOOTH) ? SMOOTH_SCALE : 1;
@@ -718,7 +741,7 @@ index 9372515..5fe1b98 100644
  /* Draws the view's shown screens into its internal target, then the target into its window (through the shader
   * if one is chosen: then the target is the native size). */
  static void draw_screens(View *v) {
-@@ -1267,6 +1620,14 @@ static void draw_screens(View *v) {
+@@ -1267,6 +1632,14 @@ static void draw_screens(View *v) {
      SDL_SetRenderTarget(ren, internal);
      SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
      SDL_RenderClear(ren);
@@ -733,7 +756,7 @@ index 9372515..5fe1b98 100644
      SDL_FRect shown[2];
      int screens[2], nshown = 0;
      for (int screen = 0; screen < 2; screen++) {
-@@ -1279,12 +1640,18 @@ static void draw_screens(View *v) {
+@@ -1279,12 +1652,18 @@ static void draw_screens(View *v) {
              draw_tex(v, tex, (SDL_FRect){0, 0, (float)w, (float)h}, r);
              screens[nshown] = screen;
              shown[nshown++] = r;
@@ -753,7 +776,7 @@ index 9372515..5fe1b98 100644
          screens[nshown] = screen;
          shown[nshown++] = (SDL_FRect){(float)x * n, (float)y * n, vw * n, vh * n};
          if (still_on && !still_over) { /* what holds still on screen (the prison bridge's sky): under the slid picture, not slid */
-@@ -1303,17 +1670,55 @@ static void draw_screens(View *v) {
+@@ -1303,17 +1682,55 @@ static void draw_screens(View *v) {
              float cx = sx - still_x, cy = gy + hidden - still_y;
              draw_tex(v, 4, (SDL_FRect){cx, cy, vw, vh}, (SDL_FRect){(float)x * n, (float)y * n, vw * n, vh * n});
          }
@@ -818,7 +841,7 @@ index 9372515..5fe1b98 100644
      SDL_FRect m;
      if (tm_on && v == &primary && menu_rect(v, &m)) /* System Settings by touch: over everything, the window wide */
          draw_tex(v, 6, (SDL_FRect){0, 0, (float)bui_w, (float)bui_h}, m);
-@@ -1364,6 +1769,8 @@ void display_steam_pick(void) {
+@@ -1364,6 +1781,8 @@ void display_steam_pick(void) {
      pick_open = 1;
  #ifdef __ANDROID__
      android_pick_folder();
@@ -827,14 +850,14 @@ index 9372515..5fe1b98 100644
  #else
      SDL_ShowOpenFolderDialog(steam_folder_chosen, NULL, primary.win, steam_path[0] ? steam_path : NULL, false);
  #endif
-@@ -1410,6 +1817,16 @@ static int create_textures(View *v, int count) {
+@@ -1410,6 +1829,16 @@ static int create_textures(View *v, int count) {
          SDL_SetTextureBlendMode(v->native[i], SDL_BLENDMODE_BLEND);
          SDL_SetTextureBlendMode(v->smooth[i], SDL_BLENDMODE_BLEND);
      }
 +#ifdef EGG_PS5
 +    if (v == &primary) {
 +        v->hd2d_mask_tex = SDL_CreateTexture(v->ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING,
-+                                             VIDEO_LINE_MAX, VIDEO_ROWS_MAX);
++                                             LM_W, LM_ATLAS_H);
 +        if (v->hd2d_mask_tex) {
 +            SDL_SetTextureScaleMode(v->hd2d_mask_tex, SDL_SCALEMODE_LINEAR);
 +            SDL_SetTextureBlendMode(v->hd2d_mask_tex, SDL_BLENDMODE_NONE);
@@ -844,7 +867,7 @@ index 9372515..5fe1b98 100644
      return 1;
  }
  
-@@ -1523,6 +1940,13 @@ int display_init(void) {
+@@ -1523,6 +1952,13 @@ int display_init(void) {
              if (fps_values[i] == fps) SETTING(SET_FRAMERATE) = i;
          rt_log("display: screen up to %d Hz, framerate %d", hz, fps);
      }
@@ -858,7 +881,7 @@ index 9372515..5fe1b98 100644
  #endif
      se_init(steam_path); /* the Steam copy: the menu lists its settings */
      list_steam_languages();
-@@ -1606,9 +2030,16 @@ static void battle_ui_frame(const uint32_t *bottom) {
+@@ -1606,9 +2042,16 @@ static void battle_ui_frame(const uint32_t *bottom) {
  static void submit_second(const uint32_t *bottom) {
      static uint32_t *hd_out;
      static size_t hd_have;
@@ -876,7 +899,7 @@ index 9372515..5fe1b98 100644
          scale2x(px, w, h, scale2x_tmp);
          scale2x(scale2x_tmp, w * 2, h * 2, scaled);
          base = scaled, w *= SMOOTH_SCALE, h *= SMOOTH_SCALE;
-@@ -1627,7 +2058,11 @@ static void submit_second(const uint32_t *bottom) {
+@@ -1627,7 +2070,11 @@ static void submit_second(const uint32_t *bottom) {
          }
      }
      /* Sharp and LCD: the Internal resolution, Auto for this display's own size (internal_scale) */
@@ -888,34 +911,46 @@ index 9372515..5fe1b98 100644
      second_display_submit(base, w, h, enlarge, hd, k, part, filter == FILTER_LCD);
      reupload_second = 0;
  }
-@@ -1655,6 +2090,9 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
+@@ -1655,6 +2102,10 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
      video_set_bottom_shown(bottom_seen);
      video_set_camera_smoothing(asked_guard != 0);
      video_set_ui_edges(ui_tall());
 +#ifdef EGG_PS5
 +    video_ps5_set_hd2d_mask(SETTING(SET_HD2D) != HD2D_OFF);
++    lm_poll(rt_install_dir(), rt_data_dir(), SETTING(SET_HD2D) != HD2D_OFF ? SETTING(SET_LIGHT_TOOLS) : LM_TOOLS_OFF);
 +#endif
      main_w = width;
      main_h = height;
      ui_on = ui != NULL;
-@@ -1681,6 +2119,16 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
+@@ -1681,10 +2132,27 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
          if (party_on) upload(&primary, 3, party, shown[2]);
          if (still_on) upload(&primary, 4, still_over ? clouds_corrected(still, screens[2], width, height) : still, shown[2]);
          if (ui_on) upload(&primary, 5, ui, shown[2]);
 +#ifdef EGG_PS5
-+        if (SETTING(SET_HD2D) != HD2D_OFF && primary.hd2d_mask_tex &&
-+            video_ps5_copy_hd2d_mask(hd2d_mask_px, &hd2d_mask_w, &hd2d_mask_h)) {
-+            SDL_UpdateTexture(primary.hd2d_mask_tex, &(SDL_Rect){0, 0, hd2d_mask_w, hd2d_mask_h},
-+                              hd2d_mask_px, hd2d_mask_w * 4);
-+            hd2d_mask_valid = 1;
-+        } else {
-+            hd2d_mask_valid = 0;
-+        }
++        hd2d_mask_valid = SETTING(SET_HD2D) != HD2D_OFF && primary.hd2d_mask_tex &&
++                          video_ps5_copy_hd2d_mask(hd2d_mask_px, hd2d_party_px, &hd2d_party_on, &hd2d_mask_w, &hd2d_mask_h);
 +#endif
          battle_ui_frame(screens[1]);
          hd_frame = NULL;
          reupload = 0;
-@@ -1792,6 +2240,22 @@ int display_setting_shown(int id) {
+     }
++#ifdef EGG_PS5
++    /* Each time the picture is shown, not each game frame: the party's place in it goes with the slide, and lights
++     * flicker and fade by the clock. */
++    if (hd2d_mask_valid && hd2d_mask_w == width && hd2d_mask_h == height) {
++        lm_build_atlas(&(LmFrame){.mask = hd2d_mask_px, .party_mask = hd2d_party_on && party_on ? hd2d_party_px : NULL,
++                                  .px = screens[2], .party_px = party, .w = width, .h = height,
++                                  .party_dx = (int)SDL_lroundf(slide_x), .party_dy = (int)SDL_lroundf(slide_y),
++                                  .now_ns = SDL_GetTicksNS()}, hd2d_atlas, &hd2d_ambient);
++        SDL_UpdateTexture(primary.hd2d_mask_tex, NULL, hd2d_atlas, LM_W * 4);
++    } else {
++        hd2d_mask_valid = 0;
++    }
++#endif
+     SDL_Renderer *ren = primary.ren;
+     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+     SDL_RenderClear(ren);
+@@ -1792,6 +2260,24 @@ int display_setting_shown(int id) {
      case SET_DISCORD: return 0; /* no Discord app pipe to reach */
      case SET_WINDOW: return 0; /* always full screen (apply_window_mode) */
      case SET_SECOND: return 1; /* the activity's second display (EggActivity), no window of its own */
@@ -935,10 +970,12 @@ index 9372515..5fe1b98 100644
 +    case SET_HD2D_TILT:
 +    case SET_HD2D_ERA:
 +        return SETTING(SET_HD2D) == HD2D_CUSTOM;
++    case SET_LIGHT_TOOLS:
++        return SETTING(SET_HD2D) != HD2D_OFF;
  #endif
      case SET_LANGUAGE: return !RT_JAPAN;
      case SET_LANGUAGE_JP: return RT_JAPAN;
-@@ -1819,7 +2283,9 @@ int display_setting_shown(int id) {
+@@ -1819,7 +2305,9 @@ int display_setting_shown(int id) {
      case SET_MINIMAP: return minimap_allowed(&primary);
      case SET_MINIMAP_SIZE:
      case SET_MINIMAP_BG: return SETTING(SET_MINIMAP) && minimap_allowed(&primary);
@@ -948,7 +985,7 @@ index 9372515..5fe1b98 100644
      case SET_FONT_BIG: return SETTING(SET_MODS) && gfxfont_has_ttf(0);
      case SET_FONT_SMALL: return SETTING(SET_MODS) && gfxfont_has_ttf(1);
      case SET_RESOLUTION:
-@@ -1886,6 +2352,9 @@ void display_setting_set(int id, int v) {
+@@ -1886,6 +2374,9 @@ void display_setting_set(int id, int v) {
          return;
      }
      settings[id].value = v;
@@ -958,7 +995,7 @@ index 9372515..5fe1b98 100644
      switch (id) {
      case SET_WINDOW:
          if (v != WINDOW_WINDOWED) last_full = v;
-@@ -1906,8 +2375,15 @@ void display_setting_set(int id, int v) {
+@@ -1906,8 +2397,15 @@ void display_setting_set(int id, int v) {
      case SET_VSYNC: SDL_SetRenderVSync(primary.ren, v); break;
      case SET_FRAMESKIP: video_set_frameskip(v); break;
      case SET_RESOLUTION: reupload_second = 1; break;
@@ -975,7 +1012,7 @@ index 9372515..5fe1b98 100644
      save_settings();
  }
 diff --git a/runtime/display.h b/runtime/display.h
-index f06460e..f795a5b 100644
+index f06460e..75d7edc 100644
 --- a/runtime/display.h
 +++ b/runtime/display.h
 @@ -51,6 +51,9 @@ void display_hint(const char *text, unsigned ms);
@@ -995,7 +1032,7 @@ index f06460e..f795a5b 100644
 -enum { SET_LANGUAGE, SET_LANGUAGE_JP, SET_WINDOW, SET_LAYOUT, SET_SECOND, SET_RESOLUTION, SET_ASPECT, SET_ZOOM, SET_ZOOM_UI, SET_FILL, SET_MINIMAP, SET_MINIMAP_SIZE, SET_MINIMAP_BG, SET_FRAMERATE, SET_VSYNC, SET_FRAMESKIP, SET_FILTER, SET_SHADER, SET_COLOR, SET_MODS, SET_FONT_BIG, SET_FONT_SMALL, SET_FF_MUSIC, SET_FF_SOUND, SET_SKIP_LOGOS, SET_SKIP_MOVIE, SET_RESUME, SET_DISCORD,
 +enum { SET_LANGUAGE, SET_LANGUAGE_JP, SET_WINDOW, SET_LAYOUT, SET_SECOND, SET_RESOLUTION, SET_ASPECT, SET_ZOOM, SET_ZOOM_UI, SET_FILL, SET_MINIMAP, SET_MINIMAP_SIZE, SET_MINIMAP_BG, SET_FRAMERATE, SET_VSYNC, SET_FRAMESKIP, SET_FILTER, SET_SHADER, SET_COLOR,
 +#ifdef EGG_PS5
-+       SET_HD2D, SET_HD2D_BLOOM, SET_HD2D_RELIEF, SET_HD2D_TILT, SET_HD2D_ERA,
++       SET_HD2D, SET_HD2D_BLOOM, SET_HD2D_RELIEF, SET_HD2D_TILT, SET_HD2D_ERA, SET_LIGHT_TOOLS,
 +#endif
 +       SET_MODS, SET_FONT_BIG, SET_FONT_SMALL, SET_FF_MUSIC, SET_FF_SOUND, SET_SKIP_LOGOS, SET_SKIP_MOVIE, SET_RESUME, SET_DISCORD,
         SET_PAD_SIZE, SET_PAD_OPACITY, SET_PAD_SAVE, SET_PAD_LOAD, SET_PAD_MENU, SET_PAD_FF,
@@ -2001,7 +2038,7 @@ index bbacfc7..680990b 100644
      output(buf, frames);
  }
 diff --git a/runtime/system_menu.c b/runtime/system_menu.c
-index 8585c78..8e1c89d 100644
+index 8585c78..ccfc2ce 100644
 --- a/runtime/system_menu.c
 +++ b/runtime/system_menu.c
 @@ -106,7 +106,11 @@ static const char *const descriptions[ROW_COUNT] = {
@@ -2016,7 +2053,7 @@ index 8585c78..8e1c89d 100644
      [SET_MINIMAP] = "The bottom screen's map, at the top left.",
      [SET_MINIMAP_SIZE] = "How much of the screen the map takes.",
      [SET_MINIMAP_BG] = "Behind the map: its parchment or a shadow.",
-@@ -116,6 +120,13 @@ static const char *const descriptions[ROW_COUNT] = {
+@@ -116,6 +120,14 @@ static const char *const descriptions[ROW_COUNT] = {
      [SET_FILTER] = "How the pixels are scaled up.",
      [SET_SHADER] = "RetroArch shaders in mods/shaders.",
      [SET_COLOR] = "Deepens colors toward the SNES.",
@@ -2026,11 +2063,12 @@ index 8585c78..8e1c89d 100644
 +    [SET_HD2D_RELIEF] = "Subtle Sobel lighting on world backgrounds only.",
 +    [SET_HD2D_TILT] = "Soft top/bottom depth blur on field and world map.",
 +    [SET_HD2D_ERA] = "Subtle color grade matched to the current Chrono Trigger era.",
++    [SET_LIGHT_TOOLS] = "See what counts as light, or save rooms to tag their lights on a PC.",
 +#endif
      [SET_MODS] = "Replacement movies, music and sounds.",
      [SET_FONT_BIG] = "Letter height of the big font's font file.",
      [SET_FONT_SMALL] = "Letter height of the small font's font file.",
-@@ -144,7 +155,11 @@ static const char *const descriptions[ROW_COUNT] = {
+@@ -144,7 +156,11 @@ static const char *const descriptions[ROW_COUNT] = {
      [ROW_AUDIO] = "Volume of the music and sound effects.",
      [ROW_CONTROLS] = "Keyboard keys and gamepad buttons.",
      [ROW_CHEATS] = "EXP and TP multipliers, infinite HP, MP, money, turn-based battles.",
@@ -2042,7 +2080,7 @@ index 8585c78..8e1c89d 100644
      [ROW_DUMP] = "Saves the graphics for mods, as PNG.",
      [ROW_DUMP_AUDIO] = "Saves the sounds for mods, as WAV.",
      [ROW_QUIT] = "Back to the title screen. Deletes the resume point.",
-@@ -245,6 +260,11 @@ static int load_asked;
+@@ -245,6 +261,11 @@ static int load_asked;
  static volatile int load_ask_pending;
  static int ch_rows(int *rows) {
      int n = 0;
@@ -2054,7 +2092,7 @@ index 8585c78..8e1c89d 100644
      rows[n++] = CH_RA;
      rows[n++] = CH_NAME;
      if (cheevos_state() == CHEEVOS_LOGGED_IN) {
-@@ -256,6 +276,7 @@ static int ch_rows(int *rows) {
+@@ -256,6 +277,7 @@ static int ch_rows(int *rows) {
          rows[n++] = CH_RESET;
      }
      return n;
@@ -2062,7 +2100,7 @@ index 8585c78..8e1c89d 100644
  }
  
  /* The page's rows: ch_rows', then, from row *fixed on, the game's achievements: RetroAchievements' (*items) when
-@@ -318,7 +339,11 @@ static void cheevos_input(uint32_t act) {
+@@ -318,7 +340,11 @@ static void cheevos_input(uint32_t act) {
          reset_asked = 0;
          if (a && ch_cursor < fixed && rows[ch_cursor] == CH_RESET) {
              la_reset();
@@ -2074,7 +2112,7 @@ index 8585c78..8e1c89d 100644
          }
          return;
      }
-@@ -493,7 +518,11 @@ static void apply(uint32_t act, uint32_t keys, int left, Uint64 now) {
+@@ -493,7 +519,11 @@ static void apply(uint32_t act, uint32_t keys, int left, Uint64 now) {
      } else if (cursor == ROW_CHEATS) {
          if (act & KEY_A) settings_cursor = cursor, settings_top = top, cheats_page = 1, cursor = SET_CHEATS, top = 0;
      } else if (cursor == ROW_CHEEVOS) {
@@ -2086,7 +2124,7 @@ index 8585c78..8e1c89d 100644
      } else if (cursor == ROW_DUMP) {
          if (act & KEY_A) confirm = CONFIRM_DUMP, yes = 0;
      } else if (cursor == ROW_DUMP_AUDIO) {
-@@ -534,7 +563,11 @@ uint32_t sysmenu_input(uint32_t keys) {
+@@ -534,7 +564,11 @@ uint32_t sysmenu_input(uint32_t keys) {
      }
      int ok;
      if (display_steam_picked(&ok)) {
@@ -2098,7 +2136,7 @@ index 8585c78..8e1c89d 100644
          if (ok) rt_menu_cursor_sound();
      }
      int was = cursor_at();
-@@ -618,7 +651,11 @@ static const char *row_value(int i, int w) {
+@@ -618,7 +652,11 @@ static const char *row_value(int i, int w) {
      int done, total;
      float share;
      if (i == ROW_STEAM || i == ROW_AUDIO) return ui_text("{A} Go to Config");
@@ -2110,7 +2148,7 @@ index 8585c78..8e1c89d 100644
      if (i == ROW_CONTROLS) return ui_text("{A} change");
      if (i == ROW_CHEATS) { /* On while any cheat is */
          int on = 0;
-@@ -627,8 +664,13 @@ static const char *row_value(int i, int w) {
+@@ -627,8 +665,13 @@ static const char *row_value(int i, int w) {
      }
      if (i == ROW_QUIT || i == ROW_EXIT) return fit(ui_text(quit_asked && cursor == i ? "Sure?" : i == ROW_EXIT ? "{A} exit" : "{A} quit"), w);
      if (i == ROW_CHEEVOS) {
@@ -2124,7 +2162,7 @@ index 8585c78..8e1c89d 100644
      }
      if (i != ROW_DUMP && i != ROW_DUMP_AUDIO) return fit(ui_text(display_setting_label(i, display_setting_get(i))), w);
      if (!(i == ROW_DUMP ? gfxdump_running() : sounddump_running())) return ui_text("{A} dump");
-@@ -702,8 +744,13 @@ static const char *cheevos_footer(void) {
+@@ -702,8 +745,13 @@ static const char *cheevos_footer(void) {
      }
      switch (rows[ch_cursor]) {
      case CH_RA: return ui_text("Achievements of retroachievements.org.");
@@ -2138,7 +2176,7 @@ index 8585c78..8e1c89d 100644
      case CH_NAME:
          return ui_text(cheevos_state() == CHEEVOS_LOGGED_IN ? "Achievements unlock as you play." : "Your retroachievements.org name.");
      case CH_PASSWORD: return ui_text("Only a login token is saved.");
-@@ -805,8 +852,16 @@ SmRow sysmenu_row(int row, int value_w) {
+@@ -805,8 +853,16 @@ SmRow sysmenu_row(int row, int value_w) {
          if (row >= fixed) {
              Achievement a = ch_item(items, local, row - fixed);
              static char right[32];
@@ -2155,7 +2193,7 @@ index 8585c78..8e1c89d 100644
              r.kind = SM_ROW_ACHIEVEMENT, r.title = a.title, r.value = right, r.value2 = a.description;
              r.badge = a.badge, r.unlocked = a.unlocked, r.grey = a.grey;
              return r;
-@@ -815,7 +870,11 @@ SmRow sysmenu_row(int row, int value_w) {
+@@ -815,7 +871,11 @@ SmRow sysmenu_row(int row, int value_w) {
          case CH_RA: r.kind = SM_ROW_HEADING, r.title = "RetroAchievements"; break;
          case CH_LOCAL: {
              static char head[96];
@@ -2167,7 +2205,7 @@ index 8585c78..8e1c89d 100644
              r.kind = SM_ROW_HEADING, r.title = head;
              break;
          }
-@@ -827,10 +886,14 @@ SmRow sysmenu_row(int row, int value_w) {
+@@ -827,10 +887,14 @@ SmRow sysmenu_row(int row, int value_w) {
              r.current = typing == ch[row];
              break;
          default:
@@ -2182,7 +2220,7 @@ index 8585c78..8e1c89d 100644
          }
          return r;
      }
-@@ -895,7 +958,11 @@ int sysmenu_question(const char **lines, int max, int *yes_chosen) {
+@@ -895,7 +959,11 @@ int sysmenu_question(const char **lines, int max, int *yes_chosen) {
          return 2;
      }
      if (reset_asked && cheevos_page) {
@@ -2194,14 +2232,14 @@ index 8585c78..8e1c89d 100644
          return 1;
      }
      return 0;
-@@ -918,7 +985,11 @@ int sysmenu_section_of(int row) {
+@@ -918,7 +986,11 @@ int sysmenu_section_of(int row) {
      case SET_WINDOW: case SET_LAYOUT: case SET_SECOND: case SET_ASPECT: case SET_ZOOM: case SET_ZOOM_UI: case SET_FILL:
      case SET_MINIMAP: case SET_MINIMAP_SIZE: case SET_MINIMAP_BG: return SM_SEC_SCREENS;
      case SET_RESOLUTION: case SET_FRAMERATE: case SET_VSYNC: case SET_FRAMESKIP: case SET_FILTER: case SET_SHADER:
 -    case SET_COLOR: case SET_FONT_BIG: case SET_FONT_SMALL: return SM_SEC_PICTURE;
 +    case SET_COLOR:
 +#ifdef EGG_PS5
-+    case SET_HD2D: case SET_HD2D_BLOOM: case SET_HD2D_RELIEF: case SET_HD2D_TILT: case SET_HD2D_ERA:
++    case SET_HD2D: case SET_HD2D_BLOOM: case SET_HD2D_RELIEF: case SET_HD2D_TILT: case SET_HD2D_ERA: case SET_LIGHT_TOOLS:
 +#endif
 +    case SET_FONT_BIG: case SET_FONT_SMALL: return SM_SEC_PICTURE;
      case SET_VOL_MASTER: case SET_VOL_MUSIC: case SET_VOL_EFFECTS: case ROW_AUDIO:
@@ -2351,48 +2389,155 @@ index d9f8ee7..7ce360f 100644
          }
          unsigned ch = next_char(&p);
 diff --git a/runtime/video.c b/runtime/video.c
-index ce36efb..66ad3a3 100644
+index ce36efb..19d954b 100644
 --- a/runtime/video.c
 +++ b/runtime/video.c
-@@ -309,6 +309,13 @@ static VideoHd present_hd_main[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], present_hd_part
+@@ -11,6 +11,9 @@
+ #include "steam_edges.h"
+ #include "strips.h"
+ #include "video.h"
++#ifdef EGG_PS5
++#include "ps5_lightmap.h"
++#endif
+ #include "widescreen.h"
+ 
+ #define PAGE 0x4000u
+@@ -296,6 +299,11 @@ static float present_still_x, present_still_y;
+ typedef struct HdLine { uint32_t src[VIDEO_LINE_MAX]; uint8_t pal[VIDEO_LINE_MAX]; } HdLine;
+ typedef struct HdCache { uint32_t *stamp, *val; } HdCache;
+ static int hd_on;                 /* this frame records sources */
++#ifdef EGG_PS5
++static int src_on; /* this frame's layers name their pixels' tiles: for HD art (hd_on), or the HD-2D light map */
++#else
++#define src_on hd_on
++#endif
+ static uint32_t hd_stamp = 1;     /* the frame, for hd_cache */
+ static HdCache hd_cache[STRIPS_THREADS_MAX][2][2][2]; /* by worker (strips.h), engine, sprite, 8 bits per pixel: VRAM address / 32 -> gfxmod tile */
+ static VideoHd hd_frame[2][VIDEO_LINE_MAX * VIDEO_ROWS_MAX], hd_party[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], hd_still[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
+@@ -309,6 +317,15 @@ static VideoHd present_hd_main[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], present_hd_part
      present_hd_still[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], present_hd_ui[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
  static uint16_t present_palette[RT_PALETTE_SIZE / 2];
  static int present_hd_on;
 +#ifdef EGG_PS5
 +static SDL_AtomicInt hd2d_mask_wanted;
 +static uint32_t hd2d_mask_eng[2][VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
-+static uint32_t hd2d_mask_party[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
++static uint32_t hd2d_mask_party[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], present_hd2d_party[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
++/* while the light tools capture: each pixel's tile (LM_*), the last bit set for a sprite's */
++static uint32_t lm_src_eng[2][VIDEO_LINE_MAX * VIDEO_ROWS_MAX], lm_src_party[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
 +static uint32_t present_hd2d_mask[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
-+static int present_hd2d_w, present_hd2d_h, present_hd2d_valid;
++static int present_hd2d_w, present_hd2d_h, present_hd2d_valid, present_hd2d_party_on;
 +#endif
  
  /* EGG_RENDER_CHECK=1: every line drawn twice and compared (draw_engine_line); EGG_RENDER_PROFILE=1: the time spent in
   * the renderer's parts, logged every 60 frames. Read at video_reset. */
-@@ -3637,6 +3644,11 @@ typedef struct MixCtx {
+@@ -370,7 +387,11 @@ static uint32_t hd_tile(const Engine *e, int obj, uint32_t addr, int bpp8, int w
+     if (c->stamp[i] != hd_stamp) {
+         uint8_t *p = t[addr >> PAGE_SHIFT];
+         uint32_t in = addr & (PAGE - 1);
+-        c->val[i] = p && in + (bpp8 ? 64 : 32) <= PAGE ? gfxmod_find(p + in, bpp8 != 0) : 0;
++        int whole = p && in + (bpp8 ? 64 : 32) <= PAGE;
++        c->val[i] = whole && hd_on ? gfxmod_find(p + in, bpp8 != 0) : 0;
++#ifdef EGG_PS5
++        if (whole && src_on) c->val[i] = lm_tile(p + in, bpp8 != 0, c->val[i]);
++#endif
+         c->stamp[i] = hd_stamp;
+     }
+     return c->val[i];
+@@ -381,6 +402,13 @@ static inline uint32_t hd_src(uint32_t tile, uint32_t px, uint32_t py, int hflip
+     return tile ? tile << 8 | px << 5 | py << 2 | (hflip != 0) << 1 | (vflip != 0) : 0;
+ }
+ 
++/* A layer pixel's source as HD art: none when only the light map knows its tile. */
++#ifdef EGG_PS5
++static inline uint32_t hd_art(uint32_t src) { return src >> 8 < LM_SRC_BASE ? src : 0; }
++#else
++static inline uint32_t hd_art(uint32_t src) { return src; }
++#endif
++
+ static void reload_ref(Engine *e, int i) {
+     uint32_t base = 0x28 + 0x10 * i;
+     e->ref_x[i] = (int32_t)(reg32(e, base) << 4) >> 4; /* 28-bit signed, 8 fractional bits */
+@@ -1495,7 +1523,7 @@ static void render_objs_cols(const Engine *e, int y, uint32_t dispcnt, ObjLine *
+                 if (mode == 2) { ol->win[sx] = 1; continue; }
+                 if (bpp8) color = (dispcnt & (1u << 31)) ? ext16(*e->obj_ext, pal * 256 + idx) : pal16(e->pal + 0x200 + idx * 2);
+                 else color = pal16(e->pal + 0x200 + pal * 32 + idx * 2);
+-                if (hd_on && !affine && !(bpp8 && (dispcnt & (1u << 31)))) {
++                if (src_on && !affine && !(bpp8 && (dispcnt & (1u << 31)))) {
+                     src = hd_src(hd_tile(e, 1, addr, bpp8, worker), tx & 7, ty & 7, a1 & 0x1000, a1 & 0x2000);
+                     spal |= (uint8_t)(bpp8 ? 0 : pal);
+                 }
+@@ -3369,7 +3397,7 @@ static void steam_line_ref(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4
+              * (under): the edges go there, the box's own line kept. */
+             int to_under = box && x >= m && x < m + SCREEN_W;
+             uint16_t *line = to_under ? under[bg] : bgline[bg];
+-            HdLine *lhd = to_under || !hd_on ? NULL : &bghd[bg];
++            HdLine *lhd = to_under || !src_on ? NULL : &bghd[bg];
+             line[x] = 0;
+             if (lhd) lhd->src[x] = 0;
+             if (!code) continue;
+@@ -3424,7 +3452,7 @@ static void steam_line_ref(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4
+                 memcpy(bgline[bg], under[bg], (size_t)m * sizeof *bgline[bg]);
+                 memcpy(bgline[bg] + m + SCREEN_W, under[bg] + m + SCREEN_W, (size_t)m * sizeof *bgline[bg]);
+             } else {
+-                extend_into_edges(bgline[bg], hd_on ? &bghd[bg] : NULL, edge, width, rx0, rx1);
++                extend_into_edges(bgline[bg], src_on ? &bghd[bg] : NULL, edge, width, rx0, rx1);
+             }
+             continue;
+         }
+@@ -3483,7 +3511,7 @@ static void steam_line(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4][VI
+              * (under): the edges go there, the box's own line kept. */
+             int to_under = box && x >= m && x < m + SCREEN_W;
+             uint16_t *line = to_under ? under[bg] : bgline[bg];
+-            HdLine *lhd = to_under || !hd_on ? NULL : &bghd[bg];
++            HdLine *lhd = to_under || !src_on ? NULL : &bghd[bg];
+             line[x] = 0;
+             if (lhd) lhd->src[x] = 0;
+             if (!code) continue;
+@@ -3544,7 +3572,7 @@ static void steam_line(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4][VI
+                 memcpy(bgline[bg], under[bg], (size_t)m * sizeof *bgline[bg]);
+                 memcpy(bgline[bg] + m + SCREEN_W, under[bg] + m + SCREEN_W, (size_t)m * sizeof *bgline[bg]);
+             } else {
+-                extend_into_edges(bgline[bg], hd_on ? &bghd[bg] : NULL, edge, width, rx0, rx1);
++                extend_into_edges(bgline[bg], src_on ? &bghd[bg] : NULL, edge, width, rx0, rx1);
+             }
+             continue;
+         }
+@@ -3637,6 +3665,11 @@ typedef struct MixCtx {
      VideoHd *hd;
      const uint8_t *a3d;
      uint32_t *dst;
 +#ifdef EGG_PS5
-+    uint32_t *mask;
++    uint32_t *mask, *mask_src; /* mask_src: while the light tools capture */
 +    int mask_box_bgs;
 +    int mask_on_screen;
 +#endif
      const int *enabled;
      const int *evas;
      const int *evbs;
-@@ -3697,6 +3709,11 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3655,6 +3688,10 @@ typedef struct MixCtx {
+     MixAcc *acc; /* by chunk */
+ } MixCtx;
+ 
++#ifdef EGG_PS5
++static inline int bright5(uint16_t c) { return SDL_max(c & 31, SDL_max(c >> 5 & 31, c >> 10 & 31)); }
++#endif
++
+ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+     (void)worker;
+     const MixCtx *c = ctx;
+@@ -3697,6 +3734,11 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
      VideoHd *hd = c->hd;
      const uint8_t *a3d = c->a3d;
      uint32_t *dst = c->dst;
 +#ifdef EGG_PS5
-+    uint32_t *mask = c->mask;
++    uint32_t *mask = c->mask, *mask_src = c->mask_src;
 +    int mask_box_bgs = c->mask_box_bgs;
 +    int mask_on_screen = c->mask_on_screen;
 +#endif
      const int *enabled = c->enabled;
      const int *evas = c->evas;
      const int *evbs = c->evbs;
-@@ -3853,18 +3870,19 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3853,18 +3895,19 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
          int first = (bldcnt >> layer[0]) & 1, second = (bldcnt >> (8 + layer[1])) & 1;
          int sprite_shows = layer[0] == 4; /* the sprite on top, or seen through a translucent layer on top */
          int weight = 16;    /* the top layer's share, and the colour added (HD sources) */
@@ -2414,7 +2559,7 @@ index ce36efb..66ad3a3 100644
          } else if ((ctl & 0x20) && first) {
              /* Beyond the room a layer blended over the room's has nothing under it but the void: blended over that
               * (black), as the fog drawn as a layer of its own is. At 60 fps Trann Dome's fog (BG0, over BG1-BG3)
-@@ -3873,7 +3891,7 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3873,7 +3916,7 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
              if (effect == 1 && second) {
                  blended = 1;
                  c = blend(col[0], col[1], eva, evb), sprite_shows |= layer[1] == 4;
@@ -2423,39 +2568,42 @@ index ce36efb..66ad3a3 100644
              } else if (effect == 2) {
                  c = brighten(c, evy, 1);
                  weight = 16 - evy, added = blend(0x7FFF, 0, evy, 0);
-@@ -3914,12 +3932,45 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3914,12 +3957,48 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
          int to_still = !pass && e->still_bgs && !cut && still_layer(e, layer[0]) &&
                         (!blended || still_layer(e, layer[1]));
          if (to_still) still_frame[FROW(e, y) + x] = dst[x], dst[x] = 0;
 +#ifdef EGG_PS5
-+        if (mask) { /* PS5 HD-2D per-pixel layer mask */
-+            uint32_t mr = 0, mg = 0, mb = 0;
++        if (mask) { /* PS5 HD-2D per-pixel layer mask; the light map's light in the alpha byte (255: none) */
++            uint32_t mr = 0, mg = 0, mb = 0, light = 0;
 +            int is_eff_bright = (ctl & 0x20) && first && effect == 2;
-+            if (pass == 0) {
-+                int ui_px = still || (mask_on_screen && x - m == wx &&
-+                                      ((layer[0] < 2 && ((mask_box_bgs >> layer[0]) & 1)) ||
-+                                       (layer[0] == 4 && o->ui[x])));
-+                if (ui_px) {
-+                    mb = 255u;
-+                } else if (!cut && !gap) {
-+                    if ((layer[0] == 0 && is3d) || blended || is_eff_bright) {
-+                        mr = 255u;
-+                    } else if (layer[0] == 4) {
-+                        mr = 0u;
-+                    } else if (layer[0] < 4) {
-+                        mr = 64u;
-+                        mg = 255u;
++            int ui_px = !pass && (still || (mask_on_screen && x - m == wx &&
++                                            ((layer[0] < 2 && ((mask_box_bgs >> layer[0]) & 1)) ||
++                                             (layer[0] == 4 && o->ui[x]))));
++            if (mask_src) mask_src[x] = 0;
++            if (ui_px) {
++                mb = 255u;
++            } else if (pass ? dst[x] != 0 : !cut && !gap) {
++                /* Light adds (the DS's two shares over a whole); fog, clouds and shadows cover in part. A translucent
++                 * sprite brighter than what it is over is taken for light too. */
++                int adds = blended && weight + weight2 > 16;
++                int glows = blended && layer[0] == 4 && bright5(col[0]) >= 18 && bright5(col[0]) > bright5(col[1]);
++                int bg = blended ? layer[1] : layer[0]; /* what the relief is of */
++                if ((!pass && layer[0] == 0 && is3d) || adds || glows || is_eff_bright) mr = 255u;
++                else if (!pass && bg < 4) mr = 64u, mg = blended ? 160u : 255u;
++                if (src_on) {
++                    const HdLine *top = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
++                    const HdLine *low = !blended ? NULL : layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL;
++                    light = top ? (uint32_t)lm_light_at(top->src[x]) : 0;
++                    if (!light && low) light = (uint32_t)lm_light_at(low->src[x]); /* a lamp in the fog */
++                    if (light) mr = 0; /* the light map says how it glows */
++                    if (mask_src) {
++                        int under = low && !adds && !glows && low->src[x];
++                        const HdLine *of = under ? low : top;
++                        mask_src[x] = of ? (of->src[x] & ~3u) | (layer[under] == 4) : 0;
 +                    }
 +                }
-+                mask[x] = 0xFF000000u | (mb << 16) | (mg << 8) | mr;
-+            } else if (pass == 1) {
-+                if (dst[x]) {
-+                    mr = (blended || is_eff_bright) ? 255u : 0u;
-+                    mask[x] = 0xFF000000u | mr;
-+                } else {
-+                    mask[x] = 0u;
-+                }
 +            }
++            mask[x] = pass && !dst[x] ? 0u : (255u - light) << 24 | mb << 16 | mg << 8 | mr;
 +        }
 +#endif
          if (cloud && !cut) /* the cloud with its share as alpha */
@@ -2463,13 +2611,14 @@ index ce36efb..66ad3a3 100644
                                            (uint32_t)((bldcnt & 1) && effect == 1 ? eva * 255 / 16 : 255) << 24;
          if (hd) {
              const HdLine *h = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
-             uint32_t s = h && (dst[x] || to_still) && !cut ? h->src[x] : 0;
+-            uint32_t s = h && (dst[x] || to_still) && !cut ? h->src[x] : 0;
++            uint32_t s = h && (dst[x] || to_still) && !cut ? hd_art(h->src[x]) : 0;
 +            const HdLine *h2 = blended ? (layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL) : NULL;
-+            uint32_t s2 = h2 && (dst[x] || to_still) && !cut ? h2->src[x] : 0;
++            uint32_t s2 = h2 && (dst[x] || to_still) && !cut ? hd_art(h2->src[x]) : 0;
              uint16_t below = found > 1 ? col[1] : backdrop;
              /* What shows there without the top layer: the second blended with the third as the screen blends
               * them (a translucent cloud over the world map, under a place name: its letters' clear texels showed
-@@ -3931,13 +3982,23 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3931,13 +4010,23 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
               * on a panel sprite). */
              if (layer[0] == 4 && (o->under[x] & OPAQUE) && (layer[1] > 3 || o->under_prio[x] <= pr[layer[1]]))
                  below = o->under[x] & 0x7FFF;
@@ -2486,17 +2635,18 @@ index ce36efb..66ad3a3 100644
 +                uint16_t under2 = found > 2 ? col[2] : backdrop;
 +                r = (VideoHd){.tile = s2, .pal = h2->pal[x], .weight = (uint8_t)weight2, .added = top_add, .below = under2};
 +            }
-+            if (ui_top) hd[x] = o->hd.src[x] ? (VideoHd){.tile = o->hd.src[x], .pal = o->hd.pal[x], .weight = 16} : (VideoHd){0};
++            if (ui_top) hd[x] = hd_art(o->hd.src[x]) ? (VideoHd){.tile = o->hd.src[x], .pal = o->hd.pal[x], .weight = 16} : (VideoHd){0};
              else if (to_still) hd_still[FROW(e, y) + x] = r, hd[x] = (VideoHd){0};
              else hd[x] = r;
              if (cloud && !cut) {
-                 uint32_t cs = src[0] == bgline[0] ? bghd[0].src[x] : 0;
+-                uint32_t cs = src[0] == bgline[0] ? bghd[0].src[x] : 0;
 -                hd_still[FROW(e, y) + x] = cs ? (VideoHd){cs, bghd[0].pal[x], 16, 0, 0} : (VideoHd){0};
++                uint32_t cs = src[0] == bgline[0] ? hd_art(bghd[0].src[x]) : 0;
 +                hd_still[FROW(e, y) + x] = cs ? (VideoHd){.tile = cs, .pal = bghd[0].pal[x], .weight = 16} : (VideoHd){0};
              }
          }
      }
-@@ -3978,6 +4039,13 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -3978,6 +4067,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
      if (on_screen) for (int i = 0; i < 2; i++) if (e->ref_reload[i]) reload_ref(e, i);
      VideoHd *hd_row = hd_on ? &hd_frame[e->id][FROW(e, y)] : NULL;
      if (hd_row) memset(hd_row, 0, (size_t)width * sizeof *hd_row);
@@ -2504,13 +2654,49 @@ index ce36efb..66ad3a3 100644
 +    int want_mask = SDL_GetAtomicInt(&hd2d_mask_wanted);
 +    uint32_t *mask_row = want_mask ? &hd2d_mask_eng[e->id][FROW(e, y)] : NULL;
 +    if (mask_row) memset(mask_row, 0, (size_t)width * sizeof *mask_row);
++    if (mask_row && lm_capturing()) memset(&lm_src_eng[e->id][FROW(e, y)], 0, (size_t)width * sizeof *mask_row);
 +    if (want_mask && e->party) memset(&hd2d_mask_party[FROW(e, y)], 0, (size_t)width * sizeof *hd2d_mask_party);
 +    int mask_box_bgs = (want_mask && on_screen && !e->rows) ? ((box_bg(e, 0) ? 1 : 0) | (box_bg(e, 1) ? 2 : 0)) : 0;
 +#endif
  
      int disp_mode = (dispcnt >> 16) & (e->id ? 1 : 3);
      if (disp_mode == 0 || (dispcnt & 0x80)) {
-@@ -4274,7 +4342,15 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4008,7 +4105,7 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+         ObjLine *ol_ui = &ol_by[e->id][2];                          /* with the sprites in screen coordinates (zoom out) */
+         for (int bg = 0; bg < 4; bg++) {
+             memset(bgline[bg], 0, (size_t)width * sizeof *bgline[bg]);
+-            if (hd_on) memset(bghd[bg].src, 0, (size_t)width * sizeof *bghd[bg].src), memset(bghd[bg].pal, 0, (size_t)width);
++            if (src_on) memset(bghd[bg].src, 0, (size_t)width * sizeof *bghd[bg].src), memset(bghd[bg].pal, 0, (size_t)width);
+         }
+         objline_clear(ol, width);
+         uint32_t mode = dispcnt & 7;
+@@ -4071,14 +4168,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+             if (affine) PROF(PROF_BG, bg_affine(e, bg, dispcnt, 0, bgline[bg]));
+             else {
+                 bg_batches[e->id].on = 1;
+-                PROF(PROF_BG, bg_text_steps(e, bg, row[bg], dispcnt, bgline[bg], hd_on ? &bghd[bg] : NULL, BG_COLS));
++                PROF(PROF_BG, bg_text_steps(e, bg, row[bg], dispcnt, bgline[bg], src_on ? &bghd[bg] : NULL, BG_COLS));
+                 bg_batches[e->id].on = 0;
+                 texted |= 1 << bg;
+             }
+         }
+         PROF(PROF_BG, bg_batch_run(e)); /* the text BGs' columns, in one hand-off; then what reads them */
+         for (int bg = 0; bg < 4; bg++)
+-            if (texted >> bg & 1) PROF(PROF_BG, bg_text_steps(e, bg, row[bg], dispcnt, bgline[bg], hd_on ? &bghd[bg] : NULL, BG_REST));
++            if (texted >> bg & 1) PROF(PROF_BG, bg_text_steps(e, bg, row[bg], dispcnt, bgline[bg], src_on ? &bghd[bg] : NULL, BG_REST));
+         for (int bg = 0; bg < 4; bg++) if (enabled[bg] && m) fill_bg(e, bg, y, row[bg], dispcnt, bgline[bg]);
+         /* Camera smoothing: the text box stays still while the field slides. On its lines (BG0/BG1 switched to
+          * one-screen maps, margin_bg) the box's pixels go to the party layer, and the slid picture shows the room
+@@ -4104,7 +4201,7 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+          * over the Zeal palace's Mammon Machine room, BG0) as on the room's lines: not hidden beside the room. */
+         int margin_bgs = (margin_bg(e, 0) ? 1 : 0) | (margin_bg(e, 1) ? 2 : 0);
+         if (m) steam_line(e, y, dispcnt, bgline, bghd, enabled, e->repeat_bgs | e->drift_bgs | own_bgs | e->solid_bgs | e->radial_bgs | e->radial_kept | e->overlay_bgs | e->zoom_bgs | pictures_behind(e) | (margin_bgs & e->frame_solid), under, box);
+-        if (enabled[1]) grate_line(e, y, bgline[1], hd_on ? &bghd[1] : NULL);
++        if (enabled[1]) grate_line(e, y, bgline[1], src_on ? &bghd[1] : NULL);
+         for (int bg = 0; bg < 2; bg++) { /* the margins: the layer's own line there, the frame's layer with the room's edges on it */
+             if (!(box >> bg & 1)) continue;
+             memcpy(under[bg], bgline[bg], (size_t)m * sizeof *under[bg]);
+@@ -4274,7 +4371,15 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          int line_side = (!pass && box) || !on_screen;
          int still_box = pass == 2 || !e->rows ? box : 0; /* the box's BGs whose pixels are still (see still below) */
          MixAcc acc[STRIPS_CHUNKS_MAX] = {{0}};
@@ -2521,13 +2707,13 @@ index ce36efb..66ad3a3 100644
 +#endif
 +        MixCtx mc = {.edge = m ? steam_edge : NULL, .e = e, .m = m, .y = y, .pass = pass, .line_side = line_side, .still_box = still_box, .box = box, .ui_own = ui_own, .win0 = win0, .win1 = win1, .winobj = winobj, .ring_row = ring_row, .ring_n = ring_n, .ray_row = ray_row, .vy = vy, .in_w0y = in_w0y, .in_w1y = in_w1y, .objs = objs, .is3d = is3d, .evy = evy, .margin_kept = margin_kept, .wy = wy, .own_bgs = own_bgs, .w0v = w0v, .w1v = w1v, .winin = winin, .winout = winout, .w0h = w0h, .w1h = w1h, .ui_h = ui_h, .backdrop = backdrop, .o = o, .ext0 = ext0, .ext1 = ext1, .hd = hd, .a3d = a3d, .dst = dst,
 +#ifdef EGG_PS5
-+                     .mask = pass_mask, .mask_box_bgs = mask_box_bgs, .mask_on_screen = on_screen,
++                     .mask = pass_mask, .mask_src = pass_mask && lm_capturing() ? (pass ? &lm_src_party[FROW(e, y)] : &lm_src_eng[e->id][FROW(e, y)]) : NULL, .mask_box_bgs = mask_box_bgs, .mask_on_screen = on_screen,
 +#endif
 +                     .enabled = enabled, .evas = evas, .evbs = evbs, .effects = effects, .prio = prio, .bld = bld, .order = order, .order_prio = order_prio, .orders = orders, .ring_sp = ring_sp, .ray_sp = ray_sp, .src = src, .bgline = bgline, .under = under, .bghd = bghd, .acc = acc};
          int mx0 = e->draw_x0 + m, mx1 = e->draw_x1 + m;
          /* The party layer is transparent but where a party sprite shows (with no text box's still pixels on it): the
           * columns from the line's first party pixel to its last are mixed, the rest cleared. Mixed whole, the glide
-@@ -4304,6 +4380,11 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4304,6 +4409,11 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          if (hd_row) memset(hd_row, 0, (size_t)width * sizeof *hd_row);
          if (hd_on && e->party) memset(&hd_party[FROW(e, y)], 0, (size_t)width * sizeof *hd_party);
          if (hd_on && still_used(e)) memset(&hd_still[FROW(e, y)], 0, (size_t)width * sizeof *hd_still);
@@ -2539,7 +2725,7 @@ index ce36efb..66ad3a3 100644
      }
  
  advance:
-@@ -4325,6 +4406,7 @@ advance:
+@@ -4325,6 +4435,7 @@ advance:
                  VideoHd *r = &hd[x];
                  if (!r->tile) continue;
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2547,7 +2733,7 @@ index ce36efb..66ad3a3 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4338,6 +4420,7 @@ advance:
+@@ -4338,6 +4449,7 @@ advance:
              VideoHd *r = &hd_ui[y * VIDEO_LINE_MAX + x];
              if (hd_on && r->tile) {
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2555,7 +2741,34 @@ index ce36efb..66ad3a3 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4792,24 +4875,25 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4422,7 +4534,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+         HdLine *bghd = bghd_by[e->id];
+         ObjLine *ol = &ol_by[e->id][0], *ol_all = &ol_by[e->id][1], *ol_ui = &ol_by[e->id][2];
+         memset(bgline, 0, sizeof bgline_by[0]);
+-        if (hd_on) memset(bghd, 0, sizeof bghd_by[0]);
++        if (src_on) memset(bghd, 0, sizeof bghd_by[0]);
+         memset(ol, 0, sizeof *ol);
+         uint32_t mode = dispcnt & 7;
+         int enabled[4] = {0};
+@@ -4481,7 +4593,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+                 continue;
+             }
+             if (affine) bg_affine(e, bg, dispcnt, 0, bgline[bg]);
+-            else bg_text_ref(e, bg, row[bg], dispcnt, bgline[bg], hd_on ? &bghd[bg] : NULL);
++            else bg_text_ref(e, bg, row[bg], dispcnt, bgline[bg], src_on ? &bghd[bg] : NULL);
+         }
+         for (int bg = 0; bg < 4; bg++) if (enabled[bg] && m) fill_bg(e, bg, y, row[bg], dispcnt, bgline[bg]);
+         /* Camera smoothing: the text box stays still while the field slides. On its lines (BG0/BG1 switched to
+@@ -4508,7 +4620,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+          * over the Zeal palace's Mammon Machine room, BG0) as on the room's lines: not hidden beside the room. */
+         int margin_bgs = (margin_bg(e, 0) ? 1 : 0) | (margin_bg(e, 1) ? 2 : 0);
+         if (m) steam_line_ref(e, y, dispcnt, bgline, bghd, enabled, e->repeat_bgs | e->drift_bgs | own_bgs | e->solid_bgs | e->radial_bgs | e->radial_kept | e->overlay_bgs | e->zoom_bgs | pictures_behind(e) | (margin_bgs & e->frame_solid), under, box);
+-        if (enabled[1]) grate_line(e, y, bgline[1], hd_on ? &bghd[1] : NULL);
++        if (enabled[1]) grate_line(e, y, bgline[1], src_on ? &bghd[1] : NULL);
+         for (int bg = 0; bg < 2; bg++) { /* the margins: the layer's own line there, the frame's layer with the room's edges on it */
+             if (!(box >> bg & 1)) continue;
+             memcpy(under[bg], bgline[bg], (size_t)m * sizeof *under[bg]);
+@@ -4792,24 +4904,25 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
              }
              int first = (bldcnt >> layer[0]) & 1, second = (bldcnt >> (8 + layer[1])) & 1;
              int sprite_shows = layer[0] == 4; /* the sprite on top, or seen through a translucent layer on top */
@@ -2585,16 +2798,18 @@ index ce36efb..66ad3a3 100644
                  } else if (effect == 2) {
                      c = brighten(c, evy, 1);
                      weight = 16 - evy, added = blend(0x7FFF, 0, evy, 0);
-@@ -4856,6 +4940,8 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4855,7 +4968,9 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+                                               (uint32_t)((bldcnt & 1) && effect == 1 ? eva * 255 / 16 : 255) << 24;
              if (hd) {
                  const HdLine *h = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
-                 uint32_t s = h && (dst[x] || to_still) && !cut ? h->src[x] : 0;
+-                uint32_t s = h && (dst[x] || to_still) && !cut ? h->src[x] : 0;
++                uint32_t s = h && (dst[x] || to_still) && !cut ? hd_art(h->src[x]) : 0;
 +                const HdLine *h2 = blended ? (layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL) : NULL;
-+                uint32_t s2 = h2 && (dst[x] || to_still) && !cut ? h2->src[x] : 0;
++                uint32_t s2 = h2 && (dst[x] || to_still) && !cut ? hd_art(h2->src[x]) : 0;
                  uint16_t below = found > 1 ? col[1] : backdrop;
                  /* What shows there without the top layer: the second blended with the third as the screen blends
                   * them (a translucent cloud over the world map, under a place name: its letters' clear texels showed
-@@ -4867,13 +4953,23 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4867,13 +4982,23 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
                   * on a panel sprite). */
                  if (layer[0] == 4 && (o->under[x] & OPAQUE) && (layer[1] > 3 || o->under_prio[x] <= pr[layer[1]]))
                      below = o->under[x] & 0x7FFF;
@@ -2611,17 +2826,18 @@ index ce36efb..66ad3a3 100644
 +                    uint16_t under2 = found > 2 ? col[2] : backdrop;
 +                    r = (VideoHd){.tile = s2, .pal = h2->pal[x], .weight = (uint8_t)weight2, .added = top_add, .below = under2};
 +                }
-+                if (ui_top) hd[x] = o->hd.src[x] ? (VideoHd){.tile = o->hd.src[x], .pal = o->hd.pal[x], .weight = 16} : (VideoHd){0};
++                if (ui_top) hd[x] = hd_art(o->hd.src[x]) ? (VideoHd){.tile = o->hd.src[x], .pal = o->hd.pal[x], .weight = 16} : (VideoHd){0};
                  else if (to_still) hd_still[FROW(e, y) + x] = r, hd[x] = (VideoHd){0};
                  else hd[x] = r;
                  if (cloud && !cut) {
-                     uint32_t cs = src[0] == bgline[0] ? bghd[0].src[x] : 0;
+-                    uint32_t cs = src[0] == bgline[0] ? bghd[0].src[x] : 0;
 -                    hd_still[FROW(e, y) + x] = cs ? (VideoHd){cs, bghd[0].pal[x], 16, 0, 0} : (VideoHd){0};
++                    uint32_t cs = src[0] == bgline[0] ? hd_art(bghd[0].src[x]) : 0;
 +                    hd_still[FROW(e, y) + x] = cs ? (VideoHd){.tile = cs, .pal = bghd[0].pal[x], .weight = 16} : (VideoHd){0};
                  }
              }
          }
-@@ -4907,6 +5003,7 @@ advance:
+@@ -4907,6 +5032,7 @@ advance:
                  VideoHd *r = &hd[x];
                  if (!r->tile) continue;
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2629,7 +2845,7 @@ index ce36efb..66ad3a3 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4920,6 +5017,7 @@ advance:
+@@ -4920,6 +5046,7 @@ advance:
              VideoHd *r = &hd_ui[y * VIDEO_LINE_MAX + x];
              if (hd_on && r->tile) {
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2637,7 +2853,7 @@ index ce36efb..66ad3a3 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -5064,7 +5162,7 @@ static void snap_restore(const RenderSnap *s, Engine *e, int y) {
+@@ -5064,7 +5191,7 @@ static void snap_restore(const RenderSnap *s, Engine *e, int y) {
  }
  
  static int hd_differs(const VideoHd *a, const VideoHd *b) {
@@ -2646,7 +2862,17 @@ index ce36efb..66ad3a3 100644
  }
  
  /* 1 when what the line wrote differs from ref (taken after the reference drew it); what: the first difference. */
-@@ -5392,6 +5490,24 @@ void video_end_frame(void) {
+@@ -5255,6 +5382,9 @@ void video_render_line(int line) {
+     if (skip_frame) return;
+     if (line == 0) sampler_start();
+     if (line == 0) hd_on = gfxmod_hd_scale() > 0;
++#ifdef EGG_PS5
++    if (line == 0) src_on = (SDL_GetAtomicInt(&hd2d_mask_wanted) && lm_frame_start()) || hd_on;
++#endif
+     if (line && engines_apart && own_rows(&engines[0], line) && own_rows(&engines[1], line) && strips_side(side_line, &line)) {
+         draw_engine_rows(&engines[0], line);
+         strips_side_wait();
+@@ -5392,6 +5522,23 @@ void video_end_frame(void) {
      } else {
          ui_to_edges(w, rows, SDL_max(rows - (SDL_GetAtomicInt(&party_wanted) ? VIDEO_SLIDE_ROWS : 0), 0));
      }
@@ -2656,35 +2882,46 @@ index ce36efb..66ad3a3 100644
 +        const uint32_t *mt = hd2d_mask_eng[a_top ? 0 : 1];
 +        present_hd2d_w = w;
 +        present_hd2d_h = h;
++        present_hd2d_party_on = present_party_on;
 +        for (int y = 0; y < h; y++) {
-+            uint32_t *dst_m = &present_hd2d_mask[y * w];
-+            memcpy(dst_m, &mt[y * VIDEO_LINE_MAX], (size_t)w * 4);
-+            if (present_party_on) {
-+                const uint32_t *pm = &hd2d_mask_party[y * VIDEO_LINE_MAX];
-+                for (int x = 0; x < w; x++) {
-+                    if (pm[x]) dst_m[x] = pm[x];
-+                }
-+            }
++            memcpy(&present_hd2d_mask[y * w], &mt[y * VIDEO_LINE_MAX], (size_t)w * 4);
++            if (present_party_on) memcpy(&present_hd2d_party[y * w], &hd2d_mask_party[y * VIDEO_LINE_MAX], (size_t)w * 4);
++        }
++        if (src_on) {
++            lm_capture_frame(present_wide, lm_src_eng[a_top ? 0 : 1], present_party_on ? present_party : NULL, lm_src_party,
++                             w, h, VIDEO_LINE_MAX, SDL_abs(frame_dx) + SDL_abs(frame_dy));
 +        }
 +    }
 +#endif
      present_hd_on = hd_on;
      if (hd_on) {
          const VideoHd *ht = hd_frame[a_top ? 0 : 1], *hb = hd_frame[a_top ? 1 : 0];
-@@ -5478,6 +5594,22 @@ int video_copy_frame(uint32_t *top, uint32_t *bottom, uint32_t *main, int *main_
+@@ -5432,8 +5579,8 @@ void video_end_frame(void) {
+             }
+         }
+         memcpy(present_palette, rt_palette, sizeof present_palette);
+-        hd_stamp++;
+     }
++    if (src_on) hd_stamp++;
+     present_bottom_top_on = eb->track_top;
+     if (eb->track_top) {
+         for (int i = 0; i < 256; i++) bottom_top.palette[i] = pal16(eb->pal + (uint32_t)i * 2) & 0x7FFF;
+@@ -5478,6 +5625,24 @@ int video_copy_frame(uint32_t *top, uint32_t *bottom, uint32_t *main, int *main_
      return w;
  }
  
 +#ifdef EGG_PS5
 +void video_ps5_set_hd2d_mask(int on) { SDL_SetAtomicInt(&hd2d_mask_wanted, on != 0); }
 +
-+int video_ps5_copy_hd2d_mask(uint32_t *dst, int *w, int *h) {
++int video_ps5_copy_hd2d_mask(uint32_t *dst, uint32_t *party, int *party_on, int *w, int *h) {
 +    SDL_LockMutex(present_lock);
 +    int ok = present_hd2d_valid && present_hd2d_w > 0 && present_hd2d_h > 0;
 +    if (ok) {
 +        *w = present_hd2d_w;
 +        *h = present_hd2d_h;
 +        memcpy(dst, present_hd2d_mask, (size_t)present_hd2d_w * (size_t)present_hd2d_h * 4);
++        *party_on = present_hd2d_party_on;
++        if (*party_on) memcpy(party, present_hd2d_party, (size_t)present_hd2d_w * (size_t)present_hd2d_h * 4);
 +    }
 +    SDL_UnlockMutex(present_lock);
 +    return ok;
@@ -2695,7 +2932,7 @@ index ce36efb..66ad3a3 100644
      SDL_LockMutex(present_lock);
      for (Uint64 t; present_serial == serial && (t = SDL_GetTicksNS()) < until_ns;) {
 diff --git a/runtime/video.h b/runtime/video.h
-index 9291382..4239d5c 100644
+index 9291382..3866760 100644
 --- a/runtime/video.h
 +++ b/runtime/video.h
 @@ -23,9 +23,12 @@
@@ -2712,16 +2949,17 @@ index 9291382..4239d5c 100644
      uint16_t below;    /* BGR555 under it: shown where the HD art is transparent */
  } VideoHd;
  /* The shown screens' sources (as video_copy_frame's buffers) and the palette RAM of the frame. */
-@@ -108,3 +111,10 @@ uint64_t video_frame_serial(int *camera_dx, int *camera_dy, int *cut, uint64_t *
+@@ -108,3 +111,11 @@ uint64_t video_frame_serial(int *camera_dx, int *camera_dy, int *cut, uint64_t *
  /* Sleeps until a frame newer than serial is published, or until the host time until_ns (SDL_GetTicksNS; up to a
   * millisecond after it). From the display thread. */
  void video_wait_frame(uint64_t serial, uint64_t until_ns);
 +#ifdef EGG_PS5
 +/* Enables/disables per-pixel HD-2D layer mask generation (0 = zero overhead). Any thread. */
 +void video_ps5_set_hd2d_mask(int on);
-+/* Copies the latest main-screen HD-2D layer mask (ABGR8888: R=emissive, G=world BG relief, B=UI protect).
++/* Copies the latest main-screen HD-2D layer mask (ABGR8888: R=emissive, G=world BG relief, B=UI protect,
++ * A=255 - the light map's light) and the party layer's own (0 where the party is not), which is not slid with it.
 + * Returns 1 if valid (play scene), 0 otherwise. Host thread. */
-+int video_ps5_copy_hd2d_mask(uint32_t *dst, int *w, int *h);
++int video_ps5_copy_hd2d_mask(uint32_t *dst, uint32_t *party, int *party_on, int *w, int *h);
 +#endif
 diff --git a/tools/battle_ui_test.c b/tools/battle_ui_test.c
 index cb92e55..ff0e6fd 100644

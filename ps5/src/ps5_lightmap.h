@@ -1,0 +1,53 @@
+/* PS5_EggOfTime - HD-2D light map: which texels of which native DS tiles give off light, and how.
+ *
+ * A tile is known by the 64-bit FNV-1a hash of its native bytes (the key hd_pack.bin uses), so a tag holds for the
+ * xBRZ picture and for any HD pack alike and lights.txt carries no game data. Nothing is guessed from brightness:
+ * a texel no tag names never lights. The file's format: docs/LIGHTS.md. */
+#pragma once
+
+#include <stdint.h>
+
+/* Tile numbers in the renderer's per-pixel sources (video.c hd_src, 24 bits) from here up are light map tiles, not
+ * gfxmod ones. Above BUTTON_ART_TILES and GFXFONT_TILES. */
+#define LM_SRC_BASE 0x800000u
+
+/* The post-processor's mask texture, an atlas (native pixels). The sizes are VIDEO_LINE_MAX and VIDEO_ROWS_MAX. */
+#define LM_W 504
+#define LM_H 248
+#define LM_ATLAS_H (LM_H * 2 + LM_H / 2)
+/* rows 0..: the layer mask (R emissive layer, G relief, B UI); rows LM_H..: tagged light (RGB: tint * gain / 4);
+ * rows 2 * LM_H..: the light falling on the scene at half size (RGB: sqrt(light / 4)). */
+
+enum { LM_TOOLS_OFF = 0, LM_TOOLS_SHOW = 1, LM_TOOLS_CAPTURE = 2 };
+
+/* Loads lights.txt (install folder's, then the player's over it), and again when the player's file changes while
+ * the light tools are on. Display thread. */
+void lm_poll(const char *install_dir, const char *data_dir, int tools);
+
+/* ---- the renderer (video.c) ---- */
+
+/* At a frame's first line: 1 when this frame's pixels need their tiles. */
+int lm_frame_start(void);
+/* The light map's number for a tile (0: none), hd_n its gfxmod tile (0: none). Any render worker. Returns what the
+ * pixel's source should name: hd_n when there is one. */
+uint32_t lm_tile(const uint8_t *tile, int bpp8, uint32_t hd_n);
+/* The light (1-254) of the texel a pixel's source names, or 0. */
+int lm_light_at(uint32_t src);
+int lm_capturing(void);
+/* A finished frame while capturing: BGR555 comes from px (ABGR8888), over it party's non-zero pixels. */
+void lm_capture_frame(const uint32_t *px, const uint32_t *src, const uint32_t *party_px, const uint32_t *party_src,
+                      int w, int h, int stride_src, int camera_moved);
+void lm_set_location(int loc);
+
+/* ---- the display ---- */
+
+typedef struct LmFrame {
+    const uint32_t *mask, *party_mask; /* w x h; the light in the alpha byte as 255 - light; party_mask may be NULL */
+    const uint32_t *px, *party_px;     /* the pixels (ABGR8888) */
+    int w, h;
+    int party_dx, party_dy;            /* the party layer's place in the slid picture */
+    uint64_t now_ns;
+} LmFrame;
+/* Builds the atlas (LM_W x LM_ATLAS_H). *ambient: the share of the scene's own light left (1: all). Returns the
+ * number of lights. Display thread. */
+int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient);

@@ -780,6 +780,9 @@ int ps5_hd2d_run(SDL_Renderer *ren,
     pc.p6[0] = params->era_high[0];
     pc.p6[1] = params->era_high[1];
     pc.p6[2] = params->era_high[2];
+    pc.p5[3] = params->ambient;
+    pc.p6[3] = params->light_strength;
+    pc.p7[3] = params->show_lights ? 1.0f : 0.0f;
     pc.p7[0] = params->light_dir_x;
     pc.p7[1] = params->light_dir_y;
 

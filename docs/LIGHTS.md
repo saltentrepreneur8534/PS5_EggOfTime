@@ -1,0 +1,57 @@
+# The HD-2D light map
+
+The light map says which texels of which native DS tiles give off light. Only what is tagged lights as a flame, lamp,
+window or screen; nothing is guessed from brightness, so a yellow pie never glows because a yellow lamp does. It works
+the same with xBRZ 4x and with an HD pack, as tiles are known by the hash of their native bytes (the key `hd_pack.bin`
+uses). `lights.txt` holds hashes, texel masks and settings, no game data.
+
+## Tagging lights
+
+1. On the PS5: **System Settings → Picture → HD-2D Lighting** on, then **Light tools → Capture rooms**.
+2. Walk into a room and stand still for about three seconds. Each capture is saved to
+   `/data/eggoftime/light_captures/locXXX_NNN.elc`. Walk on (64 pixels or more) and stand still again for the next part of
+   a big room. At most 200 are saved each time the game runs. Captures hold game pictures: keep them to yourself.
+3. Copy them to a PC and open `ps5/tools/light_tagger.html` in a browser.
+4. Drag a box around one light, set the brightness until only the light itself is magenta, choose the kind, **Tag it**.
+   Every frame of a flame's animation is tagged at once.
+5. **Save lights.txt** and copy it to `/data/eggoftime/mods/lights/lights.txt`. With **Light tools** on **Show lights** or
+   **Capture rooms** the game picks up a new file in about two seconds; otherwise when it next starts.
+
+**Show lights** dims the picture, paints tagged texels in their light's tint and shows how far each light reaches. Blue
+marks what lights without a tag: the DS's own additive layers, translucent bright sprites and 3D effects.
+
+A tag holds wherever the game uses that tile. If it turns up lit somewhere it should not, tag it with **Only in this
+room**. The tagger does so on its own for tiles of one plain colour.
+
+## The file
+
+One entry a line; `#` starts a comment line. A line not understood is left out and named in the log.
+
+```
+tile <hash, 16 hex digits> <4|8 bits per pixel> <texels, 16 hex digits> <kind> [loc=1c,2f]
+light <name> [like=<kind>] [color=ffb060|auto] [shape=pool|shaft] [glow=] [pool=] [radius=] [flicker=] [speed=] [skew=] [dim=]
+room <location, hex> ambient=<0.2-1>
+```
+
+- `texels`: bit `y * 8 + x` is the texel at x, y of the unflipped tile.
+- `light` changes a built-in kind or makes a new one. It must come before the tiles that use it. A new kind starts as `lamp`.
+- `room` sets how much of a room's own brightness is left between its lights, in place of the kinds' `dim`.
+
+| Setting | Range | Meaning |
+|---|---|---|
+| `color` | | The light's colour; `auto` takes the texels' own |
+| `glow` | 0-4 | How strongly the texels themselves bloom |
+| `pool` | 0-4 | How strongly the light falls on the floor, walls and characters |
+| `radius` | 4-300 | How far, in DS pixels |
+| `flicker`, `speed` | 0-1, 0-20 | How much it flickers and how fast |
+| `skew` | -2 to 2 | A shaft's slant: columns right per row down |
+| `dim` | 0-1 | How far the room darkens around the light |
+
+| Built-in kind | For |
+|---|---|
+| `flame` | Torches, candles, fireplaces |
+| `lamp` | Lamp posts, lanterns |
+| `litwindow` | A lit window seen from outside at night |
+| `sunwindow` | Daylight coming in: a shaft below the window |
+| `neon` | Screens, tubes, panels, in their own colour |
+| `magic` | Save points, gates, in their own colour, pulsing |

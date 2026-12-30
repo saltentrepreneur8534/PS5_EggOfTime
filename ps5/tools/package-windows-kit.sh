@@ -108,6 +108,7 @@ cp "$ffmpeg/lib/libavformat.a" "$ffmpeg/lib/libavcodec.a" "$ffmpeg/lib/libswscal
 
 # 4. PS5 metadata & dashboard art
 cp "$ps5/sce_sys/param.json" "$ps5/sce_sys/icon0.png" "$stage/ps5/sce_sys/"
+cp "$ps5/tools/light_tagger.html" "$root/docs/LIGHTS.md" "$stage/"
 for f in pic0.dds pic1.dds; do
     [[ -f "$ps5/sce_sys/$f" ]] && cp "$ps5/sce_sys/$f" "$stage/ps5/sce_sys/"
 done

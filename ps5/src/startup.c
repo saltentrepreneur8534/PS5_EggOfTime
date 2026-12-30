@@ -34,6 +34,7 @@ __attribute__((constructor)) static void ps5_startup(void) {
     mkdir("/data/eggoftime/rom", 0777);
     mkdir("/data/eggoftime/saves", 0777);
     mkdir("/data/eggoftime/mods", 0777);
+    mkdir("/data/eggoftime/mods/lights", 0777);
     mkdir("/data/eggoftime/steam", 0777);
     ps5_crashlog_install();
 

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Egg of Time - Light Tagger</title>
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:dark;--bg:#0f1117;--panel:#181b24;--line:#2c3140;--text:#e6e8ee;--dim:#9aa1b2;--hot:#ffb347}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:320px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:16px;overflow:auto}
+main{overflow:auto;padding:16px;min-width:0}h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:20px 0 6px}
+p{margin:4px 0 8px;color:var(--dim);font-size:13px}button,select,input[type=number]{font:inherit;color:inherit;background:#232836;border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--hot)}button:disabled{opacity:.45;cursor:default}button.main{background:var(--hot);color:#1b1204;border-color:var(--hot);font-weight:600}
+label{display:block;margin:6px 0}select,.wide{width:100%}input[type=range]{width:100%;accent-color:var(--hot)}.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}
+input[type=file]{width:100%;font-size:13px}canvas{image-rendering:pixelated;cursor:crosshair;display:block;border:1px solid var(--line);touch-action:none}
+#msg{min-height:3em;color:var(--text)}#msg.bad{color:#ff8d8d}#status{margin:0 0 10px;color:var(--dim)}:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media(max-width:800px){body{grid-template-columns:1fr;height:auto}aside{border-right:0}}
+</style></head><body>
+<aside>
+<h1>Light Tagger</h1><p>Everything stays on this computer.</p>
+<h2>1. Open</h2>
+<label>Captures (.elc) <input type="file" id="caps" multiple accept=".elc"></label>
+<label>Your lights.txt, to carry on with it <input type="file" id="old" accept=".txt"></label>
+<label>Room <select id="which" disabled></select></label>
+<h2>2. Mark a light</h2>
+<p>Drag a box around one lamp, flame or window. Shift-drag to add another box.</p>
+<label>Brightness from <output id="lo">60</output>%<input type="range" id="bright" min="0" max="100" value="60"></label>
+<label><input type="checkbox" id="warm"> Only warm colours</label>
+<label><input type="checkbox" id="spr" checked> Include sprites</label>
+<h2>3. Say what it is</h2>
+<select id="kind" aria-label="Kind of light"></select><p id="about"></p>
+<label><input type="checkbox" id="here"> Only in this room</label>
+<div class="row"><button class="main" id="tag" disabled>Tag it</button><button id="untag" disabled>Remove tags</button><button id="undo" disabled>Undo</button></div>
+<p id="msg" role="status"></p>
+<h2>4. Save</h2>
+<button class="main wide" id="save" disabled>Save lights.txt</button>
+<p>Copy it to /data/eggoftime/mods/lights/ on the PS5. With Light tools on, the game picks it up in about two seconds.</p>
+</aside>
+<main><p id="status">Open one or more captures to begin.</p>
+<div class="row" style="margin-bottom:10px"><button id="play" style="flex:0 1 auto">Pause animation</button><label style="margin:0;align-self:center">Zoom <select id="zoom" style="width:auto"><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label></div>
+<canvas id="view" width="10" height="10" aria-label="Room capture"></canvas></main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KINDS = {flame: "Torches, candles, fireplaces. Orange, flickers, wide light.", lamp: "Lamp posts and lanterns. Steady warm light.",
+  litwindow: "A lit window seen from outside at night. A small glow.", sunwindow: "Daylight coming in through a window. A shaft of light below it.",
+  neon: "Screens, tubes and panels. Lights in their own colour.", magic: "Save points, gates and spells. Their own colour, pulsing slowly."};
+let caps = [], cap = null, boxes = [], drag = null, shot = 0, playing = true;
+let keep = [];              // lines of the opened file that are not tile tags, as they were
+let tags = [];              // {key, texels: BigInt, kind, loc: ""|"loc=.."}
+let history = [];
+
+function parse(name, buf) {
+  const d = new DataView(buf), magic = String.fromCharCode(...new Uint8Array(buf, 0, 8));
+  if (magic !== "EGGLCAP1") throw Error("not a light capture");
+  let o = 8; const u32 = () => (o += 4, d.getUint32(o - 4, true));
+  const loc = u32(), w = u32(), h = u32(), n = u32(), nt = u32();
+  if (!w || !h || w > 504 || h > 248 || !n || n > 64 || nt > 65536) throw Error("damaged");
+  const tiles = [null];
+  for (let i = 0; i < nt; i++) { const hash = d.getBigUint64(o, true).toString(16).padStart(16, "0"); o += 8; const bpp = u32(); u32(); tiles.push(hash + " " + bpp); }
+  const shots = [];
+  for (let s = 0; s < n; s++) {
+    const px = new Uint16Array(w * h), src = new Uint32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      if (d.getUint8(o++)) {
+        for (let x = 0; x < w; x++, o += 2) px[y * w + x] = d.getUint16(o, true);
+        for (let x = 0; x < w; x++, o += 4) src[y * w + x] = d.getUint32(o, true);
+      } else if (s) { px.set(shots[s - 1].px.subarray(y * w, y * w + w), y * w); src.set(shots[s - 1].src.subarray(y * w, y * w + w), y * w); }
+    }
+    shots.push({px, src});
+  }
+  return {name, loc, w, h, tiles, shots};
+}
+const rgb = c => [c & 31, c >> 5 & 31, c >> 10 & 31].map(v => v << 3 | v >> 2);
+const bit = s => BigInt((s >> 2 & 7) * 8 + (s >> 5 & 7));
+
+function picked(s, visit) { // the shot's pixels the boxes and choices take
+  const lo = $("bright").value / 100 * 255, warm = $("warm").checked, spr = $("spr").checked;
+  for (const b of boxes) for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+    const i = y * cap.w + x, src = s.src[i];
+    if (!(src >>> 8) || (!spr && src & 1)) continue;
+    const [r, g, bl] = rgb(s.px[i]);
+    if (Math.max(r, g, bl) < lo || (warm && !(r > bl + 24 && r >= g - 8))) continue;
+    visit(i, src);
+  }
+}
+const hereOk = t => !t.loc || t.loc.slice(4).split(",").some(l => parseInt(l, 16) === cap.loc);
+function tagged(s) { // pixel -> tagged, through the tiles as the game does
+  const by = new Map();
+  for (const t of tags) if (hereOk(t)) by.set(t.key, (by.get(t.key) || 0n) | t.texels);
+  const on = new Uint8Array(cap.w * cap.h), masks = cap.tiles.map(k => k && by.get(k));
+  for (let i = 0; i < on.length; i++) { const m = masks[s.src[i] >>> 8]; if (m && m >> bit(s.src[i]) & 1n) on[i] = 1; }
+  return on;
+}
+const small = document.createElement("canvas");
+function draw() {
+  const cv = $("view"), z = +$("zoom").value;
+  if (!cap) return;
+  const s = cap.shots[shot % cap.shots.length], img = new ImageData(cap.w, cap.h), on = tagged(s);
+  for (let i = 0; i < s.px.length; i++) {
+    let [r, g, b] = rgb(s.px[i]);
+    if (on[i]) r = r * .35, g = g * .35 + 160, b = b * .35 + 60; // tagged: green
+    img.data.set([r, g, b, 255], i * 4);
+  }
+  picked(s, i => img.data.set([255, 40, 220, 255], i * 4));      // picked: magenta
+  small.width = cap.w; small.height = cap.h; small.getContext("2d").putImageData(img, 0, 0);
+  if (cv.width !== cap.w * z || cv.height !== cap.h * z) cv.width = cap.w * z, cv.height = cap.h * z;
+  const c = cv.getContext("2d"); c.imageSmoothingEnabled = false; c.drawImage(small, 0, 0, cv.width, cv.height);
+  c.strokeStyle = "#fff"; c.lineWidth = 1;
+  for (const b of boxes) c.strokeRect(b.x0 * z + .5, b.y0 * z + .5, (b.x1 - b.x0 + 1) * z - 1, (b.y1 - b.y0 + 1) * z - 1);
+}
+function say(t, bad) { $("msg").textContent = t; $("msg").className = bad ? "bad" : ""; }
+function state() {
+  $("tag").disabled = $("untag").disabled = !boxes.length; $("undo").disabled = !history.length; $("save").disabled = !tags.length && !keep.length;
+  if (cap) $("status").textContent = `Room 0x${cap.loc.toString(16)} - ${tags.length} tile tags. Magenta: about to be tagged. Green: tagged already.`;
+}
+function collect() { // tile -> texels, over every animation frame
+  const got = new Map();
+  for (const s of cap.shots) picked(s, (i, src) => { const k = cap.tiles[src >>> 8]; got.set(k, (got.get(k) || 0n) | 1n << bit(src)); });
+  return got;
+}
+function plainTiles() { // tiles of one colour stand anywhere in the game: such a tag must stay in its room
+  const col = new Map(), seen = new Map();
+  for (const s of cap.shots) s.src.forEach((src, i) => { const t = src >>> 8; if (!t) return;
+    const c = col.get(t); if (c === undefined) col.set(t, s.px[i]); else if (c !== s.px[i]) col.set(t, -1);
+    seen.set(t, (seen.get(t) || 0n) | 1n << bit(src)); });
+  const out = new Set(); for (const [t, c] of col) if (c >= 0 && seen.get(t) === 0xFFFFFFFFFFFFFFFFn) out.add(cap.tiles[t]); return out;
+}
+function tag() {
+  const got = collect(), kind = $("kind").value; if (!got.size) return say("Nothing in the box is that bright. Lower the brightness.", true);
+  history.push(tags.map(t => ({...t})));
+  const plain = plainTiles(); let kept = 0;
+  for (const [key, texels] of got) {
+    const only = $("here").checked || plain.has(key); if (plain.has(key) && !$("here").checked) kept++;
+    const loc = only ? "loc=" + cap.loc.toString(16) : "";
+    for (const t of tags) if (t.key === key && t.loc === loc && t.kind !== kind) t.texels &= ~texels; // now this kind
+    const same = tags.find(t => t.key === key && t.kind === kind && t.loc === loc);
+    if (same) same.texels |= texels; else tags.push({key, texels, kind, loc});
+  }
+  tags = tags.filter(t => t.texels); boxes = [];
+  say(`Tagged ${got.size} tiles as ${kind}.` + (kept ? ` ${kept} plain one-colour tiles were kept to this room.` : "")); state(); draw();
+}
+function untag() {
+  const got = new Map(); // every tagged texel in the boxes, bright or not
+  for (const s of cap.shots) for (const b of boxes) for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+    const src = s.src[y * cap.w + x], k = cap.tiles[src >>> 8]; if (k) got.set(k, (got.get(k) || 0n) | 1n << bit(src)); }
+  history.push(tags.map(t => ({...t}))); let n = 0;
+  for (const t of tags) if (got.has(t.key) && hereOk(t) && t.texels & got.get(t.key)) t.texels &= ~got.get(t.key), n++;
+  tags = tags.filter(t => t.texels); boxes = []; if (!n) history.pop();
+  say(n ? `Removed light from ${n} tile tags.` : "No tags in the box."); state(); draw();
+}
+function text() {
+  const order = tags.map(t => `tile ${t.key} ${t.texels.toString(16).padStart(16, "0")} ${t.kind}${t.loc ? " " + t.loc : ""}`).sort();
+  return (keep.length ? keep : ["# Egg of Time light map. Made with light_tagger.html; format: docs/LIGHTS.md"]).concat(order).join("\n") + "\n";
+}
+function readOld(t) {
+  const k = [], g = [];
+  for (const line of t.split(/\r?\n/)) {
+    const m = line.match(/^\s*tile\s+([0-9a-f]{16})\s+([48])\s+([0-9a-f]{16})\s+(\S+)(?:\s+(loc=\S+))?/i);
+    if (m) g.push({key: m[1].toLowerCase() + " " + m[2], texels: BigInt("0x" + m[3]), kind: m[4], loc: m[5] || ""}); else if (line.trim()) k.push(line);
+    const l = line.match(/^\s*light\s+(\S+)/); if (l && !KINDS[l[1]]) addKind(l[1], "Your own kind, from lights.txt.");
+  }
+  keep = k; tags = g; history = [];
+}
+function addKind(k, about) { KINDS[k] = about; $("kind").add(new Option(k, k)); }
+for (const k of Object.keys(KINDS)) $("kind").add(new Option(k, k));
+const about = () => $("about").textContent = KINDS[$("kind").value]; $("kind").onchange = about; about();
+$("caps").onchange = async e => {
+  let bad = [];
+  for (const f of e.target.files) try { caps.push(parse(f.name, await f.arrayBuffer())); } catch (err) { bad.push(`${f.name}: ${err.message}`); }
+  caps.sort((a, b) => a.loc - b.loc || a.name.localeCompare(b.name));
+  $("which").replaceChildren(...caps.map((c, i) => new Option(c.name, i))); $("which").disabled = !caps.length;
+  if (caps.length) choose(cap ? caps.indexOf(cap) : 0); say(bad.length ? "Could not open " + bad.join("; ") : "", bad.length);
+};
+function choose(i) { cap = caps[i]; $("which").value = i; boxes = []; shot = 0; state(); draw(); }
+$("which").onchange = e => choose(+e.target.value);
+$("old").onchange = async e => { if (e.target.files[0]) { readOld(await e.target.files[0].text()); say(`Opened ${tags.length} tile tags.`); state(); draw(); } };
+$("tag").onclick = tag; $("untag").onclick = untag; $("undo").onclick = () => { tags = history.pop(); say("Undone."); state(); draw(); };
+$("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text()], {type: "text/plain"})); a.download = "lights.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$("bright").oninput = e => { $("lo").value = e.target.value; draw(); }; $("warm").onchange = $("spr").onchange = $("zoom").onchange = draw;
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause animation" : "Play animation"; };
+const at = e => { const r = $("view").getBoundingClientRect(), z = r.width / cap.w; return [Math.max(0, Math.min(cap.w - 1, Math.floor((e.clientX - r.left) / z))), Math.max(0, Math.min(cap.h - 1, Math.floor((e.clientY - r.top) / z)))]; };
+$("view").onpointerdown = e => { if (!cap) return; const [x, y] = at(e); if (!e.shiftKey) boxes = []; drag = {x, y, box: {x0: x, y0: y, x1: x, y1: y}}; boxes.push(drag.box); $("view").setPointerCapture(e.pointerId); draw(); };
+$("view").onpointermove = e => { if (!drag) return; const [x, y] = at(e); Object.assign(drag.box, {x0: Math.min(x, drag.x), x1: Math.max(x, drag.x), y0: Math.min(y, drag.y), y1: Math.max(y, drag.y)}); draw(); };
+$("view").onpointerup = $("view").onpointercancel = () => { drag = null; state(); };
+setInterval(() => { if (playing && cap && !drag) shot++, draw(); }, 130);
+</script></body></html>

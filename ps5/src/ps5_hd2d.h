@@ -24,6 +24,9 @@ typedef struct Ps5Hd2dParams {
     float era_strength;
     float light_dir_x;
     float light_dir_y;
+    float ambient;        /* light map: the scene's own light left (1: all) */
+    float light_strength; /* light map: how strongly its lights fall on the scene */
+    int show_lights;      /* light tools: show what counts as light */
     int nearest_world; /* 1 for Off (Pixel) mode, 0 for Sharp/Smooth/xBRZ/HD */
 } Ps5Hd2dParams;
 

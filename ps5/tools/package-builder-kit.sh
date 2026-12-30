@@ -88,6 +88,7 @@ cp "$ffmpeg/lib/libavformat.a" "$ffmpeg/lib/libavcodec.a" "$ffmpeg/lib/libswscal
 cp "$ps5/tools/link-title.sh" "$ps5/tools/cc-init-array.sh" "$stage/ps5/tools/"
 cp "$ps5/stubs/libSceMouse_stub.c" "$stage/ps5/stubs/"
 cp "$ps5/sce_sys/param.json" "$ps5/sce_sys/icon0.png" "$stage/ps5/sce_sys/"
+cp "$ps5/tools/light_tagger.html" "$root/docs/LIGHTS.md" "$stage/"
 for f in pic0.dds pic1.dds; do [ -f "$ps5/sce_sys/$f" ] && cp "$ps5/sce_sys/$f" "$stage/ps5/sce_sys/"; done
 
 # 5. Minimal PS5_Vulkan + RADV + SDK subset needed to compile gen/*.c and sign eboot.bin

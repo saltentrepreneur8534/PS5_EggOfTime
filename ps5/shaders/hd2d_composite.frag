@@ -1,4 +1,6 @@
 #version 450
+#extension GL_GOOGLE_include_directive : require
+#include "hd2d_atlas.glsl"
 
 layout(set = 0, binding = 0) uniform sampler2D u_world;
 layout(set = 0, binding = 1) uniform sampler2D u_mask;
@@ -10,13 +12,21 @@ layout(push_constant) uniform PC {
     vec4 p2; /* sobel_strength, sobel_step_x, sobel_step_y, tilt_strength */
     vec4 p3; /* mask_u0, mask_v0, mask_du, mask_dv */
     vec4 p4; /* era_shadow_rgb, era_strength */
-    vec4 p5; /* era_mid_rgb, pad */
-    vec4 p6; /* era_high_rgb, pad */
-    vec4 p7; /* light_dir_xy, mode_flags, pad */
+    vec4 p5; /* era_mid_rgb, ambient (1: the scene as it is) */
+    vec4 p6; /* era_high_rgb, light strength */
+    vec4 p7; /* light_dir_xy, mode_flags, show lights */
 } pc;
 
 layout(location = 0) in vec2 v_uv;
 layout(location = 0) out vec4 o_color;
+
+/* The light map's light falling at a mask UV (linear, 0-4). */
+vec3 pool_at(vec2 m_uv) {
+    vec3 e = texture(u_mask, pool_uv(m_uv)).rgb;
+    return e * e * 4.0;
+}
+
+float grey(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
 float srgb_luma(vec2 uv) {
     vec3 c = texture(u_world, clamp(uv, vec2(0.0), vec2(1.0))).rgb;
@@ -26,7 +36,7 @@ float srgb_luma(vec2 uv) {
 void main() {
     vec3 base_srgb = texture(u_world, v_uv).rgb;
     vec2 m_uv = pc.p3.xy + clamp(v_uv, vec2(0.0), vec2(1.0)) * pc.p3.zw;
-    vec3 m = texture(u_mask, m_uv).rgb;
+    vec3 m = texture(u_mask, mask_uv(m_uv)).rgb;
 
     /* Protect in-frame dialogue boxes and UI sprites (even at Zoom = 100%) */
     float ui_prot = smoothstep(0.15, 0.55, m.b);
@@ -35,6 +45,17 @@ void main() {
         return;
     }
     float world_w = 1.0 - ui_prot;
+
+    /* Light tools: the scene dimmed, the light map's texels in their light's tint, what the DS layers light in blue */
+    if (pc.p7.w > 0.5) {
+        vec3 tag = texture(u_mask, light_uv(m_uv)).rgb;
+        float peak = max(tag.r, max(tag.g, tag.b));
+        vec3 c = base_srgb * 0.35 + vec3(0.25) * sqrt(pool_at(m_uv));
+        if (m.r > 0.75) c = mix(c, vec3(0.1, 0.35, 1.0), 0.45);
+        if (peak > 0.02) c = mix(base_srgb, tag / peak, 0.6) + 0.15;
+        o_color = vec4(mix(c, base_srgb, ui_prot), 1.0);
+        return;
+    }
 
     /* 1. Subtle top/bottom tilt-shift softness on field/overworld (0% in central playable band) */
     vec3 sampled_srgb = base_srgb;
@@ -57,7 +78,7 @@ void main() {
             for (int i = 0; i < 4; i++) {
                 vec2 nuv = clamp(v_uv + offs[i], vec2(0.0), vec2(1.0));
                 vec2 nmuv = pc.p3.xy + nuv * pc.p3.zw;
-                float n_ui = smoothstep(0.15, 0.55, texture(u_mask, nmuv).b);
+                float n_ui = smoothstep(0.15, 0.55, texture(u_mask, mask_uv(nmuv)).b);
                 float nw = (1.0 - n_ui);
                 acc += texture(u_world, nuv).rgb * nw;
                 wsum += nw;
@@ -68,6 +89,11 @@ void main() {
 
     vec3 col = pow(max(sampled_srgb, vec3(0.0)), vec3(2.2));
     vec3 bloom = texture(u_bloom, v_uv).rgb * (pc.p1.z * world_w);
+
+    /* The light map's light, on the ground, the walls and whoever stands there; the room a little darker around it */
+    vec3 pool = pool_at(m_uv) * (pc.p6.w * world_w);
+    float ambient = mix(1.0, pc.p5.w, world_w);
+    col *= ambient + pool;
 
     /* 2. World BG-only procedural Sobel normal-map relief (characters, sprites, fog/snow stay untouched) */
     float relief_amt = pc.p2.x * m.g * world_w;
@@ -87,7 +113,16 @@ void main() {
         vec2 g = clamp(vec2(gx, gy), vec2(-0.75), vec2(0.75));
 
         vec3 N = normalize(vec3(-g.x * 2.0, -g.y * 2.0, 1.0));
-        vec3 L = normalize(vec3(pc.p7.x, pc.p7.y, 0.68));
+        vec2 ldir = pc.p7.xy;
+        float near = clamp(grey(pool) * 1.5, 0.0, 1.0);
+        if (near > 0.01) { /* lit from where the light is, not from the sky */
+            vec2 px = 4.0 / LM;
+            vec2 toward = vec2(grey(pool_at(m_uv + vec2(px.x, 0.0))) - grey(pool_at(m_uv - vec2(px.x, 0.0))),
+                               grey(pool_at(m_uv + vec2(0.0, px.y))) - grey(pool_at(m_uv - vec2(0.0, px.y))));
+            float len = length(toward);
+            if (len > 1e-3) ldir = mix(ldir, toward / len * 0.75, near * smoothstep(0.001, 0.04, len));
+        }
+        vec3 L = normalize(vec3(ldir, 0.68));
         float ndotl = dot(N, L);
         float delta = (ndotl - L.z) * relief_amt;
 
@@ -113,6 +148,13 @@ void main() {
         col *= mix(vec3(1.0), grade, era_amt);
     }
 
+    /* Lit scenes keep their hue near white instead of clipping channel by channel */
+    float lit = clamp(grey(pool) * 2.0, 0.0, 1.0);
+    vec3 over = max(col - 0.8, vec3(0.0));
+    col = mix(col, min(col, vec3(0.8)) + over / (1.0 + over / 0.2), lit);
+
     vec3 out_srgb = pow(clamp(col, vec3(0.0), vec3(1.0)), vec3(1.0 / 2.2));
+    /* A dither under one step, where the light's slow falloff would band on a dark floor */
+    if (lit > 0.0) out_srgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
     o_color = vec4(mix(out_srgb, base_srgb, ui_prot), 1.0);
 }

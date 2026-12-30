@@ -1,4 +1,6 @@
 #version 450
+#extension GL_GOOGLE_include_directive : require
+#include "hd2d_atlas.glsl"
 
 layout(set = 0, binding = 0) uniform sampler2D u_world;
 layout(set = 0, binding = 1) uniform sampler2D u_mask;
@@ -20,11 +22,18 @@ layout(location = 0) out vec4 o_color;
 vec3 eval_sample(vec2 uv) {
     vec2 cuv = clamp(uv, vec2(0.0), vec2(1.0));
     vec2 m_uv = pc.p3.xy + cuv * pc.p3.zw;
-    vec3 m = texture(u_mask, m_uv).rgb;
-    if (m.b > 0.25 || m.r < 0.12) return vec3(0.0);
+    vec3 m = texture(u_mask, mask_uv(m_uv)).rgb;
+    if (m.b > 0.25) return vec3(0.0);
+    vec3 tag = texture(u_mask, light_uv(m_uv)).rgb;
+    float tagged = max(tag.r, max(tag.g, tag.b));
+    if (m.r < 0.12 && tagged <= 0.0) return vec3(0.0);
 
     vec3 srgb = texture(u_world, cuv).rgb;
     vec3 lin = pow(max(srgb, vec3(0.0)), vec3(2.2));
+
+    /* Light map: these texels are a light, whatever their brightness; the brightest a little more */
+    if (tagged > 0.0) return lin * (tag * 4.0) * (0.7 + 0.6 * max(lin.r, max(lin.g, lin.b)));
+
     float luma = dot(lin, vec3(0.2126, 0.7152, 0.0722));
 
     if (m.r > 0.75) {

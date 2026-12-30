@@ -2,6 +2,20 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
+## [Unreleased]
+
+### HD-2D light map
+- **Tagged lights (`ps5/src/ps5_lightmap.{h,c}`, `docs/LIGHTS.md`):** `lights.txt` names the texels of native tiles that give off light (flame, lamp, lit window, sun window, neon, magic, or your own kinds), by tile hash, so it works with xBRZ 4x and HD packs alike. No lights are tagged yet: rooms look as they did, but for the fixes below, until a `lights.txt` is added.
+- **Light that falls on the scene (`hd2d_composite.frag`):** tagged lights light the floor, walls and characters around them, flicker, darken the room between them, and turn the BG relief toward them; sun windows cast a slanted shaft.
+- **Light tools (System Settings → Picture):** `Show lights` shows what counts as light; `Capture rooms` saves rooms for `ps5/tools/light_tagger.html`, an offline page for tagging them.
+
+### Fixed
+- Fog, clouds and shadows no longer count as light and no longer flatten the relief of the room under them; additive layers and bright translucent sprites still glow.
+- The party's part of the lighting mask no longer drifts up to 8 pixels off the characters while the camera glides.
+
+### Developer
+- `ps5/tools/build-shaders.sh` rebuilds `ps5_hd2d_spv.h` from `ps5/shaders`.
+
 ## [v0.5.2] — 2026-12-29 — Layer-Aware HD-2D Lite Lighting & Opaque Tile Pinhole Fix
 
 ### Layer-Aware HD-2D Lite Lighting (RADV Vulkan 6-Pass Post-Processor)
