@@ -7,6 +7,8 @@ light lantern like=flame pool=1.2 radius=48 flicker=0 dim=0.2
 light portal like=magic color=3c8cff glow=1.8 pool=0.8 radius=56 flicker=0.1 dim=0.3 haze=0 solid=0.5
 light lamppost like=lamp pool=1.7 glow=2.2 radius=140 dim=0.3 haze=0.8 reach=0.3 solid=0.85
 light barrier like=magic color=5a78ff glow=0.5 pool=2.2 radius=120 flicker=0.06 dim=0.25 haze=0 solid=0.5
+light campfire like=flame pool=1.6 radius=110 dim=0.2
+light shrinewindow like=sunwindow color=fff0c8 pool=1.4 radius=110 skew=0 haze=0.25
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -211,3 +213,124 @@ tile b4aecdc19519dd4b 4 ffffffffffffffff barrier loc=2a
 tile bfbebeffb2fddf63 4 ffffffffffffffff barrier loc=2a
 tile f028692e3cbe685f 4 fffffffffffcf0c0 barrier loc=2a
 tile fd4af34b7a1b7b9f 4 ffffffffffffffff barrier loc=2a
+
+# Torches (Heckran Cave)
+tile 0449e01a40929ab7 4 0000000000e0e0c0 flame
+tile 08b92d724a0fd820 4 404070e040000000 flame
+tile 0a1608a6139761fe 4 0000000000c0e0e0 flame
+tile 0cede8cea2871a3b 4 0000000000000707 flame
+tile 0effa4f4d5cdb7b3 4 404070e040000000 flame
+tile 19d289d6b45dfbfd 4 0303020200020000 flame
+tile 1c96c96114f0e49c 4 808080e060e0c000 flame
+tile 1f7099ae8673f68b 4 0000000000030707 flame
+tile 25a2db568c0e67a0 4 0000000000e0e0e0 flame
+tile 2845bb0b65cdffe3 4 0000000000010707 flame
+tile 28d64c86b02c6203 4 0703030101010000 flame
+tile 2d5588b53e2553f5 4 0707070703010101 flame
+tile 325bcdbd310b0e03 4 0000000000010707 flame
+tile 3602b2321aebb484 4 0703030101010000 flame
+tile 36acca99218c82c8 4 0301000001060200 flame
+tile 3761ed28aa49ca5f 4 0301000001060200 flame
+tile 37800651f68860f7 4 0000000000030707 flame
+tile 3cd3fed90bd2f7a1 4 e0e0e0c0c0800000 flame
+tile 48eb3f23ed796500 4 c040000040000000 flame
+tile 51268973ccdd1cab 4 0000000000030707 flame
+tile 53b03cbe7d28e601 4 0000000000e0e0c0 flame
+tile 5c7c02a75b8d8843 4 0000000000c0e0c0 flame
+tile 5e96400d8779ac06 4 808080e060e0c000 flame
+tile 6617a2e6682d64fc 4 0000000000010707 flame
+tile 6ba6156010443706 4 e0e0e0c0c0800000 flame
+tile 70397f37ea991414 4 0000000000000707 flame
+tile 77f42649533f9833 4 0000000000030707 flame
+tile 7b0ebf35f76cad40 4 0000000000010707 flame
+tile 922b872f7a8e735b 4 0303020200020000 flame
+tile 94e8460ae40cd9a6 4 0707070703010101 flame
+tile 953558e7a5c74e4a 4 808080e060e0c000 flame
+tile 99ce5831dc40939a 4 0000000000e0e0e0 flame
+tile a567187fef0ada88 4 404070e040000000 flame
+tile a7b075fee3475899 4 0000000000c0e0c0 flame
+tile baf030e36f296ed7 4 c040000040000000 flame
+tile be390a9bc98a5af0 4 0000000000e0e0e0 flame
+tile c9dc20a4a224a0dc 4 0303020200020000 flame
+tile ca2de996c65a1611 4 0000000000010707 flame
+tile ccc483f00bfbfcef 4 0000000000e0e0c0 flame
+tile cee5ddb62b6a0f56 4 0000000000e0e0e0 flame
+tile e83f63bf4bf95b00 4 c040000040000000 flame
+tile ea02801c1636d19d 4 0707070703010101 flame
+tile ee9aab09cff1872c 4 0301000001060200 flame
+tile ef2204bab9fc7a2e 4 0703030101010000 flame
+tile f082de503525235d 4 0000000000010707 flame
+tile f4c13acedd2abc0d 4 0000000000e0e0c0 flame
+tile f6941d3fcc2e1807 4 0000000000c0e0e0 flame
+tile fca9b1a74bf0521d 4 e0e0e0c0c0800000 flame
+
+# Tall windows (Fiona's Shrine)
+tile ce3780e59bc22e8f 4 fcfcfcfcfcfca000 shrinewindow
+
+# Campfire (Fiona's Forest)
+tile 0053e7c94d470d16 4 df7fffffffffffff campfire
+tile 0124fcd22b362b17 4 e0b0c0c040000000 campfire
+tile 02a10b4b63f22f16 4 0000000000004080 campfire
+tile 02ececc8c7eb2e98 4 00001ce0000080c0 campfire
+tile 091b7db6b83c4f7e 4 0000000000000006 campfire
+tile 0b6413a093daf126 4 fffffffffffffdfc campfire
+tile 0dfba15943f1b325 4 0000000000004080 campfire
+tile 0ebc13431da1d654 4 0100000300000101 campfire
+tile 0f5b49a6c24f6a73 4 0000000020200000 campfire
+tile 1102ba52d36f9135 4 9f1f172301010000 campfire
+tile 126323ba21eedcb0 4 0000000000300c07 campfire
+tile 145cae8c1cd16993 4 0000008000000000 campfire
+tile 171b779dc8e11843 4 8000000000000000 campfire
+tile 1d1e8f04e83e86b0 4 0100000000000101 campfire
+tile 2199e59c50055c55 4 00001ce0e040e0e0 campfire
+tile 24203e6839ab0d8b 4 fbfbfffff9f9e0c0 campfire
+tile 2478a42d367a5338 4 0818283011010307 campfire
+tile 256bfe49a9775714 4 00000000000010a1 campfire
+tile 2bd6e2d8570e7599 4 0000000000300c00 campfire
+tile 2dc102d858af82e9 4 0000000000300c00 campfire
+tile 333ee235648bbd56 4 f6f8feffffffffff campfire
+tile 37e21f25b984b2d3 4 cf3f7fdfdfff9fbf campfire
+tile 41371f4b52e3cab4 4 00000000000010a1 campfire
+tile 4cec37a60c3b6534 4 00000000000010a1 campfire
+tile 5051f130eb48d63c 4 fcfcf8e8c0c08080 campfire
+tile 5159313e6166f162 4 ffffffff7f7f3f3f campfire
+tile 51bd3562b91a1883 4 0103010000010101 campfire
+tile 5926a8589b420a14 4 0301010300000000 campfire
+tile 59fa581aa4b59214 4 0303010100000000 campfire
+tile 5aed9787fcf0d393 4 0000020200000000 campfire
+tile 5cbb1da55da196fc 4 0000000000300c07 campfire
+tile 5f2a577eca80cf3d 4 ffffffffffffff3f campfire
+tile 69250dd9574918d3 4 0100000303070f01 campfire
+tile 6946d8fd45aea48b 4 f8f9f8f8f1e1e0c0 campfire
+tile 6cbab73dd761d76c 4 8000000080c0c040 campfire
+tile 6eaf67f0516642bf 4 8080c0c060000000 campfire
+tile 709583f7503b1a90 4 0000000001000000 campfire
+tile 746e847099a957c6 4 fffffffefefeffff campfire
+tile 784f5935183362e5 4 cf3fffffffffffff campfire
+tile 7e38f7d2952c25ca 4 00001ce0e0c0e0e0 campfire
+tile 808d5b884693ca89 4 3f1f2f0f45878303 campfire
+tile 8427e8fd0f235965 4 0000000000000006 campfire
+tile 856422a28f60675e 4 cf3fffff7f7fffff campfire
+tile 8579b9a08061c7ff 4 0000000000004080 campfire
+tile 912b3a09cf5c1156 4 8080c00000804040 campfire
+tile 92f08e4c35350108 4 0000000000000006 campfire
+tile 9705c7ea7b828962 4 e0c0c04020000000 campfire
+tile 9e6256e201621ce1 4 0100000300000000 campfire
+tile a7700594eb4e0598 4 00001ce0000080c0 campfire
+tile a9c6a2b4ed877cb5 4 00000000000010a1 campfire
+tile af0cbbea5f042815 4 0000000000004080 campfire
+tile b72fb792bbe5ceaf 4 8080c0c040000000 campfire
+tile be35af91ac178607 4 fffffffffffffd7c campfire
+tile c08d5d3f29c2cb01 4 38109080c0f0f8e8 campfire
+tile c36a5f184308d5c4 4 0103000000000000 campfire
+tile c5a4655d5d2fc898 4 ffffff7f3f0c0800 campfire
+tile ca9374727df51083 4 fffffffffffefef6 campfire
+tile d16936a104fe0ce8 4 0000000000000006 campfire
+tile d2d88a082519ced1 4 f6f8feffffffffff campfire
+tile d672ca0347afc919 4 0141200000000000 campfire
+tile dce29ea6a2314e23 4 e0e0c0c0c0600000 campfire
+tile ddaf8cfc475fb3d0 4 f6f8feffffffffff campfire
+tile e2ad728d08d65961 4 fefeffffffffffff campfire
+tile e70f6beb5b5fc2cb 4 8fe7f79b0f0f0f1f campfire
+tile fa768bc5ecbb41b3 4 0707070301000000 campfire
+tile fe816f07b4970543 4 1f3f7f7f67230302 campfire

@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 172 tags shipped, thirteen areas complete.
-**Next: Heckran Cave (0x02F-0x031), Porre (0x032-0x038) and Fiona's Shrine (0x039, 0x1B4).**
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 287 tags shipped, sixteen areas complete.
+**Next: Choras (0x03A-0x03B, 0x03D-0x03E), West Cape (0x03F) and the Sun Shrine (0x040).** Fiona's Forest (0x053) is still to do.
 
 ## Rules
 
@@ -51,6 +51,14 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   untagged on purpose: the four eyes in the stone under it, the chest. Only seen sealed; not checked once the story opens it.
 - **Zenan Bridge and Melchior's Cabin, no new tags:** the bridge's bright sky and its glint on the water are sky; the cabin is
   built from Truce's tiles.
+- **Heckran Cave, 48 more tags:** its torches, as `flame`. The same torch on another background is made of other tiles, so each
+  background needs its own box; `flames.py` finds those missed. Left untagged on purpose: the torches' baskets, the bright
+  exit in 0x030, the green sparkle in 0x031, waterfalls, chests. Captured from every entrance and between, not against the full map.
+- **Fiona's Shrine and the campfire in her forest, 67 more tags:** `campfire` (66, 0x1B4) darkens the scene less than `flame`, as the
+  game already paints the firelight; it is tagged by exact colours, as the lit ground is nearly as bright. `shrinewindow` (1,
+  0x039) is a straight shaft. One tile paints the windows, their shafts and the central beam, so only the panes' top row is
+  tagged; the beam's top shares it. Left untagged on purpose: the golden head on the altar (it has eyes).
+- **Porre, no new tags:** built from Truce's tiles.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -83,6 +91,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 10 s for 60 captures |
 | `python3 $W/marked.py OUT.png COLS MUL NAME[@x,y,w,h]...` | The overlay of the shipped tags for the captures named only. Under a second |
 | `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
+| `python3 $W/flames.py` | Lists flames in the Heckran Cave captures and how much of each is tagged; edit it for other areas |
 | `bash $W/ba.sh subtle "torch 1b2 16 16" "inn c 56 10"` | 1080p, xBRZ 4x, without and with the lights: `run/ba-subtle.png` |
 | `python3 $W/px.py FILE.bmp x,y...` | Colours at points: is black still black? |
 | `bash $W/rebuild.sh` | Rebuilds the PC game after a change to `ps5_lightmap.c` or `ps5_hd2d.c`. For shaders run `ps5/tools/build-shaders.sh` first |
@@ -138,11 +147,14 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Zenan Bridge, Present | 0x020 | **Complete** (outdoors, without lights) |
 | Melchior's Cabin, Present | 0x028-0x029 | **Complete** |
 | Forest Ruins, Present | 0x02A | **Complete** (with the pyramid sealed) |
+| Heckran Cave, Present | 0x02F-0x031 | **Complete** (0x031 has no torches) |
+| Porre, Present | 0x032-0x038 | **Complete** |
+| Fiona's Shrine and the campfire scene, Present | 0x039, 0x1B4 | **Complete** (the forest itself, 0x053, is not done) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Present: Heckran Cave, Porre, Fiona's Shrine and Forest, Choras, West Cape, Sun Shrine, Northern Ruins.
+   - Present: Choras, West Cape, Sun Shrine, Northern Ruins, Fiona's Forest (0x053).
    - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,
      Cursed Woods, Fiona's Villa, Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
    - Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.

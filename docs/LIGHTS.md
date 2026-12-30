@@ -9,7 +9,8 @@ The game comes with a `lights.txt` beside `eboot.bin` (`ps5/lights.txt` in the s
 `/data/eggoftime/mods/lights/lights.txt`, is read after it: its tags add to the shipped ones and win where both name a tile.
 
 **Mapped so far:** Norstein Bekkler's tent (0x1B2) and the houses of Truce, Present (0x00C-0x012), Guardia
-Castle in the Present and the Middle Ages, its dungeon, Medina, the End of Time, Crono's and Lucca's houses, Melchior's Cabin and the Forest Ruins: 172 tags. Leene Square, Guardia Forest and Zenan Bridge were checked and have no lights. Next are Heckran Cave, Porre and Fiona's Shrine. The full order, and how to capture and tag rooms on a PC without the
+Castle in the Present and the Middle Ages, its dungeon, Medina, the End of Time, Crono's and Lucca's houses, Melchior's Cabin, the Forest Ruins,
+Heckran Cave, Porre, and Fiona's Shrine with the campfire scene: 287 tags. Leene Square, Guardia Forest and Zenan Bridge were checked and have no lights. Next are Choras, West Cape and the Sun Shrine. The full order, and how to capture and tag rooms on a PC without the
 console, are in [MASTER_REFERENCE.md](MASTER_REFERENCE.md).
 
 ## Tagging lights
