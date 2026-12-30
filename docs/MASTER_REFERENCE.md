@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 162 tags shipped, eight areas complete.
-**Next: Leene Square (0x005-0x008, 0x1B7), then Guardia Forest.**
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 162 tags shipped, ten areas complete.
+**Next: Zenan Bridge (0x020), Melchior's Cabin (0x028-0x029) and the Forest Ruins (0x02A).**
 
 ## Rules
 
@@ -44,6 +44,8 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   against 8.4). Left untagged on purpose: the bucket that leads to the Day of Lavos, the bushes, the sparkles.
 - **Crono's and Lucca's houses, no new tags:** built from Truce's tiles too. All 32 frames of each capture were checked. Left
   untagged on purpose: flowers in vases, stoves, clocks, mirrors, unlit desk lamps, flasks and Lucca's machines.
+- **Leene Square and Guardia Forest, no tags:** outdoors in daylight, without lights. All 32 frames of 20 captures were checked.
+  Left untagged on purpose: Lucca's idle Telepods in 0x008 (glass, domes, panel studs) and the black chest in 0x014.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -126,11 +128,13 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | End of Time | 0x1D0-0x1D1, 0x1D9, 0x054 | **Complete** (0x1D1, Spekkio's room, and 0x1D9, the Epoch, have no lights) |
 | Crono's house, Present | 0x001-0x002 | **Complete** |
 | Lucca's house, Present | 0x003-0x004, 0x009-0x00A | **Complete** (0x003's stair hall has no lights) |
+| Leene Square, Present | 0x005-0x008, 0x1B7 | **Complete** (outdoors, without lights) |
+| Guardia Forest, Present | 0x013-0x014 | **Complete** (outdoors, without lights) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Present: Leene Square, Guardia Forest, Zenan Bridge, Melchior's Cabin, Forest
+   - Present: Zenan Bridge, Melchior's Cabin, Forest
      Ruins, Heckran Cave, Porre, Fiona's Shrine and Forest, Choras, West Cape, Sun Shrine, Northern Ruins.
    - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,
      Cursed Woods, Fiona's Villa, Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
@@ -143,7 +147,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
      Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
 
 **Left for a separate pass, on purpose, after the static tagging:** animated flame flicker and ripples, and battle and magic
-effects. (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
+effects, among them the Telepods' flash and the gate opening at Leene Square. (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
 
 **Still open:**
 

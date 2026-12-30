@@ -9,11 +9,12 @@ All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this fi
 - **Light that falls on the scene (`hd2d_composite.frag`):** tagged lights light the floor, walls and characters around them, flicker, darken the room between them, and turn the BG relief toward them; sun windows cast a slanted shaft.
 - **Light in the air (`haze`):** flames and lamps have a halo and sun windows visible rays, kept inside the room. A flame's halo is tight and leaves black as black, so dark doorways and bars stay sharp. The built-in kinds light further and stronger, and sun windows no longer bloom over their own bars.
 - **Light tools (System Settings → Picture):** `Show lights` shows what counts as light; `Capture rooms` saves rooms for `ps5/tools/light_tagger.html`, an offline page for tagging them.
-- **Handoff (`docs/MASTER_REFERENCE.md`):** what is mapped, the PC capture workflow, and the ROM's room exit table (`K_NEW3.BIN`, 0xF386), which gives real entry coordinates for rooms reached from other rooms, and the order for the rest of the game, region by region: next Leene Square, then Guardia Forest.
+- **Handoff (`docs/MASTER_REFERENCE.md`):** what is mapped, the PC capture workflow, and the ROM's room exit table (`K_NEW3.BIN`, 0xF386), which gives real entry coordinates for rooms reached from other rooms, and the order for the rest of the game, region by region: next Zenan Bridge, Melchior's Cabin and the Forest Ruins.
 - **Guardia Castle and its dungeon:** torches, braziers, tall windows and kitchen lamps, and four light kinds set in `lights.txt`: `lantern`, `duskslit`, `breach` and `stainedglass`.
 - **Medina:** lit by Truce's tags, as its houses share their tiles; checked, no new tags.
 - **End of Time:** the portals and the lamp post, with two kinds of their own, `portal` and `lamppost`; the void around the platforms stays dark.
 - **Crono's and Lucca's houses:** lit by Truce's tags; checked, no new tags. A flat End of Time portal tile, tagged for every room, is now tagged for the End of Time only.
+- **Leene Square and Guardia Forest:** checked; in daylight and without lights, so no tags.
 - **Known problem:** while a text box is open at the top of the screen, torches in the rows just below it (30-93 of 248) stop glowing until it closes.
 - **Not yet done:** 60 fps frame pacing has not been tested on a console. Animated flame flicker and ripples, and battle and magic effects, come in a separate pass after the rooms are tagged.
 
