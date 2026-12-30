@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 383 tags shipped, thirty-one areas complete, the whole Present among them.
-**Next, in the Middle Ages: Sunken Desert, Magic Cave, Fiendlord's Keep** (`regions.py` gives the ids).
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 440 tags shipped, thirty-four areas complete, the whole Present among them.
+**Next, in the Middle Ages: Ozzie's Fort, Choras, Giant's Claw, Sun Shrine** (`regions.py` gives the ids).
 
 ## Rules
 
@@ -84,6 +84,16 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   the mountains' white sky, rainbows and water, and the shaft of light over the sword in 0x097 (painted, its source is out of sight).
 - **Cursed Woods, 6 more tags:** the candle in Frog's burrow (`tablecandle`), tied to 0x08D, as Guardia's dungeon loads two of its
   tiles too. The woods themselves have no lights.
+- **Sunken Desert and Magic Cave, no new tags:** the desert has no lights. The cave's torches (0x0A4) are Heckran Cave's, tagged in
+  every frame; 0x0A3 and 0x1B3 are outdoors. Left untagged on purpose: the bright exit in 0x0A4, chests.
+- **Fiendlord's Keep, 57 more tags:** wall lamps (`keeplamp`), candelabra (`candelabra`), the small lights on the towers outside
+  (`towerlight`, 0x0A5 only), and in the sanctum, 0x0AC, the blue flames (`fiendflame`) and the statue's two (`idolflame`). The
+  sanctum's kinds have `glow` and `haze` 0: `glow` painted a tan rim on the flames, and the void must stay black. Its black is now
+  0.00-0.01 of 255 on average, against 0.13-0.18 without tags, when the renderer put a grey smudge around each flame. Left untagged on
+  purpose: chests, chains, eyes, sparkles, the moon, and the outer walls, which the game already paints lit.
+- **The sanctum's hidden candelabra:** 0x0AC holds candelabra painted pure black, so `candelabra` holds in the seven rooms where they
+  can be seen (`LOCS` in `tag.py`). **Not checked: the Magus fight.** If the room brightens there and the candles show, they give no
+  light; adding `ac` to that list would light them in the dark walk too. The sanctum opens with a text box: press A before a picture.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -192,11 +202,14 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Denadoro Mountains, Middle Ages | 0x08E-0x097 | **Complete** (without lights; the big maps were checked at several positions, not every screen) |
 | Porre, Middle Ages | 0x098-0x09D | **Complete** |
 | Fiona's Villa, Middle Ages | 0x09E | **Complete** |
+| Sunken Desert, Middle Ages | 0x09F-0x0A1 | **Complete** (without lights) |
+| Magic Cave, Middle Ages | 0x0A3-0x0A4, 0x1B3 | **Complete** (only 0x0A4 has lights) |
+| Fiendlord's Keep, Middle Ages | 0x07D, 0x0A5-0x0B0, 0x1BE-0x1BF, 0x1D5-0x1D7; 0x02E, 0x03C | **Complete** (the Magus fight not seen; big rooms were checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Middle Ages: Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
+   - Middle Ages: Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.
    - Future: the domes, Site 16 and 32, Derelict Factory, Abandoned Sewers, Geno Dome, Death Peak, Sun Temple, Sun Shrine.
    - Prehistory: Mystic Mountains, Ioka, Forest Maze, Reptite Lair, Hunting Range, Laruba Ruins, Dactyl Nest, Tyranno Lair and
      its ruins, Sun Shrine.
@@ -210,6 +223,7 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
 
 **Still open:**
 
+- The sanctum of Fiendlord's Keep (0x0AC) during the Magus fight: do its candelabra show, and should they then give light?
 - The live test on a PS5 for 60 fps frame pacing.
 - **Torches go dark while a text box is open at the top** (renderer, not tags; not fixed). The lighting mask marks the box's
   rows, 30-93 of the picture's 248, as interface, but the room shown there still has its torches, just below the box as

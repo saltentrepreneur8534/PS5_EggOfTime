@@ -14,6 +14,11 @@ light hearth like=flame pool=1.6 radius=80 dim=0.15
 light candle like=lantern color=ffd878 pool=1.1 radius=52
 light nave like=sunwindow color=fff0c8 pool=1.2 radius=100 skew=0 haze=0.2
 light tablecandle like=flame pool=1.4 radius=72 dim=0.15
+light candelabra like=candle pool=1 radius=56 dim=0.12
+light keeplamp like=flame pool=1.5 radius=76 dim=0.12
+light towerlight like=litwindow color=ffc85a glow=0.8 pool=0.3 radius=24 dim=0 haze=0.15 solid=1
+light fiendflame like=flame color=5a6cff glow=0 pool=0.8 radius=72 dim=0 haze=0 solid=1
+light idolflame like=flame color=ff9a3c glow=0 pool=0.6 radius=110 dim=0 haze=0 solid=1
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -451,3 +456,70 @@ tile 468368ba42342834 4 0800000000001008 tablecandle loc=8d
 tile e052c7d20734177d 4 1000000010180804 tablecandle loc=8d
 tile ee7c5499b6e4f2a6 4 18383c3c3c1c0810 tablecandle loc=8d
 tile f939506494d7744e 4 2c040c0c10000000 tablecandle loc=8d
+
+# Tower lights (Fiendlord's Keep, outside)
+tile 20f4598369ae9e75 4 060e0c0000000000 towerlight loc=a5
+tile 7ae872e130209e9f 4 00000040c0c08000 towerlight loc=a5
+tile 817613a34bff6bd4 4 0101090f07030000 towerlight loc=a5
+tile 858593d0be216eb1 4 0000000000000406 towerlight loc=a5
+tile caaa5294e6e59a24 4 0000000000010100 towerlight loc=a5
+tile d2920186a02f07a2 4 8080c0c080000000 towerlight loc=a5
+
+# Wall lamps (Fiendlord's Keep)
+tile 00c246b9d02da031 4 0000000000008080 keeplamp
+tile 14b66f00a8fe7c9a 4 c0c0808080000000 keeplamp
+tile 1f7f869ee6989cc8 4 0000000000000080 keeplamp
+tile 51c35997fefa84c3 4 c0c0c08000000080 keeplamp
+tile 766762434b6d1d0e 4 0000000000000080 keeplamp
+tile 8c969296cdd081da 4 c0c0e0e0c0c08000 keeplamp
+tile b6d233f5849ea47b 4 c0c0808080c0c0a0 keeplamp
+tile f078cbb52da58281 4 0000000000008080 keeplamp
+tile f371f8a39b1f1061 4 00000000000080c0 keeplamp
+
+# Candelabra (Fiendlord's Keep)
+tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,1d5,1d6
+tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,1d5,1d6
+tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=3c,7d,a6,a9,aa,1d5,1d6
+tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=3c,7d,a6,a9,aa,1d5,1d6
+
+# Blue flames (Fiendlord's Keep, the sanctum)
+tile 12017cfebccb1181 4 8080e0e0e0c00000 fiendflame loc=ac
+tile 153c4a7df8528512 4 c0c0c08000000000 fiendflame loc=ac
+tile 200492285fab0129 4 030f1f7f3f1f0f07 fiendflame loc=ac
+tile 2e93dfa41b2b0bd5 4 00e0f0f8f8f0e0e0 fiendflame loc=ac
+tile 35de913bdcf73941 4 030f3f7f3f3f1f0f fiendflame loc=ac
+tile 4287f6fcc7ee82db 4 0203060606060000 fiendflame loc=ac
+tile 50b8ae4f1e0603b1 4 030f1f7f3f1f1f1f fiendflame loc=ac
+tile 547009782ef1c64b 4 d0f0e0c000000000 fiendflame loc=ac
+tile 5eabbff6a0473854 4 00e0f0f8f8f0e0c0 fiendflame loc=ac
+tile 6b572a44783d9539 4 070f3f7f3f1f0f0f fiendflame loc=ac
+tile 8230c2fe8c0a13df 4 c0c0808080800000 fiendflame loc=ac
+tile 86afeebf0a7e159f 4 0f0f0f0707020000 fiendflame loc=ac
+tile 8ca3701112a0d56a 4 00e0f0f8f8f0f0e0 fiendflame loc=ac
+tile b96e96b2bcb7f593 4 030101030c040000 fiendflame loc=ac
+tile d096a31408a499f3 4 00e0f0f8f0e0e0c0 fiendflame loc=ac
+tile dbddb6a2eb95c3ca 4 1f0f0f0703000000 fiendflame loc=ac
+
+# The statue's flames (Fiendlord's Keep, the sanctum)
+tile 094db5b9d5aa1e70 4 f8b030909080c0c0 idolflame loc=ac
+tile 14673ecfc4a9e662 4 000000c0e0f0f0f8 idolflame loc=ac
+tile 149ab472794d3f1e 4 f0f0f0e0e0c08080 idolflame loc=ac
+tile 2ea312f2e73877cc 4 0f0f0f0703030301 idolflame loc=ac
+tile 3168652f0db8f631 4 1f1f0f0f07030100 idolflame loc=ac
+tile 35130e0419bc9a2a 4 0703030000000000 idolflame loc=ac
+tile 3610e71dc981ba29 4 e0e0c00000000000 idolflame loc=ac
+tile 4f1b51c7b952b724 4 f8f8fcfcfcfcf8f8 idolflame loc=ac
+tile 5d116a1ad56d5a6d 4 c080800000000000 idolflame loc=ac
+tile 6194755a6d75b14f 4 1f3f3f3f3f3f3f3f idolflame loc=ac
+tile 6cffa0b800046dfd 4 00200103070f0f1f idolflame loc=ac
+tile 777908e029b6fe91 4 7820000000000000 idolflame loc=ac
+tile 79f263bf9f0d05e6 4 80406070f0600000 idolflame loc=ac
+tile 7d5413e608bc2d71 4 1f1f1f1f1f1f0f0f idolflame loc=ac
+tile 83b5ed5745c1067a 4 0101000000000000 idolflame loc=ac
+tile 94a6f7fd4e1548f7 4 0000000100080800 idolflame loc=ac
+tile 958a13e6eee7adb7 4 02040c1d1e0c0000 idolflame loc=ac
+tile adf58a0bb72e0d66 4 fcfcfcfcfcfcfcfc idolflame loc=ac
+tile cd2fa3b471024392 4 3f1f1f1f0f0f0703 idolflame loc=ac
+tile d334d7abf24199c1 4 f8f0f0f0e0707478 idolflame loc=ac
+tile d562ca8f1caaf8b2 4 1f1f1f3f3f3f3f3f idolflame loc=ac
+tile e517f07992049e29 4 fcf8f8f8f8f8f8f0 idolflame loc=ac
