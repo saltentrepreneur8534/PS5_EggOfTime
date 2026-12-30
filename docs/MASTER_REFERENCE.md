@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 161 tags shipped, six areas complete.
-**Next: the rest of the Present, from Crono's house (0x001-0x002) and Lucca's on.**
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 162 tags shipped, eight areas complete.
+**Next: Leene Square (0x005-0x008, 0x1B7), then Guardia Forest.**
 
 ## Rules
 
@@ -42,6 +42,10 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   by their own texels (`glow`), with `haze` 0: they touch corner to corner, so the renderer joins them into one box-shaped
   light, and any haze fills the gaps between them. The void stays slightly darker than without lights (mean about 7.5 of 255,
   against 8.4). Left untagged on purpose: the bucket that leads to the Day of Lavos, the bushes, the sparkles.
+- **Crono's and Lucca's houses, no new tags:** built from Truce's tiles too. All 32 frames of each capture were checked. Left
+  untagged on purpose: flowers in vases, stoves, clocks, mirrors, unlit desk lamps, flasks and Lucca's machines.
+- **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
+  without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
   it has at least a quarter share (`weight2` 4 of 16). Before, a portal lit the outline of Robo standing before it.
 
@@ -70,6 +74,8 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/elc.py` | Lists the captures |
 | `python3 $W/elc.py OUT.png COLS MUL NAME[@x,y,w,h[,shot]]...` | Shows captures or crops enlarged, to find box coordinates |
 | `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 10 s for 60 captures |
+| `python3 $W/marked.py OUT.png COLS MUL NAME[@x,y,w,h]...` | The overlay of the shipped tags for the captures named only. Under a second |
+| `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
 | `bash $W/ba.sh subtle "torch 1b2 16 16" "inn c 56 10"` | 1080p, xBRZ 4x, without and with the lights: `run/ba-subtle.png` |
 | `python3 $W/px.py FILE.bmp x,y...` | Colours at points: is black still black? |
 | `bash $W/rebuild.sh` | Rebuilds the PC game after a change to `ps5_lightmap.c` or `ps5_hd2d.c`. For shaders run `ps5/tools/build-shaders.sh` first |
@@ -118,14 +124,13 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Guardia dungeon ("Prison Towers"), Present | 0x01C-0x01E, 0x047-0x048, 0x04B | **Complete** (0x01C and 0x04B are outdoors, without lights) |
 | Medina, Present | 0x01F, 0x021-0x024, 0x027 | **Complete** (0x01F is outdoors, without lights; its south end was only looked at, not captured) |
 | End of Time | 0x1D0-0x1D1, 0x1D9, 0x054 | **Complete** (0x1D1, Spekkio's room, and 0x1D9, the Epoch, have no lights) |
-
-Crono's house (0x001-0x002) and Lucca's (0x009) share Truce's window tiles and were captured for them, but have not been gone
-over as areas of their own.
+| Crono's house, Present | 0x001-0x002 | **Complete** |
+| Lucca's house, Present | 0x003-0x004, 0x009-0x00A | **Complete** (0x003's stair hall has no lights) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Present: the rest of Crono's and Lucca's houses, Leene Square, Guardia Forest, Zenan Bridge, Melchior's Cabin, Forest
+   - Present: Leene Square, Guardia Forest, Zenan Bridge, Melchior's Cabin, Forest
      Ruins, Heckran Cave, Porre, Fiona's Shrine and Forest, Choras, West Cape, Sun Shrine, Northern Ruins.
    - Middle Ages: Truce and Truce Canyon, Guardia Forest, Manolia Cathedral, Zenan Bridge, Dorino, Denadoro Mountains, Porre,
      Cursed Woods, Fiona's Villa, Sunken Desert, Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw, Sun Shrine.

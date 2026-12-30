@@ -187,7 +187,8 @@ tile e14e7629da545429 4 ffffffffffffffff portal
 tile e6ca7705986efc26 4 030f1f3f7f7fffff portal
 tile e952785ba4744369 4 ffffffffffffffff portal
 tile f485a73e2c0b2118 4 ffff7b3100000000 portal
-tile f66976c36f70f483 4 ffffffffffffffff portal
+tile f66976c36f70f483 4 ffffffffffffffff portal loc=1d0
+tile f66976c36f70f483 4 ffffffffffffffff portal loc=54
 tile f7d954015278ecf7 4 fffffefe7c380000 portal
 
 # Lamp post (End of Time)
