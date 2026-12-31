@@ -39,6 +39,8 @@ light omenarc like=neon color=auto glow=0.9 pool=0.7 radius=40 flicker=0 dim=0 h
 light omenorb like=neon color=auto glow=1 pool=1.1 radius=48 flicker=0 dim=0.05 haze=0.08 solid=1
 light omenpipe like=neon color=ff8a20 glow=0.2 pool=0.2 radius=64 flicker=0 dim=0 haze=0 solid=1
 light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
+light cavetorch like=flame color=d8ff50 pool=1.7 radius=90
+light unlit like=neon glow=0 pool=0 radius=4 flicker=0 dim=0 haze=0
 light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
 light feasttorch like=flame pool=1.6 radius=96 dim=0.1
 light bonfire like=campfire pool=1.5 radius=120 dim=0.1
@@ -752,34 +754,6 @@ tile a8e1f2ac35f6fb29 4 1301010000000000 flame
 tile efdff1d89cd2fb10 4 0010000000000000 flame
 tile f3e2353b94bb1ca8 4 00000000000f0707 flame
 
-# Braziers (Tyranno Lair)
-tile 0ba84760d1a76b02 4 fcfc381000000000 lairflame loc=12b,12c,12e,130,1ae
-tile 1a7f9ca690efd04f 4 f0f0f0fcfcfcfefe lairflame loc=12b,12c,12e,130,1ae
-tile 1fc6882ae8bb8562 4 0000000080e0f8f8 lairflame loc=12b,12c,12e,130,1ae
-tile 28a30e14da520e15 4 00000000030f1f3f lairflame loc=12b,12c,12e,130,1ae
-tile 3d38842d7614ed34 4 fefefefcf4e04000 lairflame loc=12b,12c,12e,130,1ae
-tile 44d7cf1aff4ff5a5 4 00000000070f1f3f lairflame loc=12b,12c,12e,130,1ae
-tile 4d56dbd3ee0cfd70 4 fcf8d89000000000 lairflame loc=12b,12c,12e,130,1ae
-tile 58607aedbc94fff6 4 f8f8f8f8f8f8fcfc lairflame loc=12b,12c,12e,130,1ae
-tile 5f408b8f978f8083 4 3f3f3f3b39300000 lairflame loc=12b,12c,12e,130,1ae
-tile 60d43300edd80c9c 4 00000000070f1f3f lairflame loc=12b,12c,12e,130,1ae
-tile 61aa9057413105c7 4 00000000c0e0f8f8 lairflame loc=12b,12c,12e,130,1ae
-tile 6b483af8133c92f7 4 1f07060201010000 lairflame loc=12b,12c,12e,130,1ae
-tile 7291a85c1e048ddd 4 3f3f3f3f3f3f1f1f lairflame loc=12b,12c,12e,130,1ae
-tile 97dae6e71d3aa2ca 4 f0f0f0fcfcfefeff lairflame loc=12b,12c,12e,130,1ae
-tile 9906b02f0080baac 4 0303010101000000 lairflame loc=12b,12c,12e,130,1ae
-tile 9f6b18ca11d5210e 4 0000000000000101 lairflame loc=12b,12c,12e,130,1ae
-tile 9fb94c2a5f4dbc30 4 3f3f3f7f7f7fffff lairflame loc=12b,12c,12e,130,1ae
-tile a9458ecbd2812426 4 00000000070f1f3f lairflame loc=12b,12c,12e,130,1ae
-tile ac5660c50f7af666 4 3f3f1f1f1f1f1f1f lairflame loc=12b,12c,12e,130,1ae
-tile ba6f212bf13cbed5 4 00000000c0e0f0f8 lairflame loc=12b,12c,12e,130,1ae
-tile c169e0ad0142ecec 4 f8f0f8fcfefefefe lairflame loc=12b,12c,12e,130,1ae
-tile c1f52372b316c000 4 ffffff3f3e1c0800 lairflame loc=12b,12c,12e,130,1ae
-tile ca198dcab2fd841d 4 3f3f3f7f7f7f7f3f lairflame loc=12b,12c,12e,130,1ae
-tile d72ea7284cf00c43 4 3723230120000000 lairflame loc=12b,12c,12e,130,1ae
-tile f1f390f311f9eb6f 4 00000000c0f0f8f8 lairflame loc=12b,12c,12e,130,1ae
-tile f97db8739220e88d 4 fefdfefa60e04000 lairflame loc=12b,12c,12e,130,1ae
-
 # Candelabra (Zeal)
 tile c4b7ebe05311d25c 4 8c808c8c84808000 zealcandle
 
@@ -895,6 +869,16 @@ tile a07d5f23ea84eecb 4 00000000000000f0 halltube loc=19f,1c3
 tile bb0a9dc0f536d040 4 fcffffffffffffff halltube loc=19f,1c3
 tile dabd08cc2bc0fa08 4 ff3f000000000000 halltube loc=19f,1c3
 
+# Lime torches (Lost Sanctum, Winding Passage)
+tile 2e260ea31f61e854 4 0000000000f8e0e0 cavetorch loc=242
+tile 36e18b7af136a648 4 e0f0f0f0e0e0e080 cavetorch loc=242
+tile 53f782bf3680290e 4 070f0f0f27070301 cavetorch loc=242
+tile f3e2353b94bb1ca8 4 00000000000f0707 cavetorch loc=242
+
+# Bare rock in the colours of Winding Passage, a flame in the Reptite Lair
+tile a8e1f2ac35f6fb29 4 3f3f3f3f3f3f0000 unlit loc=242
+tile efdff1d89cd2fb10 4 e0f0e0e0e0e00000 unlit loc=242
+
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6
@@ -906,26 +890,80 @@ tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
 tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=b7,b8,1d5,1d6
 
 # Tall windows (Giant's Claw)
-tile 17ad34f014b93c21 4 0000000000000007 clawwindow loc=12e,131
+tile 17ad34f014b93c21 4 0000000000000007 clawwindow loc=12e,131,22b
 tile 17ad34f014b93c21 4 0000000000000007 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f clawwindow loc=12e,131
+tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f clawwindow loc=12e,131,22b
 tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 353cd4eb859656bb 4 f0c0000000000000 clawwindow loc=12e,131
+tile 353cd4eb859656bb 4 f0c0000000000000 clawwindow loc=12e,131,22b
 tile 353cd4eb859656bb 4 f0c0000000000000 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f clawwindow loc=12e,131
+tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f clawwindow loc=12e,131,22b
 tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 clawwindow loc=12e,131
+tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 clawwindow loc=12e,131,22b
 tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 clawwindow loc=12e,131
+tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 clawwindow loc=12e,131,22b
 tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 clawwindow loc=12e,131
+tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 clawwindow loc=12e,131,22b
 tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 712cabb1bf5d6b3d 4 00000000000000e0 clawwindow loc=12e,131
+tile 712cabb1bf5d6b3d 4 00000000000000e0 clawwindow loc=12e,131,22b
 tile 712cabb1bf5d6b3d 4 00000000000000e0 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=12e,131
+tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=12e,131,22b
 tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=12e,131
+tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=12e,131,22b
 tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
+
+# Braziers (Tyranno Lair)
+tile 0ba84760d1a76b02 4 fcfc381000000000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 0ba84760d1a76b02 4 fcfc381000000000 lairflame loc=228
+tile 1a7f9ca690efd04f 4 f0f0f0fcfcfcfefe lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 1a7f9ca690efd04f 4 f0f0f0fcfcfcfefe lairflame loc=228
+tile 1fc6882ae8bb8562 4 0000000080e0f8f8 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 1fc6882ae8bb8562 4 0000000080e0f8f8 lairflame loc=228
+tile 28a30e14da520e15 4 00000000030f1f3f lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 28a30e14da520e15 4 00000000030f1f3f lairflame loc=228
+tile 3d38842d7614ed34 4 fefefefcf4e04000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 3d38842d7614ed34 4 fefefefcf4e04000 lairflame loc=228
+tile 44d7cf1aff4ff5a5 4 00000000070f1f3f lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 44d7cf1aff4ff5a5 4 00000000070f1f3f lairflame loc=228
+tile 4d56dbd3ee0cfd70 4 fcf8d89000000000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 4d56dbd3ee0cfd70 4 fcf8d89000000000 lairflame loc=228
+tile 58607aedbc94fff6 4 f8f8f8f8f8f8fcfc lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 58607aedbc94fff6 4 f8f8f8f8f8f8fcfc lairflame loc=228
+tile 5f408b8f978f8083 4 3f3f3f3b39300000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 5f408b8f978f8083 4 3f3f3f3b39300000 lairflame loc=228
+tile 60d43300edd80c9c 4 00000000070f1f3f lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 60d43300edd80c9c 4 00000000070f1f3f lairflame loc=228
+tile 61aa9057413105c7 4 00000000c0e0f8f8 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 61aa9057413105c7 4 00000000c0e0f8f8 lairflame loc=228
+tile 6b483af8133c92f7 4 1f07060201010000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 6b483af8133c92f7 4 1f07060201010000 lairflame loc=228
+tile 7291a85c1e048ddd 4 3f3f3f3f3f3f1f1f lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 7291a85c1e048ddd 4 3f3f3f3f3f3f1f1f lairflame loc=228
+tile 97dae6e71d3aa2ca 4 f0f0f0fcfcfefeff lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 97dae6e71d3aa2ca 4 f0f0f0fcfcfefeff lairflame loc=228
+tile 9906b02f0080baac 4 0303010101000000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 9906b02f0080baac 4 0303010101000000 lairflame loc=228
+tile 9f6b18ca11d5210e 4 0000000000000101 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 9f6b18ca11d5210e 4 0000000000000101 lairflame loc=228
+tile 9fb94c2a5f4dbc30 4 3f3f3f7f7f7fffff lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile 9fb94c2a5f4dbc30 4 3f3f3f7f7f7fffff lairflame loc=228
+tile a9458ecbd2812426 4 00000000070f1f3f lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile a9458ecbd2812426 4 00000000070f1f3f lairflame loc=228
+tile ac5660c50f7af666 4 3f3f1f1f1f1f1f1f lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile ac5660c50f7af666 4 3f3f1f1f1f1f1f1f lairflame loc=228
+tile ba6f212bf13cbed5 4 00000000c0e0f0f8 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile ba6f212bf13cbed5 4 00000000c0e0f0f8 lairflame loc=228
+tile c169e0ad0142ecec 4 f8f0f8fcfefefefe lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile c169e0ad0142ecec 4 f8f0f8fcfefefefe lairflame loc=228
+tile c1f52372b316c000 4 ffffff3f3e1c0800 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile c1f52372b316c000 4 ffffff3f3e1c0800 lairflame loc=228
+tile ca198dcab2fd841d 4 3f3f3f7f7f7f7f3f lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile ca198dcab2fd841d 4 3f3f3f7f7f7f7f3f lairflame loc=228
+tile d72ea7284cf00c43 4 3723230120000000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile d72ea7284cf00c43 4 3723230120000000 lairflame loc=228
+tile f1f390f311f9eb6f 4 00000000c0f0f8f8 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile f1f390f311f9eb6f 4 00000000c0f0f8f8 lairflame loc=228
+tile f97db8739220e88d 4 fefdfefa60e04000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
+tile f97db8739220e88d 4 fefdfefa60e04000 lairflame loc=228
 
 # Green bands (Black Omen)
 tile 703798b2dc2455ec 4 3ffff80000000000 omenarc loc=1c3
