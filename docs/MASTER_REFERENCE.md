@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 845 tags shipped, a hundred and two areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
-the whole of Antiquity, the Black Omen, the whole Lost Sanctum (Prehistory and Middle Ages sides) and the Dimensional Vortex' Batches 1 and 2. **Next: the Dimensional Vortex, Batch 3** (listed under "What comes next").
+**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 916 tags shipped, a hundred and twenty-seven areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
+the whole of Antiquity, the Black Omen, the whole Lost Sanctum (Prehistory and Middle Ages sides) and the whole Dimensional Vortex. **Next: Time's Eclipse and the Arena of the Ages** (listed under "What comes next").
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
 (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
@@ -208,16 +208,23 @@ the whole of Antiquity, the Black Omen, the whole Lost Sanctum (Prehistory and M
   from 15.5 seconds on, with both its candelabra lit, but not captured. Not checked: the fights, every screen of the big rooms, and other points of the story.
 - **Dimensional Vortex, Batch 1 (Planar Interstice, Strath, Hallowed Falls, Ancient Keep, Curious Village, Nameless Cave, Frozen Cliffs), no new tags:** the Ancient Keep's blue torches
   share tiles with the castle's warm ones and were lit orange, so 0x256 joined `blueflame` in `LOCS`. **`blueflame` now names exactly 8 rooms, the most one line takes;** `tag.py` splits it by itself
-  if a clone in Batch 3 joins, and the number of tags then goes up. Truce's tags light the Curious Village's lamps. The other rooms have no lights. Left untagged on purpose: the Planar Interstice's
+  if another room joins, and the number of tags then goes up (none of Batch 3's did). Truce's tags light the Curious Village's lamps. The other rooms have no lights. Left untagged on purpose: the Planar Interstice's
   circuit floors (like the Black Omen's; the user's decision) and wall panels, flowers in vases, stoves and food in the village, the Keep's blue patterned pillars (still), pale floor markings, armour statues,
   enemies, save points. Fog drifts over the Planar Interstice, Hallowed Falls and the Nameless Cave, so `anim.py` is no use there and two pictures never match. Not checked: the fights, other points of the
   story, every screen of the big rooms, and **the rest of the Planar Interstice: its view was the same from every position tried**, so anything beyond it, such as past the door at the top, is unseen.
 - **Dimensional Vortex, Batch 2 (Volcano, Temporal Research Lab, Twilight Grotto), 46 more tags:** the Volcano's lava (`lava`, 22 tags, by `LOCS` in 0x260-0x263, 0x266, 0x267 and 0x28F) and its moving fires
   (`lavaflame`, 24 tags, 0x266 and 0x28F only). The fires roam near Crono and are probably enemies; they are lit all the same, as they are plain flames (the user's decision). The rock's glowing crust has the lava's colours, so `ONLY`
   in `tag.py` holds `lava` to the lava's own full tiles. `lava` is weak on purpose, see "A big light is a box" below. 0x264 and 0x265 have no lights. The Lab is built from the Factory's and Geno Dome's tiles, so its green pads,
-  floor LEDs and door panels were lit already (`liftpad`, `led`, `laser`). One lamp there is not lit: the teal bar on the wall of 0x26F, 5 still texels, is Geno Dome's `gatelamp` tile, and `LOCS` does not name 0x26F. The Grotto's three rooms are one map in three colours; its green patches are dull, rippling pools under mist, so they have no tags, and `anim.py` is no use there. At most 0.36% of the dark
+  floor LEDs and door panels were lit already (`liftpad`, `led`, `laser`). The teal bar on the wall of 0x26F is Geno Dome's `gatelamp` tile; 0x26F joined its `LOCS` with Batch 3. The Grotto's three rooms are one map in three colours; its green patches are dull, rippling pools under mist, so they have no tags, and `anim.py` is no use there. At most 0.36% of the dark
   texels became visibly brighter in the final pictures. Left untagged on purpose: the bright exit in 0x260 (still), the glowing rock, the Lab's red floor strips, dull red grating dots, the monitor in 0x26E and item sparkles, chests, enemies. For the
   effects pass: the electric arc in 0x26F. Not checked: the fights (0x26B and 0x26E open with a text box), other points of the story, and every screen of the big rooms.
+- **Dimensional Vortex, Batch 3 (the 28 rooms that use earlier areas again, with the three Dreamscapes), 71 more tags:** 0x278's windows joined `clawwindow`, 0x281's candelabra `candelabra`, 0x27D, 0x293 and 0x294 `warnlamp`,
+  0x294 (and the Lab's 0x26F) `gatelamp`; the last two now take two lines a tile. The cathedral's candles are one flat tile, so 0x273 has a line of its own. **0x288 is neither 0x242 nor 0x245:** it has Heckran Cave's animated torch tiles, in lime, behind
+  drifting mist. It joined `cavetorch` with boxes of its own; `unlit` is not needed. 0x27E's column flames are the Sun Temple's in green (`columngreen`); its door orbs follow by `color=auto`. The Castle and Household Dreamscapes are sepia: their
+  windows (`dreamwindow`) and the wall lamps of 0x287 (`dreamlamp`) are warm, with `solid=1`, as the plain window and lamp kinds spilled into the void. Lit already: the torches of 0x282, 0x285 and 0x27B, 0x27B's window, 0x27C's tubes and LEDs.
+  The other rooms have no lights. Left untagged on purpose: **0x27C's `warnlamp` (switched off, do not add it)**, the thin slits beside 0x27B's stairs, the bright exit in 0x282, the banner poles in 0x286, floor strips, chests, enemies, save points.
+  0x27D rides its belt into 0x293 before `cap.sh` captures, so `c27d_*` show 0x293; 0x27D was seen in pictures only, in its fight. 0x273 crashes the PC build at `16 16`, `8 22`, `24 12` and `24 28`, 0x282 gave no capture at `16 16` and `28 5`. At most 0.5% of the
+  dark texels became visibly brighter, but for 0x288 (1.6%, its mist moves), 0x285 (1.8%, its own dark stone) and the moving belts. Not checked: the fights, other points of the story, and every screen of the big rooms.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -258,6 +265,8 @@ and it changes as the camera scrolls.
 - **Names in `lights_def.py` are shared:** a new predicate with an old one's name changes the old kind's tags. `blaze` did so to `idolflame`. After tagging, `diff OLD.txt ps5/lights.txt | grep '^<'` must show only lines you meant to change.
 - **Crono in the box:** a fire's colours are also those of Crono's face and hands. Take the box where nobody stands (`lavaflame` comes from 0x28F alone) and let `LOCS` name the other rooms.
 
+- **Mist in the box:** where mist drifts over a light, a colour predicate tags the mist's tiles too, and they cover the room. For a known light in other colours, name the kind in `RECOLOR` in `tag.py`: it takes only tiles that have the old kind, with exactly its texels.
+
 ### Checked, and not checked
 
 - The PS5 build compiles and links cleanly with this code. **It has not run on a console: 60 fps frame pacing needs a live
@@ -283,7 +292,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/elc.py` | Lists the captures. Like the next command it loads all of them, and with 1,249 that took 26 GB of memory: use `crop.py` and `chk.py` instead |
 | `python3 $W/elc.py OUT.png COLS MUL NAME[@x,y,w,h[,shot]]...` | Shows captures or crops enlarged, to find box coordinates |
 | `python3 $W/crop.py OUT.png COLS MUL NAME@x,y,w,h[,shot]...` | The same crops, but reads only the captures named: much faster |
-| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 45 s for 650 captures; with `MARK=0` before it, it skips `marks.png` and takes a few seconds: run it in full once the boxes are final |
+| `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 45 s for 650 captures, 2 minutes for 1,500; with `MARK=0` before it, it skips `marks.png` and takes a few seconds: run it in full once the boxes are final |
 | `python3 $W/dump.py NAME@x,y,w,h` | A box's colours as hex text, to write a predicate |
 | `python3 $W/marked.py OUT.png COLS MUL NAME[@x,y,w,h]...` | The overlay of the shipped tags for the captures named only. Under a second |
 | `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
@@ -443,20 +452,36 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Volcano, Dimensional Vortex | 0x260-0x267, 0x28F | **Complete** (0x264 and 0x265 have no lights; checked at several positions, not every screen; the fights not seen) |
 | Temporal Research Lab, Dimensional Vortex | 0x268-0x26F | **Complete** (the electric arc in 0x26F is for the effects pass; checked at several positions, not every screen; the fights not seen) |
 | Twilight Grotto, Dimensional Vortex | 0x270, 0x299-0x29A | **Complete** (without lights; checked at several positions, not every screen) |
+| Dactyl Nest, Dimensional Vortex | 0x271 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Mountain of Woe, Dimensional Vortex | 0x272 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Manolia Cathedral, Dimensional Vortex | 0x273 | **Complete** (checked at several positions, not every screen) |
+| Guardia Forest, Dimensional Vortex | 0x274 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Site 16, Dimensional Vortex | 0x275 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Sunken Desert, Dimensional Vortex | 0x276 | **Complete** (without lights; checked at several positions, not every screen) |
+| Fiendlord's Keep, Dimensional Vortex | 0x277, 0x281 | **Complete** (0x277 is outdoors, without lights; checked at several positions, not every screen) |
+| Tyranno Lair, Dimensional Vortex | 0x278 | **Complete** (checked at several positions, not every screen) |
+| Ocean Palace, Dimensional Vortex | 0x279 | **Complete** (without lights to tag; checked at several positions, not every screen) |
+| Truce Canyon, Dimensional Vortex | 0x27A | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Prison Towers, Dimensional Vortex | 0x27B | **Complete** (checked at several positions, not every screen) |
+| Abandoned Sewers, Dimensional Vortex | 0x27C | **Complete** (checked at several positions, not every screen) |
+| Geno Dome, Dimensional Vortex | 0x27D, 0x293-0x294 | **Complete** (0x27D seen in pictures only; its lamps and 0x293's need the live test; checked at several positions, not every screen) |
+| Black Omen, Dimensional Vortex | 0x27E | **Complete** (checked at several positions, not every screen) |
+| Forest Maze, Dimensional Vortex | 0x27F | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Mudbeast Den, Dimensional Vortex | 0x280 | **Complete** (without lights; checked at several positions, not every screen) |
+| Heckran Cave, Dimensional Vortex | 0x282 | **Complete** (checked at several positions, not every screen) |
+| Arris Dome Substructure, Dimensional Vortex | 0x283 | **Complete** (without lights; checked at several positions, not every screen) |
+| Denadoro Mountains, Dimensional Vortex | 0x284 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Castle Dreamscape, Dimensional Vortex | 0x285 | **Complete** (seen whole from one view) |
+| Leene Square Dreamscape, Dimensional Vortex | 0x286 | **Complete** (outdoors, without lights; seen whole from one view) |
+| Household Dreamscape, Dimensional Vortex | 0x287 | **Complete** (seen whole from one view) |
+| Winding Passage, Dimensional Vortex | 0x288 | **Complete** (lime torches; checked at several positions, not every screen) |
+| Mount Emerald, Dimensional Vortex | 0x289 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Millennia Wood, Dimensional Vortex | 0x28A | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - The places new in the DS version (0x214-0x29C). The Lost Sanctum is done, both sides. **The Dimensional Vortex, 65 rooms in three batches, is under way: Batches 1 and 2 are done, Batch 3 is next** (save points in brackets):
-     - **Batch 1, areas of its own, 17 rooms (done):** Planar Interstice 0x253, 0x295-0x296; Strath 0x254; Hallowed Falls 0x255; Ancient Keep 0x256; Curious Village 0x257-0x258;
-       Nameless Cave 0x259, 0x297-0x298 (`259 29 20`, `297 29 20`, `298 29 20`); Frozen Cliffs 0x25A-0x25F.
-     - **Batch 2, areas of its own, 20 rooms (done):** Volcano 0x260-0x267, 0x28F; Temporal Research Lab 0x268-0x26F; Twilight Grotto 0x270, 0x299-0x29A (`270 24 41`, `299 24 41`, `29a 24 41`).
-     - **Batch 3, areas used again, 28 rooms (next)** (25 clones of areas already mapped, and three Dreamscapes): Dactyl Nest 0x271; Mountain of Woe 0x272; Manolia Cathedral 0x273; Guardia Forest 0x274;
-       Site 16 0x275; Sunken Desert 0x276; Fiendlord's Keep 0x277, 0x281; Tyranno Lair 0x278; Ocean Palace 0x279; Truce Canyon 0x27A; Prison Towers 0x27B; Abandoned Sewers 0x27C (`27c 16 29`);
-       Geno Dome 0x27D, 0x293-0x294; Black Omen 0x27E; Forest Maze 0x27F; Mudbeast Den 0x280; Heckran Cave 0x282; Arris Dome Substructure 0x283; Denadoro Mountains 0x284; Castle, Leene
-       Square and Household Dreamscape 0x285-0x287; Winding Passage 0x288; Mount Emerald 0x289; Millennia Wood 0x28A. Kinds held to their rooms by `LOCS` do not reach a clone until it is
-       added there: `anyroom.py` shows them. Look at the colours before adding one: a clone can have the same tiles in other colours. 0x288, not looked at yet, is a third Winding Passage: only a look tells
-       whether its torches are lime, as in 0x242 (then add it to `cavetorch` and `unlit`), or orange, as in 0x245 (then add nothing).
+   - The places new in the DS version (0x214-0x29C). The Lost Sanctum and the Dimensional Vortex, all three batches, are done.
    - Then the rest: Time's Eclipse (0x24F-0x252) and the Arena of the Ages (0x29B, `29b 30 15`).
    - Rooms with an area name but no era in `regions.py`, not looked at: Leene Square (0x050-0x051, 0x055, 0x0FC, 0x10E, 0x18E), Death Peak (0x056, 0x1AD), Manolia Cathedral (0x057),
      Guardia Forest (0x0CC), Lucca's House (0x159), Crono's House (0x18F). Probably scripted scenes.
@@ -471,7 +496,7 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
   there have none either). It cannot be tagged, so only the lower half of the flame gives light. No seam shows in the PC pictures.
 - **Blue and white blobs below the room in 0x133** (renderer, not tags; not fixed). The room ends above the bottom of the taller picture, and
   a moving layer, probably the time gate's, shows in the strip below it, with bloom. Seen with and without the lights.
-- The live test on a PS5 for 60 fps frame pacing. Look at the lamps beside 0x07E's moving belt too.
+- The live test on a PS5 for 60 fps frame pacing. Look at the lamps beside the moving belts of 0x07E, 0x27D and 0x293 too.
 - **Torches go dark while a text box is open at the top** (renderer, not tags; not fixed). The lighting mask marks the box's
   rows, 30-93 of the picture's 248, as interface, but the room shown there still has its torches, just below the box as
   drawn. Those give no light until the box closes. Seen at `15 25 9` and `78 25 9`, where the guards stop Crono, and in 0x0F9 and 0x0FA. Likely

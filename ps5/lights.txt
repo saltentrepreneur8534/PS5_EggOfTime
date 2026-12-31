@@ -40,6 +40,9 @@ light omenorb like=neon color=auto glow=1 pool=1.1 radius=48 flicker=0 dim=0.05 
 light omenpipe like=neon color=ff8a20 glow=0.2 pool=0.2 radius=64 flicker=0 dim=0 haze=0 solid=1
 light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
 light cavetorch like=flame color=d8ff50 pool=1.7 radius=90
+light columngreen like=columnflame color=40f090
+light dreamwindow like=sunwindow color=ffc070 pool=1.6 radius=110 haze=0.3 solid=1
+light dreamlamp like=lamp color=ffb860 haze=0.15 solid=1
 light lava like=neon color=ff5a1c glow=0.04 pool=0.45 radius=48 flicker=0 dim=0 haze=0 solid=1
 light lavaflame like=flame color=ff7a28 glow=0.6 pool=1.2 radius=56 dim=0 haze=0.15 solid=1
 light unlit like=neon glow=0 pool=0 radius=4 flicker=0 dim=0 haze=0
@@ -478,6 +481,7 @@ tile ce3780e59bc22e8f 4 ffffffffffffe000 nave loc=c8
 # Wall candles (Manolia Cathedral)
 tile 8f8ced43575ed923 4 00000000182c3c18 candle loc=82
 tile 8f8ced43575ed923 4 00000000182c3c18 candle loc=83
+tile 8f8ced43575ed923 4 10000000182c3c18 candle loc=273
 
 # Candle (Frog's burrow)
 tile 0fe26cc84cd7fdee 4 18183c3c3e1e0c0c tablecandle loc=8d
@@ -637,10 +641,6 @@ tile b351f180a98ae820 4 0000000000030f1f liftpad
 tile bbc7e765af3e68fd 4 1f0f030000000000 liftpad
 tile f84a19365222a605 4 0000000000c0f0f8 liftpad
 
-# Warning lamps (Derelict Factory); Warning lamps (Factory and Geno Dome)
-tile 48800aa02dd69798 4 0080c08040c08000 warnlamp loc=e7,eb,7e,f9,fa,100,10c
-tile 7eaff204c22a5203 4 0001030102030100 warnlamp loc=e7,eb,7e,f9,fa,100,10c
-
 # Lasers (Derelict Factory)
 tile 132e8281d0685a46 4 0808080808080808 laser
 tile 1ed2a1036f104d8f 4 0808080808080808 laser
@@ -671,17 +671,6 @@ tile e89d6cfbe14b04fc 4 0808080808080808 laser
 tile f5039486d61e2415 4 0808080808080808 laser
 tile f7c0dab7c45efcc2 4 0808080808080808 laser
 tile ff38d84b3aaf7a03 4 0808080808080808 laser
-
-# Gate lamps (Factory and Sewers); Gate lamps (Factory, Sewers and Geno Dome)
-tile 1479688b045ba947 4 000080c040408000 gatelamp loc=eb,ec,f8,fa,100,10b,10c
-tile fe759340e78cebb7 4 0000030706060300 gatelamp loc=eb,ec,f8,fa,100,10b,10c
-
-# Gate lamps (Factory and Sewers)
-tile afce53f3b4a303e3 4 000080c040408000 gatelamp loc=eb,ec,f8,fa,100,10b,10c
-tile f50a92d8199861e1 4 0000030706060300 gatelamp loc=eb,ec,f8,fa,100,10b,10c
-
-# Gate lamps (Factory, Sewers and Geno Dome)
-tile 2be31794d4e9926f 4 0020202020200000 gatelamp loc=eb,ec,f8,fa,100,10b,10c
 
 # Column flames (Sun Temple)
 tile 0b81f07ba007e7b3 4 0303020101050100 columnflame
@@ -872,10 +861,10 @@ tile bb0a9dc0f536d040 4 fcffffffffffffff halltube loc=19f,1c3
 tile dabd08cc2bc0fa08 4 ff3f000000000000 halltube loc=19f,1c3
 
 # Lime torches (Lost Sanctum, Winding Passage)
-tile 2e260ea31f61e854 4 0000000000f8e0e0 cavetorch loc=242
-tile 36e18b7af136a648 4 e0f0f0f0e0e0e080 cavetorch loc=242
-tile 53f782bf3680290e 4 070f0f0f27070301 cavetorch loc=242
-tile f3e2353b94bb1ca8 4 00000000000f0707 cavetorch loc=242
+tile 2e260ea31f61e854 4 0000000000f8e0e0 cavetorch loc=242,288
+tile 36e18b7af136a648 4 e0f0f0f0e0e0e080 cavetorch loc=242,288
+tile 53f782bf3680290e 4 070f0f0f27070301 cavetorch loc=242,288
+tile f3e2353b94bb1ca8 4 00000000000f0707 cavetorch loc=242,288
 
 # Bare rock in the colours of Winding Passage, a flame in the Reptite Lair
 tile a8e1f2ac35f6fb29 4 3f3f3f3f3f3f0000 unlit loc=242
@@ -931,41 +920,134 @@ tile db9eea38137c50ee 4 3f3f1f1f3f776644 lavaflame loc=266,28f
 tile f0d41ec0f5783497 4 80e0f0f8fcfcfcfe lavaflame loc=266,28f
 tile f540ddec8d1fbdda 4 44440c08080c0400 lavaflame loc=266,28f
 
+# Lime torches (Dimensional Vortex, Winding Passage)
+tile 0449e01a40929ab7 4 0000000000e0e0c0 cavetorch loc=242,288
+tile 0a1608a6139761fe 4 0000000000c0e0e0 cavetorch loc=242,288
+tile 0cede8cea2871a3b 4 0000000000000707 cavetorch loc=242,288
+tile 0effa4f4d5cdb7b3 4 404070e040000000 cavetorch loc=242,288
+tile 1f7099ae8673f68b 4 0000000000030707 cavetorch loc=242,288
+tile 25a2db568c0e67a0 4 0000000000e0e0e0 cavetorch loc=242,288
+tile 2845bb0b65cdffe3 4 0000000000010707 cavetorch loc=242,288
+tile 28d64c86b02c6203 4 0703030101010000 cavetorch loc=242,288
+tile 3602b2321aebb484 4 0703030101010000 cavetorch loc=242,288
+tile 3761ed28aa49ca5f 4 0301000001060200 cavetorch loc=242,288
+tile 37800651f68860f7 4 0000000000030707 cavetorch loc=242,288
+tile 3cd3fed90bd2f7a1 4 e0e0e0c0c0800000 cavetorch loc=242,288
+tile 48eb3f23ed796500 4 c040000040000000 cavetorch loc=242,288
+tile 51268973ccdd1cab 4 0000000000030707 cavetorch loc=242,288
+tile 5c7c02a75b8d8843 4 0000000000c0e0c0 cavetorch loc=242,288
+tile 5e96400d8779ac06 4 808080e060e0c000 cavetorch loc=242,288
+tile 77f42649533f9833 4 0000000000030707 cavetorch loc=242,288
+tile 7b0ebf35f76cad40 4 0000000000010707 cavetorch loc=242,288
+tile 922b872f7a8e735b 4 0303020200020000 cavetorch loc=242,288
+tile 94e8460ae40cd9a6 4 0707070703010101 cavetorch loc=242,288
+tile 953558e7a5c74e4a 4 808080e060e0c000 cavetorch loc=242,288
+tile a567187fef0ada88 4 404070e040000000 cavetorch loc=242,288
+tile a7b075fee3475899 4 0000000000c0e0c0 cavetorch loc=242,288
+tile be390a9bc98a5af0 4 0000000000e0e0e0 cavetorch loc=242,288
+tile c9dc20a4a224a0dc 4 0303020200020000 cavetorch loc=242,288
+tile ccc483f00bfbfcef 4 0000000000e0e0c0 cavetorch loc=242,288
+tile e83f63bf4bf95b00 4 c040000040000000 cavetorch loc=242,288
+tile ea02801c1636d19d 4 0707070703010101 cavetorch loc=242,288
+tile ee9aab09cff1872c 4 0301000001060200 cavetorch loc=242,288
+tile f082de503525235d 4 0000000000010707 cavetorch loc=242,288
+tile f6941d3fcc2e1807 4 0000000000c0e0e0 cavetorch loc=242,288
+tile fca9b1a74bf0521d 4 e0e0e0c0c0800000 cavetorch loc=242,288
+
+# Windows (Dreamscapes)
+tile 17ad34f014b93c21 4 0000000000000007 dreamwindow loc=285,287
+tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f dreamwindow loc=285,287
+tile 2aad0addf4ae02cf 4 404a5cfefedefefe dreamwindow loc=285,287
+tile 353cd4eb859656bb 4 f0c0000000000000 dreamwindow loc=285,287
+tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f dreamwindow loc=285,287
+tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 dreamwindow loc=285,287
+tile 40dc23dd53615e2f 4 00040100006c7bfd dreamwindow loc=285,287
+tile 5553dc51fb9eb8e4 4 04047cfcfcf8f8f8 dreamwindow loc=285,287
+tile 5b8011c4ae2cae6b 4 7f7f02007e000000 dreamwindow loc=285,287
+tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 dreamwindow loc=285,287
+tile 6e5aa15b301a80e4 4 7f0f7f7f7f7f7f7f dreamwindow loc=285,287
+tile 6e7adb36f435e942 4 fe3636eee5f8f8f8 dreamwindow loc=285,287
+tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 dreamwindow loc=285,287
+tile 712cabb1bf5d6b3d 4 00000000000000e0 dreamwindow loc=285,287
+tile 7557ba3f311bad0e 4 f8f8f8f8f8f8f8d0 dreamwindow loc=285,287
+tile 7b861607f9667b2d 4 0000000000000078 dreamwindow loc=285,287
+tile 8060f915c6fb088e 4 0f01000000000000 dreamwindow loc=285,287
+tile bb019e4704ee1520 4 40408000c8000000 dreamwindow loc=285,287
+tile bbe15f4e8b3e9857 4 007f7ffeff7f7f7f dreamwindow loc=285,287
+tile f0ad51ffe171d38c 4 7f7e7e7fffffffff dreamwindow loc=285,287
+tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f dreamwindow loc=285,287
+
+# Green flames in the columns (Dimensional Vortex, Black Omen)
+tile 0b81f07ba007e7b3 4 0303020101050100 columngreen loc=27e
+tile 1d5f463119d1d2c6 4 0307070301050101 columngreen loc=27e
+tile 60a1c66465a70353 4 0103010501010001 columngreen loc=27e
+tile 6b34fb1b438b7e26 4 80c0808000000000 columngreen loc=27e
+tile 7cfce12e12d4acf8 4 0103020200000000 columngreen loc=27e
+tile 90ef4195bfaa3450 4 c0a0c040c0c08000 columngreen loc=27e
+tile a24a14aa881bb222 4 c0c0c08080000040 columngreen loc=27e
+tile c7c5146a64f6fc93 4 c0a0c0c08040c080 columngreen loc=27e
+
+# Wall lamps (Household Dreamscape)
+tile 37ac53ba918b8ae7 4 f0f0f06000000000 dreamlamp loc=287
+tile a06b91164d4bf1bd 4 00000000000060f0 dreamlamp loc=287
+
 # Candelabra (Fiendlord's Keep)
-tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=28c
+tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=28c,281
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6,234,23a,23e,23f
-tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=28c
+tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=28c,281
 tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
 tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6,234,23a,23e,23f
-tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=28c
+tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=28c,281
 tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
 tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=b7,b8,1d5,1d6,234,23a,23e,23f
-tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=28c
+tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=28c,281
 tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
 tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=b7,b8,1d5,1d6,234,23a,23e,23f
 
 # Tall windows (Giant's Claw)
-tile 17ad34f014b93c21 4 0000000000000007 clawwindow loc=12e,131,22b
+tile 17ad34f014b93c21 4 0000000000000007 clawwindow loc=12e,131,22b,278
 tile 17ad34f014b93c21 4 0000000000000007 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f clawwindow loc=12e,131,22b
+tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f clawwindow loc=12e,131,22b,278
 tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 353cd4eb859656bb 4 f0c0000000000000 clawwindow loc=12e,131,22b
+tile 353cd4eb859656bb 4 f0c0000000000000 clawwindow loc=12e,131,22b,278
 tile 353cd4eb859656bb 4 f0c0000000000000 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f clawwindow loc=12e,131,22b
+tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f clawwindow loc=12e,131,22b,278
 tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 clawwindow loc=12e,131,22b
+tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 clawwindow loc=12e,131,22b,278
 tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 clawwindow loc=12e,131,22b
+tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 clawwindow loc=12e,131,22b,278
 tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 clawwindow loc=12e,131,22b
+tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 clawwindow loc=12e,131,22b,278
 tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 712cabb1bf5d6b3d 4 00000000000000e0 clawwindow loc=12e,131,22b
+tile 712cabb1bf5d6b3d 4 00000000000000e0 clawwindow loc=12e,131,22b,278
 tile 712cabb1bf5d6b3d 4 00000000000000e0 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=12e,131,22b
+tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=12e,131,22b,278
 tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
-tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=12e,131,22b
+tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=12e,131,22b,278
 tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
+
+# Warning lamps (Derelict Factory); Warning lamps (Factory and Geno Dome)
+tile 48800aa02dd69798 4 0080c08040c08000 warnlamp loc=293,294
+tile 48800aa02dd69798 4 0080c08040c08000 warnlamp loc=e7,eb,7e,f9,fa,100,10c,27d
+tile 7eaff204c22a5203 4 0001030102030100 warnlamp loc=293,294
+tile 7eaff204c22a5203 4 0001030102030100 warnlamp loc=e7,eb,7e,f9,fa,100,10c,27d
+
+# Gate lamps (Factory and Sewers); Gate lamps (Factory, Sewers and Geno Dome)
+tile 1479688b045ba947 4 000080c040408000 gatelamp loc=294
+tile 1479688b045ba947 4 000080c040408000 gatelamp loc=eb,ec,f8,fa,100,10b,10c,26f
+tile fe759340e78cebb7 4 0000030706060300 gatelamp loc=294
+tile fe759340e78cebb7 4 0000030706060300 gatelamp loc=eb,ec,f8,fa,100,10b,10c,26f
+
+# Gate lamps (Factory and Sewers)
+tile afce53f3b4a303e3 4 000080c040408000 gatelamp loc=294
+tile afce53f3b4a303e3 4 000080c040408000 gatelamp loc=eb,ec,f8,fa,100,10b,10c,26f
+tile f50a92d8199861e1 4 0000030706060300 gatelamp loc=294
+tile f50a92d8199861e1 4 0000030706060300 gatelamp loc=eb,ec,f8,fa,100,10b,10c,26f
+
+# Gate lamps (Factory, Sewers and Geno Dome)
+tile 2be31794d4e9926f 4 0020202020200000 gatelamp loc=294
+tile 2be31794d4e9926f 4 0020202020200000 gatelamp loc=eb,ec,f8,fa,100,10b,10c,26f
 
 # Braziers (Tyranno Lair)
 tile 0ba84760d1a76b02 4 fcfc381000000000 lairflame loc=12b,12c,12e,130,1ae,225,226,227
