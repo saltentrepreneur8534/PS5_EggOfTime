@@ -32,6 +32,9 @@ light laser like=neon color=auto glow=1 pool=0.7 radius=36 flicker=0.05 dim=0.05
 light gatelamp like=neon color=auto glow=0.9 pool=1.4 radius=40 flicker=0 dim=0 haze=0.1 solid=1
 light palaceorb like=neon color=auto glow=1 pool=1 radius=48 flicker=0 dim=0.05 haze=0.08 solid=1
 light halltube like=magic color=40e8b8 glow=0.8 pool=1 radius=48 flicker=0 dim=0 haze=0 solid=1
+light thruster like=neon color=ff7a28 glow=0.4 pool=0 radius=20 flicker=0 dim=0 haze=0 solid=1
+light conduit like=neon color=30d8c0 glow=0.9 pool=0.5 radius=24 flicker=0 dim=0 haze=0 solid=1
+light beltsign like=neon color=auto glow=0.9 pool=0.7 radius=28 flicker=0 dim=0 haze=0 solid=1
 light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
 light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
 light feasttorch like=flame pool=1.6 radius=96 dim=0.1
@@ -813,6 +816,23 @@ tile a0a7a90ac4149807 4 0f04000000000000 halltube loc=19f
 tile ae4c62a119be6a3b 4 e800000000000000 halltube loc=19f
 tile ce573536507b1913 4 0000c0f0f8f8f8f8 halltube loc=19f
 tile eafdb5c894a42ae8 4 e800000000000000 halltube loc=19f
+
+# Engines (Blackbird)
+tile 039d1f8b414f420c 4 e0c0000000000000 thruster loc=16e
+tile 3f89bf4216593bbe 4 3f1f070000000000 thruster loc=16e
+tile bf99196a22e53db2 4 0080c0e0e0f0e0e0 thruster loc=16e
+tile d4e88b3487b449c2 4 071f3f3f7f7f7f7f thruster loc=16e
+
+# Floor conduits (Blackbird)
+tile 074f066307848387 4 2000000000000000 conduit
+tile 35a9809c0b9bce1a 4 0000202020000000 conduit
+tile a5417cde2b5fbe3a 4 2020200000000000 conduit
+
+# Conveyor arrows (Blackbird)
+tile 1189049e779cd2ff 4 6060606000000000 beltsign
+tile 68b7fe31c4984aaf 4 7870604000000000 beltsign
+tile 694b69271882e1d6 4 0000000060606060 beltsign
+tile c2c18992cc3374e6 4 0000000040607078 beltsign
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4

@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 692 tags shipped, seventy-five areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
-and Antiquity's Batch 1, Zeal and the sky, Batch 2, the ground, and Batch 3, Ocean Palace. **Next: Antiquity, Batch 4, Blackbird** (listed under "What comes next").
+**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 703 tags shipped, seventy-six areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory
+and the whole of Antiquity. **Next: Black Omen** (listed under "What comes next").
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
 (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
@@ -175,6 +175,14 @@ and Antiquity's Batch 1, Zeal and the sky, Batch 2, the ground, and Batch 3, Oce
   floor discs in 0x196 and 0x19C (still), statues and their eyes, chests, enemies. For the effects pass: the Mammon Machine, the scripted scenes of 0x19F and
   0x1A6-0x1A7 with Lavos, the glowing globe in 0x194 (probably a teleporter), the save points. Not checked: the south part of 0x19F, where a text box stops the captures
   (seen in plain pictures only), 0x1A0 without its fight, other points of the story, and every screen of the big rooms.
+- **Blackbird (Antiquity, Batch 4), 11 more tags:** the six engines seen from the air (`thruster`, 4 tags, 0x16E only, by `LOCS`), the small teal lights in the floor's conduits
+  (`conduit`, 3 tags: 0x16F, 0x170, 0x171, 0x1BC) and the blinking red arrows beside the conveyors (`beltsign`, 4 tags: 0x170, 0x171). It shares no light tiles with the
+  Future or any other area, only flat ones, so `warnlamp` and `gatelamp` do not apply. The engines' fire is see-through, and the sky's tiles count in it: a plain box tagged
+  the whole sky, so `ONLY` in `tag.py` holds `thruster` to the fire's own four tiles. It has `pool` and `haze` 0: any light it cast stained the clouds peach. `conduit` has a fixed
+  colour, as `auto` turned the lights green; they swing between teal and green by themselves, and are still on the bridge, 0x16F. The voids of 0x178, 0x16F and the holds did not
+  change. Left untagged on purpose: the bright vents and hatches in the ducts, 0x178 (still, and the game already paints their light; the user's decision), the glowing canisters and
+  the orange bars beside the arrows (still), consoles (some have a tiny pulsing light), turrets, guards, chests, the save point. Not checked: every screen of the big rooms, and other
+  points of the story.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -227,6 +235,8 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/last.py OLD.txt [NAME]...` | Every capture in which a light's kind differs between an older light file and `ps5/lights.txt`: has a new tag changed another room? Copy the file before tagging. About 20 s |
 | `python3 $W/void.py NAME...` | After `ba.sh`, for its rooms: how dark places changed. Is black still black? |
 | `bash $W/capall.sh "7f 8 25" ...` | `cap.sh` for any number of rooms, four at a time |
+| `python3 $W/chk.py NAME...` | After `capall.sh`: did each capture reach its room? Names those missing or in the wrong room |
+| `python3 $W/anyroom.py NAME...` | Tagged tiles in these captures whatever their `loc=`: would a room-scoped kind apply here too? And which other rooms share the area's tiles |
 | `python3 $W/flames.py` | Lists flames in the Heckran Cave captures and how much of each is tagged; edit it for other areas |
 | `bash $W/ba.sh subtle "torch 1b2 16 16" "inn c 56 10"` | 1080p, xBRZ 4x, without and with the lights: `run/ba-subtle.png` |
 | `python3 $W/px.py FILE.bmp x,y...` | Colours at points: is black still black? |
@@ -260,7 +270,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 - **Story-gated rooms** load black or play a scene. Crono's ground floor (0x001) has to be played into from a save state:
   `python3 $W/play.py "c1st|9||x3.state|6000:2000|EGG_WIN=640|lighttools=capture"`. `EGG_AUTOKEYS` entries are
   `ms:KEY:held ms`; `ms:SAVESTATE:100` with `EGG_STATE_SAVE_TO=name.state` makes a new state.
-- **At most four games at once.** With eight the timed keys are missed, and so they are when `tag.py` runs beside them. The first two rooms
+- **At most four games at once.** A long `capall.sh` goes in one background command: a second one started before it ends makes eight. With eight the timed keys are missed, and so they are when `tag.py` runs beside them. The first two rooms
   of `ba.sh` sometimes miss them anyway (the picture shows the load menu): run those again, not first.
 - **Names in `run/` that start with `c` are captures.** `tag.py` reads all of them, and `lights_def.py` needs every one it
   names. Also keep `app0`, `a` (the link to the ROM) and `*.state`. The rest of `run/` can go at any time.
@@ -346,13 +356,15 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | North Cape, Antiquity | 0x1AC | **Complete** (outdoors, without lights) |
 | Sun Shrine, Antiquity | 0x0FD | **Complete** |
 | Ocean Palace, Antiquity | 0x194-0x1A2, 0x1A6-0x1A7 | **Complete** (only 0x195-0x197, 0x19C, 0x19D and 0x19F have lights to tag; the Mammon Machine and Lavos are for the effects pass; 0x19F's south part not captured, 0x1A0 seen only in its fight; big rooms were checked at several positions, not every screen) |
+| Blackbird, Antiquity | 0x16A-0x178, 0x1BA-0x1BD, 0x1DE, 0x1E1-0x1E5 | **Complete** (only 0x16E-0x171 and 0x1BC have lights to tag; the vents of 0x178 stay dark; 0x170, 0x171 and 0x178 were checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Antiquity, Batch 4: Blackbird (0x16A-0x178, 0x1BA-0x1BD, 0x1DE, 0x1E1-0x1E5; save point `173 21 10`).
-   - Black Omen, then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
+   - Black Omen (0x060-0x065, 0x134-0x146, 0x1C1-0x1C3; save points `135 14 17`, `13b 4 17`, `143 38 44`, `145 2 23`, `1c2 3 9`), then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
      Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
+   - Rooms with an area name but no era in `regions.py`, not looked at: Leene Square (0x050-0x051, 0x055, 0x0FC, 0x10E, 0x18E), Death Peak (0x056, 0x1AD), Manolia Cathedral (0x057),
+     Guardia Forest (0x0CC), Lucca's House (0x159), Crono's House (0x18F). Probably scripted scenes.
 
 **Left for a separate pass, on purpose, after the static tagging:** animated flame flicker and ripples, and battle and magic
 effects, among them the Telepods' flash and the gate opening at Leene Square, and all save points together (dark until then). (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
