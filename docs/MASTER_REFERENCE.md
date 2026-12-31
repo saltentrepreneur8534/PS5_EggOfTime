@@ -409,9 +409,9 @@ bash ps5/tools/package-builder-kit.sh "$VER"
 #              run printf "\r\n\r\n" | (cd "$WIN_DIR_WSL" && cmd.exe /d /c build.cmd)
 #   - lights.txt (v0.5.3+), in BOTH clean-room results:
 #       cmp ps5/lights.txt <kit>/dist/PPSA99395/lights.txt      (must be silent)
-#       grep -c '^tile ' <kit>/dist/PPSA99395/lights.txt        (1011 at v0.5.3)
+#       grep -c '^tile ' <kit>/dist/PPSA99395/lights.txt        (1011 at v0.5.3, 1141 since v0.5.4 step 3)
 #     and in the game's log (console: /data/eggoftime/eggoftime.log):
-#       "793 tiles, 1011 tags, 59 kinds" at v0.5.3, never "(some lines left out)"
+#       "793 tiles, 1011 tags, 59 kinds" at v0.5.3, "904 tiles, 1141 tags, 68 kinds" since v0.5.4 step 3, never "(some lines left out)"
 #   - Build paths: until #57 is fixed, the kits' prebuilt files still name the home folder.
 #   - Confirm exact eboot.bin byte-size parity + ps5-native-tool.exe self --inspect valid.
 #   - Hardware test on PS5: ShadowMountPlus -> Uninstall -> Delete source -> PS5Upload dist/PPSA99395 -> Remount.
@@ -983,7 +983,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 2. **The effects pass**, below. The static tagging is finished: all named areas are done, and the unnamed and unused rooms stay untouched.
 
 **Left for a separate pass, on purpose, after the static tagging:** animated flame flicker and ripples, and battle and magic
-effects, among them the Telepods' flash and the gate opening at Leene Square, and all save points together (dark until then). (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
+effects, among them the Telepods' flash. Save points, time gates and teleporters were lit in `v0.5.4` step 3 (Section 7B). (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
 
 **Still open:**
 
@@ -1002,7 +1002,7 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
 
 ## 7B. `v0.5.4` Work in Progress (branch `dev/v0.5.4-effects`)
 
-**Status 2026-12-31:** step 1 (tuning, logging, frame times, text box fix) and the first part of the effects pass (lights in their own time, new flicker) are done and checked on the PC. **None of the new code has run on a PS5 yet.** Next, after review: save points, time gates, Skyway pads, Telepods and the Lab's electric arc.
+**Status 2026-12-31:** steps 1 and 2 (tuning, logging, text box fix, lights in their own time) are done and ran on a PS5 at 60 fps. **Step 3** (save points, time gates, teleporters, Telepods, arcs) is done and checked on the PC, not yet on a PS5. Next, after review: a decision on the 2300 AD fog, then step 4, the reactive battle, boss and 3D effects.
 
 ### Tuning: windows, sun rays, 0x051
 The live PS5 test of `v0.5.3` confirmed the light map; windows and rays washed the rooms out. The new values were tried on the TV as an override file in Subtle, approved, and are now in `lights_def.py`, `ps5/lights.txt` and `ps5_lightmap.c` (`sunwindow` is a built-in kind). `solid`, `skew`, `reach`, colours and all tile lines are as in `v0.5.3`: still `1,011` tags, `793` tiles, `59` kinds, no line left out.
@@ -1055,7 +1055,62 @@ On the box's lines the room is drawn again into `under[]`, without tile sources,
 
 ### The fog of the 2300 AD domes: no bottleneck found
 Read only, no code changed. In Bangor Dome, Arris Dome and, for comparison, Truce's inn without fog, with HD-2D and xBRZ off on the PC, the lines took 10.3, 10.2 and 10.5 ms a frame, and the game drew all its 60 frames. Blending the fog costs a little more in Arris (about 14% more line time by the renderer's profile). The `perf:` line will tell for the console.
-The stepping is the game's own: the fog moves a whole DS pixel every 8 frames (by the source's own notes, for Arris Dome). The upstream game already glides it between pixels, but only with **Framerate** above 60 (`ws_field_fog`, `camera_smoothing()`). Not tried on the PS5.
+The stepping is the game's own: the fog moves a whole DS pixel every 8 frames (by the source's own notes, for Arris Dome). The upstream game already glides it between pixels, but only with **Framerate** above 60 (`ws_field_fog`, `camera_smoothing()`). Seen on the PS5 at 90/120.
+
+**Why Framerate above 60 changes the fog, the sides and the size** (read, and reproduced on the PC at the console's picture sizes; no code changed). One switch does all three, `camera_smoothing()` in `runtime/display.c`:
+
+| Seen in 0x0E2 above 60 | Cause |
+| :--- | :--- |
+| `menu layer` 441x248 → 427x240 | Smoothing keeps 4 rows above and below (`VIDEO_SLIDE_ROWS`) and 8 columns at each side as a hidden margin to slide into. `VIDEO_ROWS_MAX` is 248, so 240 rows are left to show, and 427 columns at 16:9 |
+| Fog glides | The fog (BG0) becomes a layer of its own (`ws_field_fog`), drawn between whole pixels |
+| Black sides | A side effect: BG0 no longer counts among the shown layers, `repeat_bgs` drops to 0, and what lies beyond the room is cut to black |
+
+- **Smooth fog and black sides at 60 with 441x248: possible.** A prototype outside the repository turns on the fog layer alone, without the margin (about three small edits in `video.c` and `display.c`). It kept 441x248 and the black sides, and the fog took the same 1/8-pixel steps as at 120.
+- **The risk is upload time:** one more layer goes to the GPU each frame. On the PC `upload` rose by about 6 ms (27.3-27.4 against 20.7-22.5; its GPU is emulated, so only a hint). On the PS5 it was 10.53-12.69 ms at 90/120 against 6.40-9.24 at 60. Needs a PS5 test before it ships.
+- **Black sides alone: the low-risk choice.** Leave BG0 out of `repeat_bgs` while it is fog: a tiny edit, no extra upload expected, and the fog keeps its steps. Not tried yet.
+- **Limits:** in battle the fog reaches the sides even at 120, so they change when a fight starts. Without the margin, up to 1 DS pixel at an edge can lack fog.
+- **Neither is applied:** waiting for a decision.
+
+### Live PS5 test of `7d116ee` (Subtle, 60 fps)
+`793 tiles, 1011 tags, 59 kinds`, no line left out. Milliseconds, average over each `perf:` line (largest single frame in brackets):
+
+| Rooms | fps | `lines` | `upload` | `lights` |
+| :--- | :--- | :--- | :--- | :--- |
+| 0x1D0 (2-18 lights) | 59.8-60.2 | 8.43-9.80 (12.10) | 6.54-7.36 | 0.88-1.12 (1.56) |
+| 0x024, 0x1F0, 0x030 (0-10 lights) | 59.8-60.2 | 8.43-9.91 | 6.18-10.33 | 0.44-1.15 (1.66) |
+| 0x0E3, 0x0E2 at 60 | 60.0-60.4 | 8.22-10.64 (13.67) | 6.40-9.24 (13.69) | 0.59-0.92 (1.40) |
+| 0x0E3, 0x0E2 at 90/120 | 66.6-72.3 | 10.37-11.05 | 10.53-12.69 | 0.77-0.94 (1.76) |
+
+60 fps stays the target. `lines` and `upload` run side by side on different threads. Not visited: 0x051, or any room with 64 lights.
+
+### Step 3: save points, gates, teleporters, arcs
+`lights.txt` now has **1,141 tags on 904 tiles, 68 kinds** (75,313 B); the game leaves no line out. Only added lines: none of the 1,011 older tags changed. No code or shader changed. **Not yet on a PS5.**
+
+| Kind | What | Rooms |
+| :--- | :--- | :--- |
+| `savepoint` | The save point's sparkle, soft green | All 47 save rooms captured; its 4 tiles are nowhere else |
+| `timegate` | The blue spark of a closed gate | 0x053, 0x0E3, 0x110, 0x133, 0x15F, 0x1DA, 0x24F, 0x250; parts in 0x060 |
+| `gateopen` | The whole disc of an open gate, from opening to closing | 0x055, 0x071 |
+| `gateoff` | No light: gate tiles that also show as the blobs below 0x133 | three rim tiles everywhere, one tile in 0x133 only |
+| `runepad` | The red teleporters, pulsing on the Skyway, still on the Land Bridge | 0x150, 0x151, 0x160-0x162, 0x164 |
+| `telepod` | The Telepods' basins, blue to purple | 0x008, 0x055 |
+| `omenpad` | The glowing disc under the Black Omen's beams | 0x061, 0x062 |
+| `sunfoot` | The foot of the shaft of light: a faint warm pool | 0x185, 0x28D, 0x28E |
+| `elecarc` | The electric arcs, quick and uneven | 0x26F; the same tiles in 0x060 and 0x250 |
+
+- **Checked on the PC** in 14 rooms, before and after, Subtle, xBRZ 4x, 1080p. Voids beside the room: unchanged, or at most 3 of 255 brighter (the Arena's edge, 0x29B). The nearly black forest floor right beside the gate in 0x1DA rises by up to 10; that is ground, not void.
+- **Seen but not asked for, and untagged:** the globe in 0x194 (its tiles are only there), the violet sparkle on the bucket at the End of Time (0x1D0), the Skyway's domes on the world map (0x1F4).
+
+### For step 4 (approach B): what tags cannot do
+| Effect | Why |
+| :--- | :--- |
+| Mammon Machine, Queen Zeal, Lavos, Dream Devourer | 3D, or large rotated and scaled sprites: no tile source. Not looked at one by one |
+| Battle and spell effects | Short, often scaled or additive: need the reactive way |
+| Telepods' flash and warp swirl | Scripted; not seen in the captures |
+| Open gate while it grows and shrinks | Mostly tiles, and lit now; about 1% of its texels in 0x071 had no tile, probably scaled |
+| Purple triangle glow in 0x060 | Seems to be a colour or window effect, not a sprite |
+| Body of the shaft of light (0x185, 0x28D, 0x28E) | Has tiles, but shares them with the Mammon Machine's beam in 0x14B; left alone on purpose |
+| Column of the Black Omen's beams | Has tiles, but shares them with the capsules in 0x1C3; left alone on purpose |
 
 ### Findings for the effects pass
 - **Tile sources** are recorded for unrotated tiled sprites only (`!affine` in `render_objs_cols`), so rotated or scaled sprites and the 3D layer cannot be tagged.
