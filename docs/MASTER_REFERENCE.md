@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 795 tags shipped, eighty-four areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
-the whole of Antiquity, the Black Omen and the Lost Sanctum's Prehistory side (Batch A). **Next: the Lost Sanctum's Middle Ages side (Batch B)** (listed under "What comes next").
+**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 799 tags shipped, ninety-two areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
+the whole of Antiquity, the Black Omen and the whole Lost Sanctum (Prehistory and Middle Ages sides). **Next: the Dimensional Vortex, Batch 1** (listed under "What comes next").
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
 (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
@@ -199,6 +199,13 @@ the whole of Antiquity, the Black Omen and the Lost Sanctum's Prehistory side (B
   lights. Left untagged on purpose: the bright exits in 0x242 and 0x247 (still), the torches' baskets, thrones, skulls, eggs, enemies, chests, the orange blocks and flowers, the egg in 0x217, glints on
   water, save points. For the effects pass: the shimmering shaft of light in 0x28D, the blue sparkle in 0x24B. 0x244 is black by itself, Crono apart, and walking on leads
   to 0x242. Not checked: the fights and scenes (0x22B opens with a text box), every screen of the big rooms, and other points of the story.
+- **Lost Sanctum, Middle Ages side (Batch B: Mount Emerald, Great Bridge, Tower of the Ancients, Southern Glade, Winding Passage, Lightless Cave, Village, Millennia Wood), 4 more tags:** the
+  tower is built from Fiendlord's Keep: its wall lamps were lit already by `keeplamp`, and its candelabra (0x234, 0x23A, 0x23E, 0x23F, 0x28C) joined `candelabra` in `LOCS`, now 17 rooms, so
+  three lines a tile. **0x245 has 0x242's map and tiles, but not its colours:** its torches are orange, and the two tiles that are bare rock in 0x242 are the tips of
+  its flames. The shipped `flame` tags fit as they are, so it must not join `cavetorch` or `unlit`. The torches of the cave 0x29C were lit already too. The other rooms have no
+  lights. Left untagged on purpose: chests, the purple windows, the pale bars on the bridge's towers (masonry), the bright exits in 0x245 and 0x249, flowers, mushrooms, the still pale patches painted on
+  the tower's floors, save points. For the effects pass: the shaft of light in 0x28E. 0x28C plays a scene and is gone after about 18 seconds, before `cap.sh` captures: it was seen in pictures
+  from 15.5 seconds on, with both its candelabra lit, but not captured. Not checked: the fights, every screen of the big rooms, and other points of the story.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -248,7 +255,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/exits.py 15 1d` | Lists where the game itself enters those locations, as `id x y` for the next two commands, and each room's own doors |
 | `bash $W/scout.sh "1d 13 10" "47 17 32"` | Starts the game there and takes two plain pictures each: `run/scout.png` |
 | `bash $W/cap.sh "1d 13 10"` | Captures the room: `run/c1d_13_10/light_captures/*.elc` |
-| `python3 $W/elc.py` | Lists the captures |
+| `python3 $W/elc.py` | Lists the captures. Like the next command it loads all of them, and with 1,249 that took 26 GB of memory: use `crop.py` and `chk.py` instead |
 | `python3 $W/elc.py OUT.png COLS MUL NAME[@x,y,w,h[,shot]]...` | Shows captures or crops enlarged, to find box coordinates |
 | `python3 $W/crop.py OUT.png COLS MUL NAME@x,y,w,h[,shot]...` | The same crops, but reads only the captures named: much faster |
 | `python3 $W/tag.py [NAME@x,y,w,h]...` | Writes `ps5/lights.txt` in full from `lights_def.py` and every capture; overlay in `run/marks.png`, crops in `run/zoom.png`. About 45 s for 650 captures; with `MARK=0` before it, it skips `marks.png` and takes a few seconds: run it in full once the boxes are final |
@@ -393,15 +400,29 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Lightless Cave, Prehistory | 0x243-0x244 | **Complete** (without lights; 0x244 is black) |
 | Village, Prehistory | 0x247-0x248, 0x28D | **Complete** (without lights; the shaft of light in 0x28D is for the effects pass) |
 | Millennia Wood, Prehistory | 0x24B | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Mount Emerald, Middle Ages | 0x218-0x21B, 0x29C | **Complete** (only 0x29C, a cave, has lights; the rest is outdoors, checked at several positions, not every screen) |
+| Great Bridge, Middle Ages | 0x22C-0x22E | **Complete** (outdoors, without lights; checked at two positions a room) |
+| Tower of the Ancients, Middle Ages | 0x22F-0x23F, 0x28C | **Complete** (0x28C seen in pictures only, not captured; the fights not seen) |
+| Southern Glade, Middle Ages | 0x241 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Winding Passage, Middle Ages | 0x245 | **Complete** (orange torches, not lime; checked at several positions, not every screen) |
+| Lightless Cave, Middle Ages | 0x246 | **Complete** (without lights) |
+| Village, Middle Ages | 0x249-0x24A, 0x28E | **Complete** (without lights; the shaft of light in 0x28E is for the effects pass; 0x249 was checked at several positions, not every screen) |
+| Millennia Wood, Middle Ages | 0x24D | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - The places new in the DS version (0x214-0x29C). The Lost Sanctum's Prehistory side is done. **Batch B, its Middle Ages side, 33 rooms** (save points in brackets):
-     Mount Emerald 0x218-0x21B, 0x29C (`218 29 3`, `21a 9 25`, `21b 8 11`); Great Bridge 0x22C-0x22E; Tower of the Ancients 0x22F-0x23F, 0x28C (`22f 4 18`, `234 21 6`,
-     `23e 9 7`); Southern Glade 0x241; Winding Passage 0x245; Lightless Cave 0x246; Village 0x249-0x24A, 0x28E (`249 30 5`); Millennia Wood 0x24D. 0x245 is likely 0x242's
-     mirror: if its torches are lime too, add it to `cavetorch` and `unlit` in `LOCS`. The same goes for 0x288 in the Dimensional Vortex.
-   - Then the rest: the Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
+   - The places new in the DS version (0x214-0x29C). The Lost Sanctum is done, both sides. **Next: the Dimensional Vortex, 65 rooms in three batches** (save points in brackets):
+     - **Batch 1, areas of its own, 17 rooms:** Planar Interstice 0x253, 0x295-0x296; Strath 0x254; Hallowed Falls 0x255; Ancient Keep 0x256; Curious Village 0x257-0x258;
+       Nameless Cave 0x259, 0x297-0x298 (`259 29 20`, `297 29 20`, `298 29 20`); Frozen Cliffs 0x25A-0x25F.
+     - **Batch 2, areas of its own, 20 rooms:** Volcano 0x260-0x267, 0x28F; Temporal Research Lab 0x268-0x26F; Twilight Grotto 0x270, 0x299-0x29A (`270 24 41`, `299 24 41`, `29a 24 41`).
+     - **Batch 3, areas used again, 28 rooms** (25 clones of areas already mapped, and three Dreamscapes): Dactyl Nest 0x271; Mountain of Woe 0x272; Manolia Cathedral 0x273; Guardia Forest 0x274;
+       Site 16 0x275; Sunken Desert 0x276; Fiendlord's Keep 0x277, 0x281; Tyranno Lair 0x278; Ocean Palace 0x279; Truce Canyon 0x27A; Prison Towers 0x27B; Abandoned Sewers 0x27C (`27c 16 29`);
+       Geno Dome 0x27D, 0x293-0x294; Black Omen 0x27E; Forest Maze 0x27F; Mudbeast Den 0x280; Heckran Cave 0x282; Arris Dome Substructure 0x283; Denadoro Mountains 0x284; Castle, Leene
+       Square and Household Dreamscape 0x285-0x287; Winding Passage 0x288; Mount Emerald 0x289; Millennia Wood 0x28A. Kinds held to their rooms by `LOCS` do not reach a clone until it is
+       added there: `anyroom.py` shows them. Look at the colours before adding one: a clone can have the same tiles in other colours. 0x288, not looked at yet, is a third Winding Passage: only a look tells
+       whether its torches are lime, as in 0x242 (then add it to `cavetorch` and `unlit`), or orange, as in 0x245 (then add nothing).
+   - Then the rest: Time's Eclipse (0x24F-0x252) and the Arena of the Ages (0x29B, `29b 30 15`).
    - Rooms with an area name but no era in `regions.py`, not looked at: Leene Square (0x050-0x051, 0x055, 0x0FC, 0x10E, 0x18E), Death Peak (0x056, 0x1AD), Manolia Cathedral (0x057),
      Guardia Forest (0x0CC), Lucca's House (0x159), Crono's House (0x18F). Probably scripted scenes.
 

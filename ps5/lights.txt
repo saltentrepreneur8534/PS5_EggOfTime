@@ -880,14 +880,18 @@ tile a8e1f2ac35f6fb29 4 3f3f3f3f3f3f0000 unlit loc=242
 tile efdff1d89cd2fb10 4 e0f0e0e0e0e00000 unlit loc=242
 
 # Candelabra (Fiendlord's Keep)
+tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=28c
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
-tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6
+tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6,234,23a,23e,23f
+tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=28c
 tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
-tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6
+tile 50595d0df7d43ee4 4 0000000000000006 candelabra loc=b7,b8,1d5,1d6,234,23a,23e,23f
+tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=28c
 tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
-tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=b7,b8,1d5,1d6
+tile ac613c2bf038e2ea 4 0606808080000000 candelabra loc=b7,b8,1d5,1d6,234,23a,23e,23f
+tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=28c
 tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
-tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=b7,b8,1d5,1d6
+tile e06f2ca36c1a7f30 4 0600808000000000 candelabra loc=b7,b8,1d5,1d6,234,23a,23e,23f
 
 # Tall windows (Giant's Claw)
 tile 17ad34f014b93c21 4 0000000000000007 clawwindow loc=12e,131,22b
