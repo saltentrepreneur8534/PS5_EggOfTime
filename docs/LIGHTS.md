@@ -35,7 +35,7 @@ One entry a line; `#` starts a comment line. A line not understood is left out a
 
 ```
 tile <hash, 16 hex digits> <4|8 bits per pixel> <texels, 16 hex digits> <kind> [loc=1c,2f]
-light <name> [like=<kind>] [color=ffb060|auto] [shape=pool|shaft] [glow=] [pool=] [radius=] [flicker=] [speed=] [skew=] [dim=] [haze=] [reach=] [solid=]
+light <name> [like=<kind>] [color=ffb060|auto] [shape=pool|shaft] [glow=] [pool=] [radius=] [flicker=] [speed=] [skew=] [dim=] [haze=] [reach=] [solid=] [wave=flame|pulse|hum]
 room <location, hex> ambient=<0.2-1>
 ```
 
@@ -51,7 +51,8 @@ room <location, hex> ambient=<0.2-1>
 | `glow` | 0-4 | How strongly the texels themselves bloom |
 | `pool` | 0-4 | How strongly the light falls on the floor, walls and characters |
 | `radius` | 4-300 | How far, in DS pixels |
-| `flicker`, `speed` | 0-1, 0-20 | How much it flickers and how fast |
+| `flicker`, `speed` | 0-1, 0-20 | How much it flickers and how fast. Each light keeps its own time, up to 10% faster or slower |
+| `wave` | | How it flickers: `flame` (swells and licks, now and then a sinking), `pulse` (a slow, uneven breath), `hum` (a fine shiver, now and then a dip). `magic` has `pulse`, `neon` has `hum`, the others `flame`; copies made with `like=` follow. Nothing shows with `flicker=0` |
 | `skew` | -2 to 2 | A shaft's slant: columns right per row down |
 | `dim` | 0-1 | How far the room darkens around the light |
 | `haze` | 0-1 | How much of the light shows in the air: a halo around a `pool`, rays in a `shaft`. Never in the flat dark outside a room |
@@ -124,7 +125,7 @@ How the guard works: the composite holds light and bloom back where the picture 
 **Exceptions to the `pool` rule, on purpose:**
 
 - `thruster` (0x16E): `pool=0`. The engines stand before a bright sky, not black, and cast light stained the clouds.
-- `festoon` (0x051): `pool=0.02 solid=0`. With hundreds of bulbs, `solid=1` guarded only those near the top 64, so the bottom of the picture bloomed more. With `solid=0` it is even. Safe only because no void was seen in 0x051.
+- `festoon` (0x051): `pool=0 solid=0`. With hundreds of bulbs, `solid=1` guarded only those near the top 64, so the bottom of the picture bloomed more. With `solid=0` it is even. Safe only because no void was seen in 0x051.
 - `unlit`: `glow=0 pool=0`. It gives no light at all, so there is nothing to guard.
 
 **Tiles that must never be tagged.** A tag holds wherever its tile is drawn, so a box that catches a character's tile makes that character glow all over the game. This happened with Crono at the Omen's pipes. `SKIP` in `tag.py` lists five
@@ -159,7 +160,7 @@ The kinds (`light` lines) are in `HEAD`, its first line: one long string, with `
 **Step 1, try it on the PS5.** Put a file with only the changed settings at `/data/eggoftime/mods/lights/lights.txt`:
 
 ```
-light festoon glow=1.0
+light festoon glow=0.4
 ```
 
 - That is the whole file. It changes the kind for all shipped tags. Name only what changes, and leave out `like=`, which would reset the rest.
@@ -173,7 +174,7 @@ light festoon glow=1.0
 W=build/pc-capture
 cp ps5/lights.txt $W/lights.before-tune.txt; cp $W/lights_def.py $W/lights_def.before-tune.py
 bash $W/ba.sh subtle "fest 51 24 21"; cp $W/run/ba-subtle.png $W/run/ba-old.png     # the state before the change
-sed -i 's/\(light festoon [^\\]*\)glow=1.3/\1glow=1.0/' $W/lights_def.py              # or edit HEAD by hand
+sed -i 's/\(light festoon [^\\]*\)glow=0.5/\1glow=0.4/' $W/lights_def.py              # or edit HEAD by hand
 MARK=0 python3 $W/tag.py                                                           # about a minute; prints the tags
 diff $W/lights.before-tune.txt ps5/lights.txt                                      # only the light line may differ
 bash $W/ba.sh subtle "fest 51 24 21"                                               # compare with ba-old.png
@@ -269,8 +270,8 @@ marks what lights without a tag: the DS's own additive layers, translucent brigh
 A tag holds wherever the game uses that tile. If it turns up lit somewhere it should not, tag it with **Only in this
 room**. The tagger does so on its own for tiles of one plain colour.
 
-**Known problem:** while a text box is open at the top, torches in the rows just below it (30-93 of 248) give no light, and a
-capture made then has no tiles there. Capture without a text box, or with the light lower in the picture.
+**Text boxes:** at 100% zoom, torches in the rows of an open text box at the top give no light, and a capture made then has no
+tiles there. Up to v0.5.3 this was so zoomed out too. Capture zoomed out, or without a text box.
 
 ## 3. Checklist for every edit
 
@@ -291,13 +292,14 @@ capture made then has no tiles there. Capture without a text box, or with the li
 
 ## 4. After the PS5 test
 
-The light map has not run on a console yet; everything so far was judged on a PC. **Before the test:** install v0.5.3 or later, or put the current file on the console (section 2, A, step 3), delete any old `/data/eggoftime/mods/lights/lights.txt`, set HD-2D Lighting to Subtle, and check the log line (section 3, 8).
+v0.5.3 ran on a console: the light map works, and the windows, sun rays and the bulbs of 0x051 were toned down after it (approved on the TV in Subtle). The later engine changes were judged on a PC only. **Before the next test:** install the current build, or put the current file on the console (section 2, A, step 3), delete any old `/data/eggoftime/mods/lights/lights.txt`, set HD-2D Lighting to Subtle, and check the log line (section 3, 8).
 
 - [ ] **Moving belts, 0x07E, 0x27D (rides on into 0x293) and 0x293:** the lamps beside the belts should glow steadily. On the PC they hardly do, probably because it drops frames and a lamp then moves more than the 18 pixels `track()` allows. If they stay dim at 60 fps, that limit is the place to look, not `lights.txt`.
-- [ ] **Leene Square by night, 0x051:** do the bulbs' halos lift the dark trees too much? On the PC 42% of the dark texels in the wooded view got brighter, partly from a different blink phase. If so, lower `festoon`'s `glow` (now 1.3; 0.9 with `solid=1` hardly differed from no tags).
+- [x] **Leene Square by night, 0x051:** do the bulbs' halos lift the dark trees too much? On the PC 42% of the dark texels in the wooded view got brighter, partly from a different blink phase. Toned down since and approved on the TV (`glow` 1.3, now 0.5).
 - [ ] **Overall balance on the TV:** torches, windows and halos at normal viewing distance, a dark room (0x0AC), a bright one, and a void (End of Time, 0x1D0). Everything too strong or weak: try the presets before changing kinds.
-- [ ] **Frame pacing:** a steady 60 fps, above all in 0x051 (64 lights) and big rooms with many torches.
-- [ ] **Text boxes:** torches go dark while a box is open at the top. Known, see [Still open](MASTER_REFERENCE.md#what-comes-next-in-this-order).
+- [ ] **Frame pacing:** a steady 60 fps, above all in 0x051 (64 lights) and big rooms with many torches. The `perf:` lines in `/data/eggoftime/eggoftime.log`, one every 10 seconds, give the frame rate, late frames and milliseconds for each step ([what they mean](MASTER_REFERENCE.md#logging-and-frame-times)).
+- [ ] **Torches and braziers:** does each now flicker by itself, and not too much? Too lively: `flicker` down.
+- [ ] **Text boxes:** zoomed out, torches just below a box at the top now stay lit.
 
 Note for each finding the room, the light, and what is wrong ("0x051, bulbs, too bright"): that is enough to pick the setting in section 2.
 

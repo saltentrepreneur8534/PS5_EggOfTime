@@ -4,6 +4,15 @@ All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this fi
 
 ## [Unreleased]
 
+### HD-2D light map
+- **Windows, sun rays and the bulbs of Leene Square by night** toned down after the first test on a PS5: less haze and bloom, more contrast.
+- **Every flame, lamp and orb flickers in its own time.** Lights of one kind no longer bloom in step, and the flicker no longer repeats: `flame`, `pulse` and `hum`, chosen with the new `wave=` setting in `lights.txt`.
+- **Torches stay lit below an open text box** at the top of the screen, when zoomed out.
+
+### Logging
+- The light map's `lights:` lines now reach `eggoftime.log` too, not only klog.
+- **`perf:` line** every 10 seconds: frame rate, late frames and milliseconds for each step of a frame. `EGG_PERF_LOG=<seconds>` in `env.txt` changes the interval, `0` turns it off.
+
 ## [v0.5.3] — 2026-12-31 — Full-Game HD-2D Light Map
 
 ### HD-2D light map

@@ -319,7 +319,7 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 | 55 | `v0.5.3` | An End of Time portal lit the outline of a character standing before it | A tagged layer counted as light even under a nearly opaque blended sprite | `video.c`: the lower layer counts only with at least a quarter share (`weight2` 4 of 16) |
 | 56 | `v0.5.3` | Strong light from the Volcano's lava would flood the rock beside it | `grow()` merges a lake into one light, which falls from its bounding box | Big lights stay weak (`lava`: `glow=0.04 pool=0.45 haze=0`) |
 | 57 | **Open** (next release) | Files in both `v0.5.3` kits contain build paths from the development PC's home folder, and so its Linux username: 82 files in each (71 `runtime/*.o`, 10 static libraries, 1 text file) | Compiled with absolute source paths | **Not blocking; not fixed.** Strip build paths in the next release, for example with `-ffile-prefix-map`, and let the packagers refuse a kit that still has them. No such path was found in the local `eboot.bin` |
-| 58 | **Open** | Torches just below a text box at the top of the screen go dark until it closes | The mask marks the picture's rows 30–93 as interface; likely `ui_px` / `mask_box_bgs` in `video.c` | Not fixed. Capture rooms without a text box |
+| 58 | `v0.5.4` (in work) | Torches just below a text box at the top of the screen went dark until it closed | On the box's lines the room is drawn again into `under[]`, without tile sources, so no tag matched | `video.c` keeps the sources (`under_hd`). Zoomed out only; at 100% zoom the room there still counts as interface |
 
 ---
 
@@ -993,7 +993,7 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
 - **Blue and white blobs below the room in 0x133** (renderer, not tags; not fixed). The room ends above the bottom of the taller picture, and
   a moving layer, probably the time gate's, shows in the strip below it, with bloom. Seen with and without the lights.
 - The live test on a PS5 for 60 fps frame pacing. Look at the lamps beside the moving belts of 0x07E, 0x27D and 0x293 too.
-- **Torches go dark while a text box is open at the top** (renderer, not tags; not fixed). The lighting mask marks the box's
+- **Torches go dark while a text box is open at the top** (renderer, not tags). **Fixed for the zoomed-out view on `dev/v0.5.4-effects`** (Section 7B); as it was in `v0.5.3`: The lighting mask marks the box's
   rows, 30-93 of the picture's 248, as interface, but the room shown there still has its torches, just below the box as
   drawn. Those give no light until the box closes. Seen at `15 25 9` and `78 25 9`, where the guards stop Crono, and in 0x0F9 and 0x0FA. Likely
   place: `ui_px` and `mask_box_bgs` in `video.c` (`ps5/patches/egg-of-time.patch`).
@@ -1002,10 +1002,10 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
 
 ## 7B. `v0.5.4` Work in Progress (branch `dev/v0.5.4-effects`)
 
-**Status 2026-12-31:** tuning proposed and checked on the PC, waiting for the TV test. Not in `ps5/lights.txt`, `lights_def.py` or `ps5_lightmap.c` yet. No engine code changed.
+**Status 2026-12-31:** step 1 (tuning, logging, frame times, text box fix) and the first part of the effects pass (lights in their own time, new flicker) are done and checked on the PC. **None of the new code has run on a PS5 yet.** Next, after review: save points, time gates, Skyway pads, Telepods and the Lab's electric arc.
 
 ### Tuning: windows, sun rays, 0x051
-The live PS5 test of `v0.5.3` confirmed the light map; windows and rays washed the rooms out. Values as `v0.5.3` → proposed; `solid`, `skew`, `reach` and colours stay.
+The live PS5 test of `v0.5.3` confirmed the light map; windows and rays washed the rooms out. The new values were tried on the TV as an override file in Subtle, approved, and are now in `lights_def.py`, `ps5/lights.txt` and `ps5_lightmap.c` (`sunwindow` is a built-in kind). `solid`, `skew`, `reach`, colours and all tile lines are as in `v0.5.3`: still `1,011` tags, `793` tiles, `59` kinds, no line left out.
 
 | Kind | `glow` | `pool` | `radius` | `dim` | `haze` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -1023,13 +1023,45 @@ The live PS5 test of `v0.5.3` confirmed the light map; windows and rays washed t
 - `litwindow` has no tiles and `towerlight` is a small outdoor light: both unchanged.
 - `festoon` with `pool=0` casts nothing, so which 64 bulbs are tracked no longer matters.
 - Not reachable from `lights.txt`: the shafts the game itself paints as additive layers (Fiona's Shrine, Manolia Cathedral) bloom by the renderer's own rule.
+- **Delete `/data/eggoftime/mods/lights/lights.txt` on the console** once this build is on it.
+
+### Logging and frame times
+- **`lights:` lines** now go through `rt_log()`, to klog and `eggoftime.log`. Before, `say()` sent them to klog only.
+- **`perf:` line**, every 10 seconds, in both logs. `EGG_PERF_LOG=<seconds>` in `/data/eggoftime/env.txt` changes that; `0` turns it off.
+  `perf: loc 0x1b2, 59.9 fps, 0 late | ms avg/max: frame .., lines .., upload .., lights .. (3), draw .., present ..` (layout only, not a measurement)
+
+| Part | What it times |
+| :--- | :--- |
+| `loc`, `fps`, `late` | The room at the end of the 10 seconds; frames shown; those shown more than 25 ms after the one before (loading counts too) |
+| `frame` | From one shown frame to the next |
+| `lines` | The game's lines drawn (`video_render_line`), on the game's own thread, beside the rest |
+| `upload` | The pictures handed to the GPU, xBRZ 4x and HD art included |
+| `lights` | `lm_build_atlas()` and its upload; in brackets the most lights at once |
+| `draw` | The drawing calls and the HD-2D passes recorded |
+| `present` | `SDL_RenderPresent`: the wait for the GPU and the screen. The GPU has no time of its own here |
+
+- Wall time, so waits for worker threads count. The room for new CPU effects is what `upload + lights + draw` leave of 16.7 ms. PC numbers say nothing here: its GPU is emulated.
+
+### Text box over torches (#58): fixed when zoomed out
+On the box's lines the room is drawn again into `under[]`, without tile sources, so no tag could match. `under_hd` now keeps them, for the light map only; the picture itself is unchanged (`EGG_RENDER_CHECK`: 0 lines differ, with the box open at `15 25 9`). At 100% zoom the room beside the box is still marked as interface and stays dark: not touched.
+
+### Lights in their own time
+- **Bloom** was worked out once for each kind, so all its flames pulsed together. Each texel now takes the brightness of the light it belongs to, the same as that light casts. Lights past the 64th share one time.
+- **Waves** in place of three added sines, which repeat: `flame` (slow swells, quick licks, now and then a short sinking), `pulse` (a long, uneven breath; `magic` and its copies), `hum` (a fine shiver, now and then a dip; `neon` and its copies). `wave=` in `lights.txt` chooses another. `flicker` and `speed` mean what they did, and each light runs up to 10% faster or slower.
+- **As bright and as lively as before on average:** `flame` mean 1.000, spread 0.068 (was 0.070), range 0.81-1.16 (was 0.84-1.16).
+- **In the game (0x1B2, 34 pictures):** the halos of the two braziers went from a correlation of 0.94 to -0.14.
+- Kinds with `flicker=0` (lamps, candles, lanterns, windows, bulbs) stay steady, as before.
+- **No shader changed**, so the SPIR-V is that of `v0.5.3`: the brightness reaches the shaders through the atlas.
+
+### The fog of the 2300 AD domes: no bottleneck found
+Read only, no code changed. In Bangor Dome, Arris Dome and, for comparison, Truce's inn without fog, with HD-2D and xBRZ off on the PC, the lines took 10.3, 10.2 and 10.5 ms a frame, and the game drew all its 60 frames. Blending the fog costs a little more in Arris (about 14% more line time by the renderer's profile). The `perf:` line will tell for the console.
+The stepping is the game's own: the fog moves a whole DS pixel every 8 frames (by the source's own notes, for Arris Dome). The upstream game already glides it between pixels, but only with **Framerate** above 60 (`ws_field_fog`, `camera_smoothing()`). Not tried on the PS5.
 
 ### Findings for the effects pass
-- **Text box over torches (#58), from reading the code, not yet tested:** when zoomed out `mask_box_bgs` is 0, so the interface mask is not the cause. On the box's lines the room is redrawn into `under[]` without tile sources, so no tag can match. At 100% zoom `mask_box_bgs` marks the room as interface too.
-- **`say()`** reaches klog only. `rt_log()` writes klog and `eggoftime.log`.
 - **Tile sources** are recorded for unrotated tiled sprites only (`!affine` in `render_objs_cols`), so rotated or scaled sprites and the 3D layer cannot be tagged.
-- **Flicker:** the bloom of all lights of a kind flickers in step (`seed` 0 in `lm_build_atlas`); only the cast light has a phase per light.
-- **CPU cost of `lm_build_atlas()` on the development PC:** 0.14 ms without lights, 1.4 ms with 16 flames, 4.0 ms with 64 flames, 6.1 ms with 64 sun windows (v0.5.3 values). Not measured on the PS5.
+- **CPU cost of `lm_build_atlas()` on the development PC**, a synthetic full-size picture: 0.13 ms without lights, 1.1 ms with 16 flames, 3.5 ms with 64. No dearer than before (0.14, 1.4 and 4.0 ms, measured another way). The `perf:` line gives the PS5's.
+- **The game in `build/pc-capture/`** still has the `v0.5.3` `video.c` and `display.c`: `rebuild.sh` takes over `ps5_lightmap.c`, but neither the text box fix nor the `perf:` line. The checks above used a copy outside it.
+- **Before the `v0.5.4` kits:** strip the build paths and add the packagers' guard (#57).
 
 ---
 
