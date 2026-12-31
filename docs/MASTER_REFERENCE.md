@@ -1203,6 +1203,21 @@ Lava and water sway, open gates and the End of Time's pillars tremble, and the a
 - **RADV is not rebuilt:** its 2,080 paths stand in debug sections only. The packagers overwrite the home folder with `/build////...` of the same length in the staged copy, so the driver's code is the one tested on the console. `PROVENANCE.txt` in the kit gives both checksums.
 - **The guard** reads every file and file name, also inside ZIPs and compressed debug sections and as UTF-16, for the user name, the workspace and any home folder. Allowed are only the public build machines' `runner` and PuTTY's author in the SDK's `plink.exe`. Tried on planted leaks of each sort: all refused. The `v0.5.3` stages are refused too.
 
+### `v0.5.4` Builder Kits, built and checked (not released)
+Packaged from the branch, not merged, tagged or published. **The final PS5 test from the Windows kit is still open.**
+
+| | Windows | Linux |
+| :--- | :--- | :--- |
+| ZIP | 165,661,353 bytes, 3,461 files | 108,620,284 bytes, 3,299 files |
+| SHA-256 | `abce1ef8b7ed0f7c7e826a255e47b14a84d5d6e271726372c0409a3679002713` | `3cb3a40709a2b29f99b93112fba2d6d536a67320f0b7276bacdaec46689eb0d6` |
+| Unpacked, ROM added, built | In a folder with spaces, by `build.cmd` | In `/tmp`, by `build.sh` |
+
+- **Both results:** `eboot.bin` 68,490,682 bytes, the same size as the development build; the checksums differ, so this is parity of size, not of content. `self --inspect`: signed, integrity valid. `lights.txt` the same as in the repository, 1,246 tile lines.
+- **Paths:** none in either unpacked kit, and none in the title folders they build.
+- **The same files** in each kit as in `v0.5.3`, none added or gone.
+- **Patches:** `egg-of-time.patch` 159,790 B, 30 files, `+1,673 / -121`, in sync with the working tree and reverse-applies; `sdl.patch` unchanged. No `gen/` dependency in the 71 `runtime/*.o`.
+- **Left for the release:** the PS5 test, `README.md` and `CHANGELOG.md`, the counts in Section 3 and the save state below (all still `v0.5.3`), merge, tag, GitHub Release.
+
 ---
 
 ## 8. Copy-Paste Master Save-State Block (Paste as Message #1 in Any Future Chat)
