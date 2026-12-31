@@ -1,18 +1,18 @@
 # Egg of Time light map. Tagged from room captures; format: docs/LIGHTS.md
 
-light duskslit like=sunwindow color=ffb45c pool=1.2 radius=80 haze=0.22
-light breach like=sunwindow pool=1.3 radius=68 skew=0 haze=0.28
-light stainedglass like=sunwindow color=ffe29a pool=1.2 radius=120 haze=0.2 skew=0 solid=1
+light duskslit like=sunwindow color=ffb45c pool=0.8 radius=70 haze=0.12 glow=0.08 dim=0.45
+light breach like=sunwindow pool=0.8 radius=60 skew=0 haze=0.12 glow=0.08 dim=0.45
+light stainedglass like=sunwindow color=ffe29a pool=0.7 radius=100 haze=0.08 skew=0 glow=0.08 dim=0.45 solid=1
 light lantern like=flame pool=1.2 radius=48 flicker=0 dim=0.2
 light portal like=magic color=3c8cff glow=1.8 pool=0.8 radius=56 flicker=0.1 dim=0.3 haze=0 solid=0.5
 light lamppost like=lamp pool=1.7 glow=2.2 radius=140 dim=0.3 haze=0.8 reach=0.3 solid=0.85
 light barrier like=magic color=5a78ff glow=0.5 pool=2.2 radius=120 flicker=0.06 dim=0.25 haze=0 solid=0.5
 light campfire like=flame pool=1.6 radius=110 dim=0.2
-light shrinewindow like=sunwindow color=fff0c8 pool=1.4 radius=110 skew=0 haze=0.25
+light shrinewindow like=sunwindow color=fff0c8 pool=0.8 radius=95 skew=0 haze=0.1 glow=0.08 dim=0.45
 light blueflame like=flame color=4a9cff pool=2 radius=100
 light hearth like=flame pool=1.6 radius=80 dim=0.15
 light candle like=lantern color=ffd878 pool=1.1 radius=52
-light nave like=sunwindow color=fff0c8 pool=1.2 radius=100 skew=0 haze=0.2
+light nave like=sunwindow color=fff0c8 pool=0.7 radius=90 skew=0 haze=0.08 glow=0.06 dim=0.45
 light tablecandle like=flame pool=1.4 radius=72 dim=0.15
 light candelabra like=candle pool=1 radius=56 dim=0.12
 light keeplamp like=flame pool=1.5 radius=76 dim=0.12
@@ -20,7 +20,7 @@ light towerlight like=litwindow color=ffc85a glow=0.8 pool=0.3 radius=24 dim=0 h
 light fiendflame like=flame color=5a6cff glow=0 pool=0.8 radius=72 dim=0 haze=0 solid=1
 light idolflame like=flame color=ff9a3c glow=0 pool=0.6 radius=110 dim=0 haze=0 solid=1
 light greenflame like=flame color=7cff48 pool=1.7 radius=90
-light clawwindow like=sunwindow color=f0e2b8 pool=1.2 radius=90 skew=0 haze=0.16 dim=0.2 solid=1
+light clawwindow like=sunwindow color=f0e2b8 pool=0.7 radius=80 skew=0 haze=0.07 dim=0.3 glow=0.08 solid=1
 light sealemblem like=magic color=ffe890 glow=0.7 pool=0.4 radius=64 flicker=0.05 dim=0.1 haze=0.06 solid=1
 light seallamp like=magic color=38c8c0 glow=1 pool=1.3 radius=64 flicker=0 dim=0 haze=0 solid=1
 light enertron like=magic color=38d8c8 glow=1.2 pool=1.4 radius=52 flicker=0.05 dim=0.1 haze=0 solid=1
@@ -41,18 +41,18 @@ light omenpipe like=neon color=ff8a20 glow=0.2 pool=0.2 radius=64 flicker=0 dim=
 light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
 light cavetorch like=flame color=d8ff50 pool=1.7 radius=90
 light columngreen like=columnflame color=40f090
-light dreamwindow like=sunwindow color=ffc070 pool=1.6 radius=110 haze=0.3 solid=1
+light dreamwindow like=sunwindow color=ffc070 pool=0.9 radius=95 haze=0.12 glow=0.08 dim=0.45 solid=1
 light dreamlamp like=lamp color=ffb860 haze=0.15 solid=1
 light lava like=neon color=ff5a1c glow=0.04 pool=0.45 radius=48 flicker=0 dim=0 haze=0 solid=1
 light lavaflame like=flame color=ff7a28 glow=0.6 pool=1.2 radius=56 dim=0 haze=0.15 solid=1
-light festoon like=neon color=auto glow=1.3 pool=0.02 radius=24 flicker=0 dim=0 haze=0 solid=0
+light festoon like=neon color=auto glow=0.5 pool=0 radius=4 flicker=0 dim=0.2 haze=0 solid=0
 light unlit like=neon glow=0 pool=0 radius=4 flicker=0 dim=0 haze=0
 light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
 light feasttorch like=flame pool=1.6 radius=96 dim=0.1
 light bonfire like=campfire pool=1.5 radius=120 dim=0.1
 light lairflame like=flame pool=1.6 radius=96 dim=0.12
 light zealcandle like=candle pool=1.2 radius=60 dim=0.12 solid=1
-light zealwindow like=sunwindow color=fff0c8 pool=1.2 radius=90 skew=0 haze=0.12 dim=0.15 solid=1
+light zealwindow like=sunwindow color=fff0c8 pool=0.6 radius=75 skew=0 haze=0.05 dim=0.3 glow=0.06 solid=1
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
