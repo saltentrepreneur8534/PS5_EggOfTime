@@ -1,10 +1,12 @@
 # Master reference: HD-2D light map
 
-A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
-[LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
+The record of mapping the lights of the whole game: what was tagged where, and why. Changes are in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 916 tags shipped, a hundred and twenty-seven areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
-the whole of Antiquity, the Black Omen, the whole Lost Sanctum (Prehistory and Middle Ages sides) and the whole Dimensional Vortex. **Next: Time's Eclipse and the Arena of the Ages** (listed under "What comes next").
+**To change or improve a light, start with [LIGHTS.md](LIGHTS.md):** [how the system works, with all limits](LIGHTS.md#1-how-the-system-works), [how to change lights](LIGHTS.md#2-how-to-change-lights),
+[the checklist for every edit](LIGHTS.md#3-checklist-for-every-edit) and [the PS5 test](LIGHTS.md#4-after-the-ps5-test).
+
+**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow finished, 1011 tags, a hundred and thirty-six areas complete: every named area of the game, and the one playable "? ? ?" room.
+**Next: the [PS5 test](LIGHTS.md#4-after-the-ps5-test) and its adjustments, then the effects pass** (listed under "What comes next"). Unnamed and unused rooms were left alone on purpose.
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
 (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
@@ -225,6 +227,12 @@ the whole of Antiquity, the Black Omen, the whole Lost Sanctum (Prehistory and M
   The other rooms have no lights. Left untagged on purpose: **0x27C's `warnlamp` (switched off, do not add it)**, the thin slits beside 0x27B's stairs, the bright exit in 0x282, the banner poles in 0x286, floor strips, chests, enemies, save points.
   0x27D rides its belt into 0x293 before `cap.sh` captures, so `c27d_*` show 0x293; 0x27D was seen in pictures only, in its fight. 0x273 crashes the PC build at `16 16`, `8 22`, `24 12` and `24 28`, 0x282 gave no capture at `16 16` and `28 5`. At most 0.5% of the
   dark texels became visibly brighter, but for 0x288 (1.6%, its mist moves), 0x285 (1.8%, its own dark stone) and the moving belts. Not checked: the fights, other points of the story, and every screen of the big rooms.
+- **The finale and the named rooms without an era (18 rooms), 95 more tags:** the strings of coloured bulbs over Leene Square by night (`festoon`, 85 tags, 0x051 only, by `LOCS` and `ONLY`), and Crono's house in its scripted
+  scene (0x18F), whose window and lamp joined `dreamwindow` and `dreamlamp` (10 more lines), as did the lamp of 0x159: the scene turns sepia, and the plain kinds' white shaft and lamp light spilled into the void. The torches of the Arena of the
+  Ages (0x29B) are the castle's, lit already. The other rooms have no lights to tag. `festoon` has `solid=0` and nearly no `pool` on purpose, see "At most 64 lights" below. Left untagged on purpose: the dark windows of 0x057, the sparkles and hearts in 0x051, stoves,
+  flasks, clocks, the bright green floor in 0x1DA (still), save points. For the effects pass: the moving backdrop and the gate of 0x24F, the Dream Devourer and the gate in 0x250, the Telepods and the gate of 0x055, the
+  red eruption in 0x056. 0x251 is black but for Magus. 0x0CC, 0x10E, 0x1AD and 0x252 are scenes that fade to black: 0x0CC gave no capture and 0x1AD a black one, and both were seen in pictures only. 0x0FC, 0x10E and 0x057 play under the
+  credits. Not checked: every screen of the big rooms, the fights, and the rest of each scene.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -252,6 +260,13 @@ light goes dark in every room it names, not only in those past the eighth. Ozzie
   0.16% with `glow=0.2 pool=0.2 radius=64`, which ships.
 - `thruster` has `pool=0` on purpose: the engines stand before a bright sky, not black, and any cast light stained the clouds.
 
+### At most 64 lights cast light at once
+
+`track()` in `ps5_lightmap.c` follows 64 lights (`LIGHTS_MAX`), found from the top of the picture down; the rest cast nothing. 0x051 shows hundreds of bulbs. The bloom has no such limit, as it works by texel.
+
+- For such a crowd let `glow` do the work and keep `pool` tiny (`festoon`: 0.02), or only the top of the picture casts light, and it jumps as the camera scrolls.
+- `solid=1` guards the bloom only where light is cast, so the bottom of the picture bloomed more than the top. `festoon` has `solid=0`, which is even; that is safe only because no void shows in 0x051.
+
 ### A big light is a box
 
 `grow()` in `ps5_lightmap.c` joins all touching texels of a kind into one light, and `light_pool()` lights from the **box around it**, not from its shape. A lava lake with bays and islands is one box as big as the lake,
@@ -276,6 +291,8 @@ and it changes as the camera scrolls.
 - The Windows kit fails at signing when run from a `\\wsl.localhost\` path. Use a normal Windows folder.
 
 ## The PC workflow
+
+Step by step, with what to run when: [LIGHTS.md, section 2](LIGHTS.md#2-how-to-change-lights).
 
 `build/pc-capture/` is a headless Linux build of the same patched game, with the real renderer and light map on software Vulkan
 (lavapipe). It is git-ignored and **exists only on the development PC: do not delete it, do not commit it, and do not build it
@@ -477,14 +494,20 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Winding Passage, Dimensional Vortex | 0x288 | **Complete** (lime torches; checked at several positions, not every screen) |
 | Mount Emerald, Dimensional Vortex | 0x289 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
 | Millennia Wood, Dimensional Vortex | 0x28A | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Time's Eclipse | 0x24F-0x252 | **Complete** (without lights to tag; the gates, the backdrop and the Dream Devourer are for the effects pass; the fight not seen) |
+| Arena of the Ages | 0x29B | **Complete** (checked at three positions, not every screen) |
+| Leene Square, scripted scenes | 0x050-0x051, 0x055, 0x0FC, 0x10E, 0x18E | **Complete** (only 0x051 has lights to tag; the Telepods and gate of 0x055 are for the effects pass) |
+| Death Peak, scripted scenes | 0x056, 0x1AD | **Complete** (without lights to tag; 0x1AD seen in pictures only) |
+| Manolia Cathedral, scripted scene | 0x057 | **Complete** (without lights) |
+| Guardia Forest, scripted scene | 0x0CC | **Complete** (outdoors, without lights; seen in pictures only) |
+| Lucca's house, scripted scene | 0x159 | **Complete** |
+| Crono's house, scripted scene | 0x18F | **Complete** |
+| "? ? ?" | 0x1DA | **Complete** (without lights; one position checked) |
 
 ## What comes next, in this order
 
-1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - The places new in the DS version (0x214-0x29C). The Lost Sanctum and the Dimensional Vortex, all three batches, are done.
-   - Then the rest: Time's Eclipse (0x24F-0x252) and the Arena of the Ages (0x29B, `29b 30 15`).
-   - Rooms with an area name but no era in `regions.py`, not looked at: Leene Square (0x050-0x051, 0x055, 0x0FC, 0x10E, 0x18E), Death Peak (0x056, 0x1AD), Manolia Cathedral (0x057),
-     Guardia Forest (0x0CC), Lucca's House (0x159), Crono's House (0x18F). Probably scripted scenes.
+1. **The PS5 test** and the adjustments after it: [checklist](LIGHTS.md#4-after-the-ps5-test).
+2. **The effects pass**, below. The static tagging is finished: all named areas are done, and the unnamed and unused rooms stay untouched.
 
 **Left for a separate pass, on purpose, after the static tagging:** animated flame flicker and ripples, and battle and magic
 effects, among them the Telepods' flash and the gate opening at Leene Square, and all save points together (dark until then). (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)

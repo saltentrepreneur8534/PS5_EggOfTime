@@ -45,6 +45,7 @@ light dreamwindow like=sunwindow color=ffc070 pool=1.6 radius=110 haze=0.3 solid
 light dreamlamp like=lamp color=ffb860 haze=0.15 solid=1
 light lava like=neon color=ff5a1c glow=0.04 pool=0.45 radius=48 flicker=0 dim=0 haze=0 solid=1
 light lavaflame like=flame color=ff7a28 glow=0.6 pool=1.2 radius=56 dim=0 haze=0.15 solid=1
+light festoon like=neon color=auto glow=1.3 pool=0.02 radius=24 flicker=0 dim=0 haze=0 solid=0
 light unlit like=neon glow=0 pool=0 radius=4 flicker=0 dim=0 haze=0
 light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
 light feasttorch like=flame pool=1.6 radius=96 dim=0.1
@@ -955,27 +956,27 @@ tile f6941d3fcc2e1807 4 0000000000c0e0e0 cavetorch loc=242,288
 tile fca9b1a74bf0521d 4 e0e0e0c0c0800000 cavetorch loc=242,288
 
 # Windows (Dreamscapes)
-tile 17ad34f014b93c21 4 0000000000000007 dreamwindow loc=285,287
-tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f dreamwindow loc=285,287
-tile 2aad0addf4ae02cf 4 404a5cfefedefefe dreamwindow loc=285,287
-tile 353cd4eb859656bb 4 f0c0000000000000 dreamwindow loc=285,287
-tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f dreamwindow loc=285,287
-tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 dreamwindow loc=285,287
-tile 40dc23dd53615e2f 4 00040100006c7bfd dreamwindow loc=285,287
-tile 5553dc51fb9eb8e4 4 04047cfcfcf8f8f8 dreamwindow loc=285,287
-tile 5b8011c4ae2cae6b 4 7f7f02007e000000 dreamwindow loc=285,287
-tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 dreamwindow loc=285,287
-tile 6e5aa15b301a80e4 4 7f0f7f7f7f7f7f7f dreamwindow loc=285,287
-tile 6e7adb36f435e942 4 fe3636eee5f8f8f8 dreamwindow loc=285,287
-tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 dreamwindow loc=285,287
-tile 712cabb1bf5d6b3d 4 00000000000000e0 dreamwindow loc=285,287
-tile 7557ba3f311bad0e 4 f8f8f8f8f8f8f8d0 dreamwindow loc=285,287
-tile 7b861607f9667b2d 4 0000000000000078 dreamwindow loc=285,287
-tile 8060f915c6fb088e 4 0f01000000000000 dreamwindow loc=285,287
-tile bb019e4704ee1520 4 40408000c8000000 dreamwindow loc=285,287
-tile bbe15f4e8b3e9857 4 007f7ffeff7f7f7f dreamwindow loc=285,287
-tile f0ad51ffe171d38c 4 7f7e7e7fffffffff dreamwindow loc=285,287
-tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f dreamwindow loc=285,287
+tile 17ad34f014b93c21 4 0000000000000007 dreamwindow loc=285,287,18f
+tile 1a1ebea6ecbd9cf5 4 1f1f1f1f1f1f1f1f dreamwindow loc=285,287,18f
+tile 2aad0addf4ae02cf 4 404a5cfefedefefe dreamwindow loc=285,287,18f
+tile 353cd4eb859656bb 4 f0c0000000000000 dreamwindow loc=285,287,18f
+tile 3ab1d658b4f9b726 4 1f1f1f1f1f1f1f3f dreamwindow loc=285,287,18f
+tile 3d750b2e739b4620 4 f8f8f8f8f8f8f8f8 dreamwindow loc=285,287,18f
+tile 40dc23dd53615e2f 4 00040100006c7bfd dreamwindow loc=285,287,18f
+tile 5553dc51fb9eb8e4 4 04047cfcfcf8f8f8 dreamwindow loc=285,287,18f
+tile 5b8011c4ae2cae6b 4 7f7f02007e000000 dreamwindow loc=285,287,18f
+tile 5ce527732fc1f718 4 f8f8f8f8f8f8f8f0 dreamwindow loc=285,287,18f
+tile 6e5aa15b301a80e4 4 7f0f7f7f7f7f7f7f dreamwindow loc=285,287,18f
+tile 6e7adb36f435e942 4 fe3636eee5f8f8f8 dreamwindow loc=285,287,18f
+tile 6eb9ba6480b60ebf 4 f8f8f8f8f8f8f8f8 dreamwindow loc=285,287,18f
+tile 712cabb1bf5d6b3d 4 00000000000000e0 dreamwindow loc=285,287,18f
+tile 7557ba3f311bad0e 4 f8f8f8f8f8f8f8d0 dreamwindow loc=285,287,18f
+tile 7b861607f9667b2d 4 0000000000000078 dreamwindow loc=285,287,18f
+tile 8060f915c6fb088e 4 0f01000000000000 dreamwindow loc=285,287,18f
+tile bb019e4704ee1520 4 40408000c8000000 dreamwindow loc=285,287,18f
+tile bbe15f4e8b3e9857 4 007f7ffeff7f7f7f dreamwindow loc=285,287,18f
+tile f0ad51ffe171d38c 4 7f7e7e7fffffffff dreamwindow loc=285,287,18f
+tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f dreamwindow loc=285,287,18f
 
 # Green flames in the columns (Dimensional Vortex, Black Omen)
 tile 0b81f07ba007e7b3 4 0303020101050100 columngreen loc=27e
@@ -988,8 +989,109 @@ tile a24a14aa881bb222 4 c0c0c08080000040 columngreen loc=27e
 tile c7c5146a64f6fc93 4 c0a0c0c08040c080 columngreen loc=27e
 
 # Wall lamps (Household Dreamscape)
-tile 37ac53ba918b8ae7 4 f0f0f06000000000 dreamlamp loc=287
-tile a06b91164d4bf1bd 4 00000000000060f0 dreamlamp loc=287
+tile 37ac53ba918b8ae7 4 f0f0f06000000000 dreamlamp loc=287,159,18f
+tile a06b91164d4bf1bd 4 00000000000060f0 dreamlamp loc=287,159,18f
+
+# Strings of coloured bulbs (Leene Square by night)
+tile 0014ca4380212913 4 8000030300008080 festoon loc=51
+tile 0c834315f5dd3d73 4 1818000000000000 festoon loc=51
+tile 15882f1caa3b7da3 4 0080800000000000 festoon loc=51
+tile 1618a0b1082ee623 4 0000000303000000 festoon loc=51
+tile 17b4a59dc9637338 4 3000000000000000 festoon loc=51
+tile 1b91d4808abffcf3 4 0000181800000000 festoon loc=51
+tile 201d5d1f692e6a63 4 0000000000c0c000 festoon loc=51
+tile 22d9dd23aeccd263 4 0006060000000c0c festoon loc=51
+tile 24a922393cdd3e53 4 00c0c00000000000 festoon loc=51
+tile 24d1f18f6bb09163 4 0006060000000000 festoon loc=51
+tile 26e761894ba646b3 4 2000002000088000 festoon loc=51
+tile 2bfa6fe102327903 4 c3c3000000000000 festoon loc=51
+tile 2ff637b7b57ad7e3 4 1b1b000000000303 festoon loc=51
+tile 3137b36b5965f699 4 c0000000c0c0c000 festoon loc=51
+tile 315fb3a87bf016e8 4 8080060000000000 festoon loc=51
+tile 32ad19cb6a8f3593 4 0303000000000303 festoon loc=51
+tile 354717a1a8c06473 4 00c0c00000000000 festoon loc=51
+tile 354c88f3f9075e53 4 8080000001018080 festoon loc=51
+tile 3da3f5617447efdb 4 0330300303000030 festoon loc=51
+tile 40d2fb0679029673 4 0001010000000000 festoon loc=51
+tile 46b8cc8b72333fe3 4 d8d800000000c0c0 festoon loc=51
+tile 472907bafb9c2cd3 4 0006060000000000 festoon loc=51
+tile 4773b82e69fe6bd3 4 0002626000000008 festoon loc=51
+tile 478909821e502973 4 0000c0c000000000 festoon loc=51
+tile 4baeff1eea444ae3 4 0000003030000000 festoon loc=51
+tile 5102afe261991b73 4 0000000303000000 festoon loc=51
+tile 51feeda0af617a73 4 0000000000000303 festoon loc=51
+tile 55e81352efae59f3 4 0000001818000000 festoon loc=51
+tile 5711cd65496b9413 4 0003030080800000 festoon loc=51
+tile 5847dc858c433773 4 0000181800000000 festoon loc=51
+tile 58a287e39be3df03 4 0000060600303000 festoon loc=51
+tile 58c38e9a7c0efec3 4 0303000000000303 festoon loc=51
+tile 5bf52d5520695f13 4 0000008383000000 festoon loc=51
+tile 5d8fc54f897a6353 4 0000000101000000 festoon loc=51
+tile 5fb52792523086d3 4 0006060000000303 festoon loc=51
+tile 61950c2f3f45d973 4 0000000018180000 festoon loc=51
+tile 6223380ceef208d3 4 000c0c0000000000 festoon loc=51
+tile 623c253df79641b6 4 00606000000000c0 festoon loc=51
+tile 63aef775004c4563 4 0000000004040000 festoon loc=51
+tile 694d46ccdf22c1f3 4 0000000c0c000000 festoon loc=51
+tile 69d7363da1958853 4 000000c0c0000000 festoon loc=51
+tile 6a29809a2bd5feb3 4 0000c0c003030000 festoon loc=51
+tile 6ccf0c268d1c31b0 4 0000000000008083 festoon loc=51
+tile 6dd6df536e76dc83 4 0101000000008383 festoon loc=51
+tile 6f3cfd2c699c6f73 4 0000006060000000 festoon loc=51
+tile 6ff8b0c60c355ef3 4 1818000000000000 festoon loc=51
+tile 7586608b4081f513 4 0006060000000000 festoon loc=51
+tile 75d9f9e63c15a9a3 4 000000c1c1000000 festoon loc=51
+tile 7775549a2ddc4a73 4 000c0c0000000000 festoon loc=51
+tile 7c37999be7d2db03 4 0000000000008080 festoon loc=51
+tile 81d68c30a9c859f8 4 0002060000000000 festoon loc=51
+tile 822f05214d393173 4 0000c0c00000c0c0 festoon loc=51
+tile 83ed1183b3bf2473 4 0000000101000000 festoon loc=51
+tile 86cfa56a79894d53 4 0000000000010100 festoon loc=51
+tile 87c8d865442a8d53 4 0000000000404000 festoon loc=51
+tile 89769baf21b699f3 4 0000001818000000 festoon loc=51
+tile 8ce223a395e16fe3 4 0000000000000303 festoon loc=51
+tile 907a26f0dba06c53 4 0000000303000000 festoon loc=51
+tile 90f57929866ebbc3 4 0000008383000000 festoon loc=51
+tile 922a1b9ffad3b7e8 4 0000060000000000 festoon loc=51
+tile 9250f21975bf5d73 4 0000000000606000 festoon loc=51
+tile 929ad5dcf8baf8d6 4 c000000000c0c000 festoon loc=51
+tile 939529156a3d3233 4 0006060000008080 festoon loc=51
+tile 94b46f08167b2ee3 4 0000001818000000 festoon loc=51
+tile a72bc7642692d2d3 4 0000003030000303 festoon loc=51
+tile a7fc5b34c2cd5b03 4 0000808000000000 festoon loc=51
+tile b36e6506d7b5a313 4 000000c0c0030300 festoon loc=51
+tile b44fc07e8e3c096f 4 0c08000000000030 festoon loc=51
+tile b6f410ff1f851eb3 4 0010100000001010 festoon loc=51
+tile b9ec5b14dd58fde3 4 0000000000000101 festoon loc=51
+tile bb284e77deb89ad0 4 0000010100000003 festoon loc=51
+tile bb8205b38cd339b6 4 00c0c000000000c0 festoon loc=51
+tile c281ed609b9eef03 4 0000000080800000 festoon loc=51
+tile c6db50bd49c62fa0 4 0000010100003033 festoon loc=51
+tile c8d5a9ee4f8938e3 4 1818000000000000 festoon loc=51
+tile cc76c9e54f66f893 4 00003030000c0c00 festoon loc=51
+tile d4514c4259fe1363 4 0000000006060000 festoon loc=51
+tile dcc761db4c079ba3 4 0000000000808000 festoon loc=51
+tile de9bb481355e0163 4 0000000606000000 festoon loc=51
+tile e209ea459dd82b33 4 0080000000000000 festoon loc=51
+tile e2aa395efe6d2873 4 0000303000000606 festoon loc=51
+tile e801c86458aacd43 4 0800000000404000 festoon loc=51
+tile e923cc9d7e691660 4 0300000003030080 festoon loc=51
+tile ee99775c9315b733 4 000000060600c0c0 festoon loc=51
+tile f0be6b699e9cc3e3 4 0000000101000000 festoon loc=51
+
+# Window (Crono house, scripted scene)
+tile 12f224a7f2d8bbc5 4 5f5f5f5f007f0000 dreamwindow loc=285,287,18f
+tile 6da17c3e72b3859b 4 7f7f7f7f7f7f7f7f dreamwindow loc=285,287,18f
+tile 9d8f9bda30a7e4a9 4 fefefefefefefee4 dreamwindow loc=285,287,18f
+tile a91b74afb62b5d68 4 fefefefefefefefe dreamwindow loc=285,287,18f
+tile cc758c4e4967d551 4 fefefefe00fe0000 dreamwindow loc=285,287,18f
+tile df261dec2ce10c00 4 0000002f5f5f7f3f dreamwindow loc=285,287,18f
+tile e7ecef5564986c06 4 000024042068fcfe dreamwindow loc=285,287,18f
+tile fa187dbbcd141beb 4 7f7f7f7f7f7f7f0e dreamwindow loc=285,287,18f
+
+# Wall lamps (scripted scenes in the houses)
+tile 1e13c7ae727d8ad9 4 0000010302030100 dreamlamp loc=287,159,18f
+tile 7ee3ddca73c14192 4 000080c040c08000 dreamlamp loc=287,159,18f
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=28c,281
