@@ -1,16 +1,34 @@
-# Egg of Time — Unofficial PlayStation 5 Port (`PPSA99395`)
+<div align="center">
 
-An unofficial native PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) (the C11/SDL3 static recompilation of *Chrono Trigger* for Nintendo DS), compiled for AMD Zen 2 on [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (Mesa/RADV) and [griches/PS5_DevilutionX](https://github.com/griches/PS5_DevilutionX)'s PS5 SDL3 platform layer.
+# Egg of Time: Native PlayStation 5 Port (`PPSA99395`)
 
-**Current Release: `v0.5.4`** | [Releases & Builder Kits](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) | [Light Map Guide](docs/LIGHTS.md) | [Master Architecture Reference](docs/MASTER_REFERENCE.md) | [Changelog](CHANGELOG.md)
+**Chrono Trigger (DS), natively recompiled for PS5 in 4K 60 fps widescreen with full-game HD-2D lighting, dynamic effects, and offline trophies.**
 
-- **Visuals & Lighting:** 6-pass RADV **HD-2D Lite** post-processor (selective RGBA16F Dual Kawase bloom, BG surface relief, tilt-shift, era color grading), a **1,246-tag full-game HD-2D light map** across all 136 named areas with live-reload **Light tools**, reactive battle and boss lighting, and rippling lava, water and gates, **xBRZ 4×** real-time upscaling, and a **128 MiB Clock-LRU 4K `hd_pack.bin` NVMe streamer** (Dual-Index Live-Palette + Dual-Layer HD Alpha-Blending) with curated 4K PS5 defaults and an **OLED** color profile.
-- **Media, Trophies & Builds:** **FFmpeg 8.1.4** for 4K/1080p MP4 cutscenes, Steam HD assets, and custom audio mods; **32 built-in offline PS5 trophies** (including the exclusive **Master of Time** Platinum) with chimes; and **zero-install portable Windows & Linux Builder Kits** that compile your own `CT.nds` locally in ~2 minutes.
+[![Release](https://img.shields.io/badge/Release-v0.5.4-2ea44f?style=flat-square)](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases/tag/v0.5.4)
+[![Platform](https://img.shields.io/badge/Platform-PS5%20Native%20(Zen%202)-0070d1?style=flat-square)](#)
+[![Output](https://img.shields.io/badge/Output-4K%2060fps%20%7C%2016%3A9-6f42c1?style=flat-square)](#)
+[![Builder Kits](https://img.shields.io/badge/Builder%20Kits-Windows%20%26%20Linux-d29922?style=flat-square)](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square)](LICENSE)
 
-> **Legal Notice:** No ROMs, copyrighted game assets, extracted game data, generated game C code, or prebuilt `eboot.bin` binaries are included in this repository or its releases. You must supply your own legally dumped *Chrono Trigger* DS ROM (`YQUE` USA, `YQUP` Europe, or `YQUJ` Japan) to build your own PS5 package locally.
->
-> This is an **unofficial fan port**, not affiliated with or endorsed by Square Enix, Nintendo, Sony Interactive Entertainment, or `power-pudu`. *Chrono Trigger* is a trademark of Square Enix; *PlayStation*, *PS5*, and *DualSense* are trademarks of Sony Interactive Entertainment Inc. Please do not report PS5 port issues to the upstream *Egg of Time* repository.
+[**Download Builder Kits**](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) · [**Screenshots**](#screenshots) · [**Light Map Guide**](docs/LIGHTS.md) · [**Architecture Reference**](docs/MASTER_REFERENCE.md) · [**Changelog**](CHANGELOG.md)
 
+</div>
+
+---
+
+### Why Play This Port?
+
+| Feature | What You Get on PS5 |
+| :--- | :--- |
+| **Native 4K 60 fps Widescreen** | Compiled natively for AMD Zen 2 and Mesa/RADV (not an emulator) with curated 16:9 framing and an OLED color profile. |
+| **Full-Game HD-2D Lighting** | 6-pass Vulkan post-processor with **1,246 hand-mapped lights** across all 136 areas, independent organic flame flicker, and live-reload **Light tools**. |
+| **Dynamic World & Battle FX** | Spells, techs, and bosses cast colored light across fighters and arenas, paired with subtle animated ripples on lava, waterfalls, water, and Time Gates. |
+| **Sharp Pixels or Custom 4K Packs** | Built-in real-time **xBRZ 4x** upscaling out of the box, plus an NVMe **4K `hd_pack.bin` streamer** with live-palette and dual-layer alpha support. |
+| **Offline PS5 Trophies & HD Media** | **32 built-in offline trophies** (including the exclusive *Master of Time* Platinum) with chimes, plus **FFmpeg 8.1.4** for 4K/1080p MP4 cutscenes and custom audio. |
+| **2-Minute Local Builds** | Zero-install portable **Windows and Linux Builder Kits**. Drop in your own `CT.nds` and build a ready-to-install PS5 package locally with no SDK setup. |
+
+> [!IMPORTANT]
+> **Legal Notice & Upstream Credits:** Built on [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) (C11/SDL3 static recompilation), [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan), and [griches/PS5_DevilutionX](https://github.com/griches/PS5_DevilutionX). No ROMs, copyrighted assets, extracted game data, generated C code, or prebuilt `eboot.bin` binaries are included. Supply your own legally dumped *Chrono Trigger* DS ROM (`YQUE` USA, `YQUP` Europe, or `YQUJ` Japan) to build locally. Unofficial fan port, not affiliated with Square Enix, Nintendo, Sony Interactive Entertainment, or `power-pudu`. Please do not report PS5 port issues upstream.
 ---
 
 ## Screenshots
