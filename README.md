@@ -1,6 +1,11 @@
 # Egg of Time — Unofficial PlayStation 5 Port (`PPSA99395`)
 
-An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) (the native C11/SDL3 static recompilation of *Chrono Trigger* for Nintendo DS), powered by [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (Mesa/RADV), [griches/PS5_DevilutionX](https://github.com/griches/PS5_DevilutionX)'s PS5 SDL3 platform layer, **xBRZ 1.9**, and **FFmpeg 8.1.4**.
+An unofficial native PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) (the C11/SDL3 static recompilation of *Chrono Trigger* for Nintendo DS), compiled for AMD Zen 2 on [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (Mesa/RADV) and [griches/PS5_DevilutionX](https://github.com/griches/PS5_DevilutionX)'s PS5 SDL3 platform layer.
+
+**Current Release: `v0.5.3`** | [Releases & Builder Kits](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) | [Light Map Guide](docs/LIGHTS.md) | [Master Architecture Reference](docs/MASTER_REFERENCE.md) | [Changelog](CHANGELOG.md)
+
+- **Visuals & Lighting:** 6-pass RADV **HD-2D Lite** post-processor (selective RGBA16F Dual Kawase bloom, BG surface relief, tilt-shift, era color grading), a **1,011-tag full-game HD-2D light map** across all 136 named areas with live-reload **Light tools**, **xBRZ 4×** real-time upscaling, and a **128 MiB Clock-LRU 4K `hd_pack.bin` NVMe streamer** (Dual-Index Live-Palette + Dual-Layer HD Alpha-Blending) with curated 4K PS5 defaults and an **OLED** color profile.
+- **Media, Trophies & Builds:** **FFmpeg 8.1.4** for 4K/1080p MP4 cutscenes, Steam HD assets, and custom audio mods; **32 built-in offline PS5 trophies** (including the exclusive **Master of Time** Platinum) with chimes; and **zero-install portable Windows & Linux Builder Kits** that compile your own `CT.nds` locally in ~2 minutes.
 
 > **Legal Notice:** No ROMs, copyrighted game assets, extracted game data, generated game C code, or prebuilt `eboot.bin` binaries are included in this repository or its releases. You must supply your own legally dumped *Chrono Trigger* DS ROM (`YQUE` USA, `YQUP` Europe, or `YQUJ` Japan) to build your own PS5 package locally.
 >
@@ -49,7 +54,7 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
   - **Console-native UI & offline persistence:** Displays live `X / 32` progress on the System Settings row, strips unused RetroAchievements login/keyboard fields on PS5, supports one-click **Reset all trophies** confirmation, and saves unlocks atomically to `/data/eggoftime/local_achievements.ini` (retroactively syncing progress when loading existing saves).
 - **Curated 4K PS5 defaults, `Auto` filter coupling & tuned `OLED` color profile:** Fresh installs (and existing `eggoftime.ini` files via one-time `cfgver = 2` migration) lock in **11× internal resolution**, **77% zoom out**, **16:9 aspect**, **Smaller** zoomed-out text, **60 fps**, and **Graphics filter: `Auto`** (automatically selects crisp **`Sharp`** scaling with zero double-filtering whenever `hd_pack.bin` is active, and falls back to multi-threaded Zen 2 **xBRZ 4x** when no HD pack is installed). Adds a dedicated **`OLED`** color profile under **System Settings → Color** (true `0` black, lifted shadow toe to prevent dark-room crush, calibrated highlight roll-off) and hides desktop/mobile-only toggles on PS5.
 - **Layer-aware HD-2D Lite lighting (`v0.5.2`):** 6-pass RADV Vulkan post-processor (`ps5_hd2d.c`, precompiled Vulkan 1.0 SPIR-V with zero `glslc` Builder Kit dependency) recorded directly inside SDL3's active Vulkan command buffer with zero stalls (`SDL_PS5_VulkanBeginCustomPass` / `EndCustomPass`). Uses a per-pixel DS hardware layer mask for selective RGBA16F Dual Kawase emissive bloom on alpha-blended lights, Time Gates, 3D/brighten magic effects, and pure-white sunlit windows while keeping party characters, NPCs, HUD, dialogue boxes, minimap, System Settings, and trophy popups unbloomed and crisp; pairs with World BG-only procedural Sobel micro-normal relief, gentle field/overworld tilt-shift (auto-disabled in battles, warps, menus, and FMVs), and ROM-driven *Chrono Trigger* era split-tone color grading (including End of Time and Spekkio's room). Configurable live under **System Settings → Picture → HD-2D Lighting** (`Off` / `Subtle` [default] / `Rich` / `Custom` with individual Bloom, BG surface relief, Tilt-shift depth, and Era color grade controls).
-- **Full-game HD-2D light map (`v0.5.3`):** torches, lamps, windows, lasers and lava light the floor, walls and characters around them, with halos and sun rays, in xBRZ 4x or with an HD pack. The shipped `lights.txt` holds `1,011` tags across every named area; nothing is guessed from brightness, and black voids stay black. Adjust or add lights live with the in-game **Light tools** and your own `/data/eggoftime/mods/lights/lights.txt`, or tag rooms with an offline page. Developed on a PC renderer; feedback from the console is welcome. See [docs/LIGHTS.md](docs/LIGHTS.md) and [docs/MASTER_REFERENCE.md](docs/MASTER_REFERENCE.md).
+- **Full-game HD-2D light map (`v0.5.3`):** Torches, lamps, windows, lasers, and lava light the floor, walls, and characters around them with halos and sun rays in both xBRZ 4x and 4K HD packs. The shipped `lights.txt` holds `1,011` hand-placed tags (`793` tiles, `59` kinds) across all `136` named areas; nothing is guessed from brightness, and black voids stay black. Adjust or add lights live with the in-game **Light tools** and your own `/data/eggoftime/mods/lights/lights.txt`, or tag rooms with the offline HTML tagger. Developed on a PC Vulkan renderer; live PS5 console verification is underway. See [docs/LIGHTS.md](docs/LIGHTS.md) and [docs/MASTER_REFERENCE.md](docs/MASTER_REFERENCE.md).
 - **4K Binary HD Pack Streamer, Dual-Index Live-Palette & Dual-Layer HD Alpha-Blending (`hd_pack.bin`):** Supports full-game 4× AI-upscaled texture packs (`138,000+` tiles) streamed off PS5 NVMe through a lock-free, thread-safe **128 MiB Clock-LRU cache** (`< 10 ms` boot, ~140 MiB total RAM, safely inside PS5's 1 GiB limit). **Dual-Index Live-Palette (`indexed = 2`)** texels blend two live DS palette entries per pixel in 17 steps, while **Dual-Layer HD Alpha-Blending** composites both translucent overlays (2300 AD dome fog, Death Peak snow, End of Time pillars, water ripples) and the room/sprites underneath at full 4× HD per texel. Automatically seals 100% opaque native DS tiles (`GfxHdTile.opaque`) against AI-upscaled corner-texel pinholes over lower layers (such as black room borders over portal backgrounds), and pairs with native TrueType UI/dialogue fonts (`mods/graphics/fonts/`).
 - **High-resolution cutscenes & custom audio (`EGG_MEDIA=ON`):** Powered by a minimal Zen 2 AVX2 static build of **FFmpeg 8.1.4** (6 decode threads):
   - **4K/1080p MP4 replacement cutscenes:** Drop H.264 or H.265 `.mp4` files (`op_ds.mp4`, `m1_ds.mp4`–`m7_ds.mp4`, `enosp1_ds.mp4`, `enosp2_ds.mp4`) into `/data/eggoftime/mods/cutscenes/`.
@@ -95,6 +100,7 @@ No WSL2, Ubuntu, Python, Clang, Visual C++ Redistributable, or Administrator pri
    *(Note: If you prefer launching the Linux kit's `build.cmd` from Windows via WSL2, make sure Ubuntu is your default WSL distro with `wsl --set-default Ubuntu`.)*
 
 3. Wait ~2 minutes for **`SUCCESS!`** Your ready-to-install PS5 title folder (~211 MiB) is created at `dist/PPSA99395/`.
+
 ---
 
 ## Installing on Your PS5
@@ -128,6 +134,7 @@ ShadowMountPlus holds an active mount lock on `/data/homebrew/PPSA99395/` while 
 - **Saves, States, Trophies, Settings, Mods & Logs (writable):** `/data/eggoftime/` (`saves/CT.sav`, `saves/CT.state`, `saves/CT.resume`, `local_achievements.ini`, `eggoftime.ini`, `controls.ini`, `eggoftime.log`, `crash.log`, `mods/`)
 - **Optional Steam HD Assets (writable):** `/data/eggoftime/steam/` (`resources.bin` + `001.dat`–`008.dat`)
 - **Optional 4K HD Pack & Custom Fonts (writable):** `/data/eggoftime/mods/graphics/hd_pack.bin` and `/data/eggoftime/mods/graphics/fonts/msg/{big,small}/` (user-supplied `.ttf` + `font.ini`)
+- **HD-2D Light Map (shipped & live override):** `/data/homebrew/PPSA99395/lights.txt` (shipped beside `eboot.bin`) and optional live-reload override at `/data/eggoftime/mods/lights/lights.txt` (reloads in ~2 s with **Light tools** enabled)
 
 ---
 
@@ -148,6 +155,8 @@ No copyrighted ROM assets, upscaled packs, or commercial fonts are bundled in th
 3. **Install on PS5:** Copy `hd_pack.bin` to `/data/eggoftime/mods/graphics/hd_pack.bin`, ensure **System Settings → Mods** is enabled, and leave **Graphics filter** on **`Auto`** (the `v0.5.1` default, which automatically runs crisp **`Sharp`** 4K scaling without double-filtering over 4× HD art and falls back to **`xBRZ 4x`** if `hd_pack.bin` is removed).
 4. **(Optional) Crisp 4K TrueType text:** Drop a single bold `.ttf` (such as Arial Bold or another bold sans-serif you own) plus a `font.ini` (`size = 9.5` in `msg/big/font.ini`, `size = 7.5` in `msg/small/font.ini`) into `/data/eggoftime/mods/graphics/fonts/msg/big/` and `/data/eggoftime/mods/graphics/fonts/msg/small/`, keeping only one `.ttf` per folder and leaving System Settings font size on default.
 
+---
+
 ## Building Everything From Source
 
 If you prefer to compile the full PS5 toolchain, RADV driver, SDL3, FFmpeg 8.1.4, xBRZ 1.9, and runtime from scratch instead of using the Builder Kit:
@@ -155,7 +164,7 @@ If you prefer to compile the full PS5 toolchain, RADV driver, SDL3, FFmpeg 8.1.4
 1. Install host tools including `nasm` (for FFmpeg x86-64 AVX2 assembly): `sudo apt install -y clang lld llvm python3 ninja-build cmake nasm`.
 2. Build [mihawk-99/PS5_Vulkan](https://github.com/mihawk-99/PS5_Vulkan) (`bash tools/setup-native-dependencies.sh`, `make libc`, `bash tools/build-radv.sh release`), and copy `build/runtime-shim/ps5-native-tool` to `build/host/ps5-native-tool`.
 3. Clone [power-pudu/egg-of-time](https://github.com/power-pudu/egg-of-time) beside this repository, place your verified `CT.nds` at `egg-of-time/rom/CT.nds`, run `dsd rom extract --rom rom/CT.nds --output-path extract`, and apply `ps5/patches/egg-of-time.patch`.
-4. Run `bash ps5/tools/build.sh` inside `PS5_EggOfTime` (automatically builds SDL3, FFmpeg 8.1.4, and xBRZ 1.9), then copy `CT.nds` into `dist/PPSA99395/rom/CT.nds`.
+4. Run `bash ps5/tools/build.sh` inside `PS5_EggOfTime` (automatically builds SDL3, FFmpeg 8.1.4, and xBRZ 1.9, and stages `ps5/lights.txt` beside `eboot.bin`), then copy `CT.nds` into `dist/PPSA99395/rom/CT.nds`. If you modify GLSL shaders under `ps5/shaders/`, recompile the SPIR-V header first with `bash ps5/tools/build-shaders.sh` (requires `glslc`, `spirv-opt`, and `spirv-val`).
 
 ---
 
