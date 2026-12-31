@@ -1002,7 +1002,7 @@ effects, among them the Telepods' flash. Save points, time gates and teleporters
 
 ## 7B. `v0.5.4` Work in Progress (branch `dev/v0.5.4-effects`)
 
-**Status 2026-12-31:** steps 1 and 2 (tuning, logging, text box fix, lights in their own time) are done and ran on a PS5 at 60 fps. **Step 3** (save points, time gates, teleporters, Telepods, arcs) is done and checked on the PC, not yet on a PS5. Next, after review: a decision on the 2300 AD fog, then step 4, the reactive battle, boss and 3D effects.
+**Status 2026-12-31:** steps 1 and 2 (tuning, logging, text box fix, lights in their own time) are done and ran on a PS5 at 60 fps. **Step 3** (save points, time gates, teleporters, Telepods, arcs) is done and checked on the PC, not yet on a PS5. **The 2300 AD fog** stays in its room at 60 fps (below), not yet on a PS5. Next: step 4, the reactive battle, boss and 3D effects.
 
 ### Tuning: windows, sun rays, 0x051
 The live PS5 test of `v0.5.3` confirmed the light map; windows and rays washed the rooms out. The new values were tried on the TV as an override file in Subtle, approved, and are now in `lights_def.py`, `ps5/lights.txt` and `ps5_lightmap.c` (`sunwindow` is a built-in kind). `solid`, `skew`, `reach`, colours and all tile lines are as in `v0.5.3`: still `1,011` tags, `793` tiles, `59` kinds, no line left out.
@@ -1067,9 +1067,12 @@ The stepping is the game's own: the fog moves a whole DS pixel every 8 frames (b
 
 - **Smooth fog and black sides at 60 with 441x248: possible.** A prototype outside the repository turns on the fog layer alone, without the margin (about three small edits in `video.c` and `display.c`). It kept 441x248 and the black sides, and the fog took the same 1/8-pixel steps as at 120.
 - **The risk is upload time:** one more layer goes to the GPU each frame. On the PC `upload` rose by about 6 ms (27.3-27.4 against 20.7-22.5; its GPU is emulated, so only a hint). On the PS5 it was 10.53-12.69 ms at 90/120 against 6.40-9.24 at 60. Needs a PS5 test before it ships.
-- **Black sides alone: the low-risk choice.** Leave BG0 out of `repeat_bgs` while it is fog: a tiny edit, no extra upload expected, and the fog keeps its steps. Not tried yet.
-- **Limits:** in battle the fog reaches the sides even at 120, so they change when a fight starts. Without the margin, up to 1 DS pixel at an edge can lack fog.
-- **Neither is applied:** waiting for a decision.
+- **Done: black sides alone.** At 60 the fog no longer goes past the room: the frame start in `video.c` takes BG0 out of `repeat_bgs` **and** `wide_bgs` while `ws_field_fog()` knows it as fog. `wide_bgs` matters as much: it marked the fog as a layer of its own, which the cut at the room's ends leaves alone. No layer or upload is added, and the fog keeps its whole-pixel steps.
+- **It holds** as long as BG0 stays blended on the same map in the same room. Asked anew each frame it failed twice: when a battle starts, the game stops the counter while the fog drifts on, and a late frame misses a step.
+- **Checked on the PC at 60:** 0x0E2 (1,500 frames, through the start of its battle) and 0x0D1 (840), no frame with fog beside the room, the sides 0, 0, 0. Framing as before, 441x248. `EGG_RENDER_CHECK`: no line differs in 0x0E2, where 14,880 of 23,400 did before (the reference renderer never knew upstream's fix for the repeated fog). 0x0D1 still shows 5,280, all on the bottom screen's map panel, and so does the unchanged game, also in rooms without fog.
+- **Battles:** at 60 the sides stay black from the walk into the fight. Above 60 the fog still comes to the sides when a fight starts: not touched.
+- **Not one screen wide, not changed:** 0x0D2 fills the view with its own room, and its fog is drawn as before.
+- **The smooth fog layer at 60** is not applied; it still needs a PS5 test of its upload time.
 
 ### Live PS5 test of `7d116ee` (Subtle, 60 fps)
 `793 tiles, 1011 tags, 59 kinds`, no line left out. Milliseconds, average over each `perf:` line (largest single frame in brackets):
