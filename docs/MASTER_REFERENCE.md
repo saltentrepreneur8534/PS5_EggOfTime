@@ -5,7 +5,7 @@ The record of mapping the lights of the whole game: what was tagged where, and w
 **To change or improve a light, start with [LIGHTS.md](LIGHTS.md):** [how the system works, with all limits](LIGHTS.md#1-how-the-system-works), [how to change lights](LIGHTS.md#2-how-to-change-lights),
 [the checklist for every edit](LIGHTS.md#3-checklist-for-every-edit) and [the PS5 test](LIGHTS.md#4-after-the-ps5-test).
 
-**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow finished, 1011 tags, a hundred and thirty-six areas complete: every named area of the game, and the one playable "? ? ?" room.
+**State, 2026-12-31** (released in v0.5.3): static glow finished, 1011 tags, a hundred and thirty-six areas complete: every named area of the game, and the one playable "? ? ?" room.
 **Next: the [PS5 test](LIGHTS.md#4-after-the-ps5-test) and its adjustments, then the effects pass** (listed under "What comes next"). Unnamed and unused rooms were left alone on purpose.
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
@@ -286,8 +286,7 @@ and it changes as the camera scrolls.
 
 - The PS5 build compiles and links cleanly with this code. **It has not run on a console: 60 fps frame pacing needs a live
   test.** On a PC, 45 lights at once cost about 2-2.3 ms of CPU a frame, against 0.7 ms before the haze.
-- Both Builder Kits were packaged and built end to end with `lights.txt`, before the flame fix; not again since. The fix
-  changes only sources and shaders the kits already carry.
+- Both Builder Kits of v0.5.3 were packaged and built end to end; each puts this `lights.txt` beside `eboot.bin`.
 - The Windows kit fails at signing when run from a `\\wsl.localhost\` path. Use a normal Windows folder.
 
 ## The PC workflow

@@ -29,3 +29,10 @@ if [[ ! -f $build/build.ninja ]] || ! grep -q "^EGG_MEDIA:BOOL=ON$" "$build/CMak
         || { tail -60 "$build/configure.log" >&2; exit 1; }
 fi
 "$ninja" -C "$build" "${@:-eggoftime}"
+
+# The light map is no input of the link, so a change to it alone links nothing: bring the title folder up to date each time
+title_id=$("$python3_bin" -c 'import json,sys; print(json.load(open(sys.argv[1]))["titleId"])' "$ps5/sce_sys/param.json")
+app="${PS5_DIST_DIR:-$root/dist}/$title_id"
+if [[ -d $app ]]; then
+    cmp -s "$ps5/lights.txt" "$app/lights.txt" || cp "$ps5/lights.txt" "$app/lights.txt"
+fi

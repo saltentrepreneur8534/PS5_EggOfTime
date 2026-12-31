@@ -39,7 +39,7 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
 
 ---
 
-## Features & Status (`v0.5.2`)
+## Features & Status (`v0.5.3`)
 
 - **Native PS5 execution:** Compiled for AMD Zen 2 (`-march=znver2`) using Mesa RADV Vulkan and patched SDL3.
 - **Built-in offline trophy system (32 trophies + Platinum):** Fully offline, zero-account trophy tracking built directly into **System Settings → Achievements**:
@@ -49,7 +49,7 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
   - **Console-native UI & offline persistence:** Displays live `X / 32` progress on the System Settings row, strips unused RetroAchievements login/keyboard fields on PS5, supports one-click **Reset all trophies** confirmation, and saves unlocks atomically to `/data/eggoftime/local_achievements.ini` (retroactively syncing progress when loading existing saves).
 - **Curated 4K PS5 defaults, `Auto` filter coupling & tuned `OLED` color profile:** Fresh installs (and existing `eggoftime.ini` files via one-time `cfgver = 2` migration) lock in **11× internal resolution**, **77% zoom out**, **16:9 aspect**, **Smaller** zoomed-out text, **60 fps**, and **Graphics filter: `Auto`** (automatically selects crisp **`Sharp`** scaling with zero double-filtering whenever `hd_pack.bin` is active, and falls back to multi-threaded Zen 2 **xBRZ 4x** when no HD pack is installed). Adds a dedicated **`OLED`** color profile under **System Settings → Color** (true `0` black, lifted shadow toe to prevent dark-room crush, calibrated highlight roll-off) and hides desktop/mobile-only toggles on PS5.
 - **Layer-aware HD-2D Lite lighting (`v0.5.2`):** 6-pass RADV Vulkan post-processor (`ps5_hd2d.c`, precompiled Vulkan 1.0 SPIR-V with zero `glslc` Builder Kit dependency) recorded directly inside SDL3's active Vulkan command buffer with zero stalls (`SDL_PS5_VulkanBeginCustomPass` / `EndCustomPass`). Uses a per-pixel DS hardware layer mask for selective RGBA16F Dual Kawase emissive bloom on alpha-blended lights, Time Gates, 3D/brighten magic effects, and pure-white sunlit windows while keeping party characters, NPCs, HUD, dialogue boxes, minimap, System Settings, and trophy popups unbloomed and crisp; pairs with World BG-only procedural Sobel micro-normal relief, gentle field/overworld tilt-shift (auto-disabled in battles, warps, menus, and FMVs), and ROM-driven *Chrono Trigger* era split-tone color grading (including End of Time and Spekkio's room). Configurable live under **System Settings → Picture → HD-2D Lighting** (`Off` / `Subtle` [default] / `Rich` / `Custom` with individual Bloom, BG surface relief, Tilt-shift depth, and Era color grade controls).
-- **HD-2D light map (unreleased):** torches, lamps and windows light the room around them, with halos and sun rays, in xBRZ 4x or with an HD pack. The shipped `lights.txt` covers Norstein Bekkler's tent and the houses of Truce so far; tag more with the in-game **Light tools** and an offline tagging page. See [docs/LIGHTS.md](docs/LIGHTS.md) and, for progress and the roadmap, [docs/MASTER_REFERENCE.md](docs/MASTER_REFERENCE.md).
+- **Full-game HD-2D light map (`v0.5.3`):** torches, lamps, windows, lasers and lava light the floor, walls and characters around them, with halos and sun rays, in xBRZ 4x or with an HD pack. The shipped `lights.txt` holds `1,011` tags across every named area; nothing is guessed from brightness, and black voids stay black. Adjust or add lights live with the in-game **Light tools** and your own `/data/eggoftime/mods/lights/lights.txt`, or tag rooms with an offline page. Developed on a PC renderer; feedback from the console is welcome. See [docs/LIGHTS.md](docs/LIGHTS.md) and [docs/MASTER_REFERENCE.md](docs/MASTER_REFERENCE.md).
 - **4K Binary HD Pack Streamer, Dual-Index Live-Palette & Dual-Layer HD Alpha-Blending (`hd_pack.bin`):** Supports full-game 4× AI-upscaled texture packs (`138,000+` tiles) streamed off PS5 NVMe through a lock-free, thread-safe **128 MiB Clock-LRU cache** (`< 10 ms` boot, ~140 MiB total RAM, safely inside PS5's 1 GiB limit). **Dual-Index Live-Palette (`indexed = 2`)** texels blend two live DS palette entries per pixel in 17 steps, while **Dual-Layer HD Alpha-Blending** composites both translucent overlays (2300 AD dome fog, Death Peak snow, End of Time pillars, water ripples) and the room/sprites underneath at full 4× HD per texel. Automatically seals 100% opaque native DS tiles (`GfxHdTile.opaque`) against AI-upscaled corner-texel pinholes over lower layers (such as black room borders over portal backgrounds), and pairs with native TrueType UI/dialogue fonts (`mods/graphics/fonts/`).
 - **High-resolution cutscenes & custom audio (`EGG_MEDIA=ON`):** Powered by a minimal Zen 2 AVX2 static build of **FFmpeg 8.1.4** (6 decode threads):
   - **4K/1080p MP4 replacement cutscenes:** Drop H.264 or H.265 `.mp4` files (`op_ds.mp4`, `m1_ds.mp4`–`m7_ds.mp4`, `enosp1_ds.mp4`, `enosp2_ds.mp4`) into `/data/eggoftime/mods/cutscenes/`.
@@ -60,7 +60,7 @@ An unofficial PlayStation 5 homebrew port of [power-pudu/egg-of-time](https://gi
 - **Built-in PS5 diagnostics:** Automatic signal and `rt_fatal()` handler writes `/data/eggoftime/crash.log` (signal or fatal error, faulting address, PIE-relative `rip` offset, frame-pointer backtrace, and a 48-line log ring buffer with `klog` fallback) alongside flushed setting-change traces in `/data/eggoftime/eggoftime.log`.
 - **Clean read/write storage separation:** The ROM loads read-only from `/app0/rom/CT.nds`, while saves (`.sav`), quick states (`.state`), auto-resume snapshots (`.resume`), offline trophies (`local_achievements.ini`), settings (`eggoftime.ini`, `controls.ini`), mods (`mods/`), optional Steam files (`steam/`), and logs (`eggoftime.log`, `crash.log`) live in `/data/eggoftime/` so they survive title updates and work on read-only `/app0/` mounts.
 - **Hardware tested:** Launch Disc Edition PS5 (FW 13.42) running Y2JB, `kstuff-lite`, `elfldr`, ShadowMountPlus, and PS5Upload.
-- **Not enabled in `v0.5.2`:** Online RetroAchievements (`EGG_RETROACHIEVEMENTS=OFF`) — replaced natively on PS5 by the built-in offline trophy system.
+- **Not enabled in `v0.5.3`:** Online RetroAchievements (`EGG_RETROACHIEVEMENTS=OFF`) — replaced natively on PS5 by the built-in offline trophy system.
 
 ---
 
@@ -72,7 +72,7 @@ The clean-room **Builder Kits** on the [Releases page](https://github.com/salten
 
 No WSL2, Ubuntu, Python, Clang, Visual C++ Redistributable, or Administrator privileges required — everything is bundled and runs natively on Windows (including inside folder paths containing spaces).
 
-1. Download and extract **`PS5_EggOfTime-BuilderKit-Windows-v0.5.2.zip`** from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases).
+1. Download and extract **`PS5_EggOfTime-BuilderKit-Windows-v0.5.3.zip`** from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases).
 2. Rename your verified *Chrono Trigger* DS ROM to **`CT.nds`** and place it inside the extracted folder beside `build.cmd`.
 3. Double-click **`build.cmd`** and wait ~2 minutes for **`SUCCESS!`**.
 4. Your ready-to-install PS5 title folder (~211 MiB) is created at `dist\PPSA99395\`.
@@ -85,10 +85,10 @@ No WSL2, Ubuntu, Python, Clang, Visual C++ Redistributable, or Administrator pri
    sudo apt update && sudo apt install -y clang lld llvm python3 unzip
    ~~~
 
-2. Download and extract **`PS5_EggOfTime-BuilderKit-Linux-v0.5.2.zip`** from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) and run:
+2. Download and extract **`PS5_EggOfTime-BuilderKit-Linux-v0.5.3.zip`** from [Releases](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) and run:
 
    ~~~bash
-   cd PS5_EggOfTime-BuilderKit-Linux-v0.5.2
+   cd PS5_EggOfTime-BuilderKit-Linux-v0.5.3
    bash build.sh /path/to/CT.nds
    ~~~
 
@@ -100,7 +100,7 @@ No WSL2, Ubuntu, Python, Clang, Visual C++ Redistributable, or Administrator pri
 ## Installing on Your PS5
 
 1. Enable your PS5 jailbreak stack (`kstuff` / `kstuff-lite`, `elfldr`, and ShadowMountPlus).
-2. Using **PS5Upload File Explorer** (LAN or Wi-Fi) or FTP, upload **only** the unpacked `dist/PPSA99395/` folder (containing `eboot.bin`, `rom/CT.nds`, `sce_module/libc.prx`, `sce_sys/`, `mods/`, and `licenses/` — **not** the outer Builder Kit workspace folder) to:
+2. Using **PS5Upload File Explorer** (LAN or Wi-Fi) or FTP, upload **only** the unpacked `dist/PPSA99395/` folder (containing `eboot.bin`, `lights.txt`, `rom/CT.nds`, `sce_module/libc.prx`, `sce_sys/`, `mods/`, and `licenses/` — **not** the outer Builder Kit workspace folder) to:
 
    ~~~text
    /data/homebrew/PPSA99395/
@@ -163,6 +163,7 @@ If you prefer to compile the full PS5 toolchain, RADV driver, SDL3, FFmpeg 8.1.4
 
 See [CHANGELOG.md](CHANGELOG.md) and the [Releases page](https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases) for full details and SHA-256 checksums.
 
+- **`v0.5.3`** — Added the **full-game HD-2D light map**: `1,011` hand-placed tags across every named area make torches, lamps, windows, lasers and lava light the floor, walls and characters around them, with halos, sun rays and guards that keep black voids black; added in-game **Light tools** (`Show lights` / `Capture rooms`) with live reload of your own `lights.txt`, an offline tagging page, and a full guide in [docs/LIGHTS.md](docs/LIGHTS.md).
 - **`v0.5.2`** — Added **Layer-Aware HD-2D Lite Lighting** (6-pass RADV Vulkan RGBA16F Dual Kawase bloom, World BG-only Sobel micro-normal relief, field/overworld tilt-shift, and Overlay 12 *Chrono Trigger* era split-tone grading including End of Time and Spekkio's room) recorded directly inside SDL3's active Vulkan command buffer with zero stalls; added `Off` / `Subtle` / `Rich` / `Custom` controls under **System Settings → Picture**; kept party/NPC sprites, UI, dialogue, minimap, and trophy popups unbloomed and crisp; and added automatic opaque-tile pinhole sealing (`GfxHdTile.opaque`) so black room borders never leak lower-layer pixels through upscaled HD tile seams.
 - **`v0.5.1`** — Added **Dual-Layer HD Alpha-Blending** (`runtime/video.h`, `runtime/video.c`, `runtime/display.c`) so 2300 AD dome fog, Death Peak snow, End of Time pillars, and water overlays composite at full 4× HD over HD rooms; locked curated 4K PS5 defaults (`11x`, `77%` zoom out, `16:9`, `Smaller` text, `60 fps`, `Auto` filter coupling) with one-time `cfgver = 2` migration; added a tuned **`OLED`** color profile; hid desktop/mobile-only toggles on PS5; added `EGG_LOG_MISSES=1` VRAM tile-miss logging (`runtime/gfx_mod.c`); and fixed `pack_hd.py` packing precedence (`sheets/` → `screens/` → `frames/`) with safe unpaletted fallback.
 - **`v0.5.0`** — Added binary `hd_pack.bin` streaming via a lock-free, thread-safe **128 MiB Clock-LRU cache** (`runtime/gfx_mod.c`, `< 5 ms` boot under PS5's 1 GiB RAM cap), **Dual-Index Live-Palette (`indexed = 2`)** 17-step live DS palette blending in `runtime/display.c` for seamless shared tilesets, BG3 layers, fades, and animated tiles, plus clean-room host packing/conversion tools (`ps5/tools/pack_hd.py`, `ps5/tools/convert_hd_livepal.c`) and refreshed Linux & Windows Builder Kits.

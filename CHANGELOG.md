@@ -4,6 +4,8 @@ All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this fi
 
 ## [Unreleased]
 
+## [v0.5.3] — 2026-12-31 — Full-Game HD-2D Light Map
+
 ### HD-2D light map
 - **Tagged lights (`ps5/src/ps5_lightmap.{h,c}`, `docs/LIGHTS.md`):** `lights.txt` names the texels of native tiles that give off light (flame, lamp, lit window, sun window, neon, magic, or your own kinds), by tile hash, so it works with xBRZ 4x and HD packs alike. `ps5/lights.txt` ships beside `eboot.bin`, from source builds and both Builder Kits; it covers Norstein Bekkler's tent, the houses of Truce, Guardia Castle (Present and Middle Ages) with its dungeon, Medina, the End of Time, Crono's and Lucca's houses, Melchior's Cabin, the Forest Ruins, Heckran Cave, Porre, Fiona's Shrine with the campfire scene, Choras, the Present's Sun Shrine, the Northern Ruins, and the Middle Ages' Truce, Manolia Cathedral, Dorino, Porre, Fiona's Villa, Frog's burrow, the Magic Cave, Fiendlord's Keep, Ozzie's Fort, Choras, Giant's Claw and the Sun Shrine, and the Future's domes, Derelict Factory, Abandoned Sewers, Geno Dome, Sun Temple and Sun Shrine, and Prehistory's Ioka, Reptite Lair, Tyranno Lair and Sun Shrine, and Antiquity's Enhasa, Kajar, Zeal Palace, Ocean Palace and Blackbird, and the Black Omen, and the Lost Sanctum's Primeval Fortress, Tower of the Ancients, Mount Emerald's cave and Winding Passage (Prehistory and Middle Ages), and the Dimensional Vortex' Ancient Keep, Curious Village, Volcano and Temporal Research Lab, its rooms that use earlier areas again, the Castle and Household Dreamscapes, and the Arena of the Ages, Leene Square by night and the houses' scripted scenes: 1011 tags. Other rooms look as they did, but for the fixes below.
 - **Light that falls on the scene (`hd2d_composite.frag`):** tagged lights light the floor, walls and characters around them, flicker, darken the room between them, and turn the BG relief toward them; sun windows cast a slanted shaft.
@@ -60,6 +62,20 @@ All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this fi
 
 ### Developer
 - `ps5/tools/build-shaders.sh` rebuilds `ps5_hd2d_spv.h` from `ps5/shaders`.
+- `ps5/tools/build.sh` checks on every run that `lights.txt` in the title folder is the current one, and `ps5/tools/deploy.sh` always uploads it, as the upload skips files whose size has not changed.
+- The Builder Kit scripts refuse to package a `lights.txt` without tags, room captures, or the light tagging tools of the development PC.
+
+### Verification
+- **Windows Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Windows-v0.5.3.zip` (`158.0 MiB` / `165631754` bytes, `3461` entries)
+- **Windows Builder Kit SHA-256:** `51f923961470b2ea3b2f23ef4e9ef9cfe0f5b4dc85978dec9d52a22936a66db6`
+- **Linux/WSL2 Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Linux-v0.5.3.zip` (`103.6 MiB` / `108590685` bytes, `3299` entries)
+- **Linux/WSL2 Builder Kit SHA-256:** `25d4af7e1a61abed055e735a1f761c5c2c32597f24980fe01b331acd772db8e5`
+- **Clean-Room Verification** (both builds run at the same time on one PC):
+  - Native Windows `cmd.exe /d /c build.cmd` inside a folder path with spaces (zero WSL2): passed in `182.0s` (`eboot.bin` `68462522` bytes, SHA-256 `317eab6e017d20485e424b825ae4bdc694e1c347dce56843ffdfa4e9ff69da29`).
+  - Isolated Linux `/tmp` extraction + `build.sh`: passed in `183s` (`eboot.bin` `68462522` bytes, SHA-256 `c595ec5618270ffa09f35baac3d58ad5900ce668971a5fb87cbe023e94f39c21`; same size as Windows).
+  - `PPSA99395/lights.txt` from both builds is byte for byte `ps5/lights.txt` (`67444` bytes, `1011` tags).
+  - Audit: all 71 prebuilt `runtime/*.o` objects free of `gen/` dependencies (`ninja -t deps`); zero ROM bytes, generated C files, `eboot.bin`, room captures or tagging tools in either archive.
+- **Hardware Verification:** pending. The light map was developed and checked on a PC renderer; the console checklist is in `docs/LIGHTS.md`, section 4.
 
 ## [v0.5.2] — 2026-12-29 — Layer-Aware HD-2D Lite Lighting & Opaque Tile Pinhole Fix
 

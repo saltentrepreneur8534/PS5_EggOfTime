@@ -1,4 +1,4 @@
-/* PS5_EggOfTime v0.5.2 - Layer-Aware HD-2D Lite Vulkan Post-Processor (RADV).
+/* PS5_EggOfTime v0.5.3 - Layer-Aware HD-2D Lite Vulkan Post-Processor (RADV).
  *
  * Executes 6 lightweight fragment passes directly inside SDL3's active Vulkan command buffer:
  *   1. Emissive Extract     (W/4 x H/4, RGBA16F) - layer-masked HDR bright-pass

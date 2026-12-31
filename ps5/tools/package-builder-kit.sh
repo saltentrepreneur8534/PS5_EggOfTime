@@ -90,6 +90,7 @@ cp "$ps5/stubs/libSceMouse_stub.c" "$stage/ps5/stubs/"
 cp "$ps5/sce_sys/param.json" "$ps5/sce_sys/icon0.png" "$stage/ps5/sce_sys/"
 cp "$ps5/tools/light_tagger.html" "$root/docs/LIGHTS.md" "$stage/"
 cp "$ps5/lights.txt" "$stage/ps5/lights.txt"
+grep -q "^tile " "$stage/ps5/lights.txt" || { echo "lights.txt has no light tags" >&2; exit 2; }
 for f in pic0.dds pic1.dds; do [ -f "$ps5/sce_sys/$f" ] && cp "$ps5/sce_sys/$f" "$stage/ps5/sce_sys/"; done
 
 # 5. Minimal PS5_Vulkan + RADV + SDK subset needed to compile gen/*.c and sign eboot.bin
@@ -350,8 +351,9 @@ import fnmatch, sys
 from pathlib import Path
 
 stage = Path(sys.argv[1])
-bad_names = ("*.nds", "*.sav", "*.sav-*", "*.state", "*.resume", "eboot.bin", "eboot.elf*", "last-title.elf", "main_00.c*", "dispatch.c*")
-bad_dirs = {"extract", "gen"}
+bad_names = ("*.nds", "*.sav", "*.sav-*", "*.state", "*.resume", "eboot.bin", "eboot.elf*", "last-title.elf", "main_00.c*", "dispatch.c*",
+             "*.elc", "lights_def*", "tag.py", "lights.before*", "*.bmp")
+bad_dirs = {"extract", "gen", "pc-capture", "light_captures"}
 leaks = []
 for path in stage.rglob("*"):
     name = path.name.lower()

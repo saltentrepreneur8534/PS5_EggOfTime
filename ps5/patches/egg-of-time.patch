@@ -2389,7 +2389,7 @@ index d9f8ee7..7ce360f 100644
          }
          unsigned ch = next_char(&p);
 diff --git a/runtime/video.c b/runtime/video.c
-index ce36efb..19d954b 100644
+index ce36efb..e6bde40 100644
 --- a/runtime/video.c
 +++ b/runtime/video.c
 @@ -11,6 +11,9 @@

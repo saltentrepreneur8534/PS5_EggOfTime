@@ -1,4 +1,4 @@
-/* PS5_EggOfTime v0.5.2 - Layer-Aware HD-2D Lite Vulkan Post-Processor (RADV). */
+/* PS5_EggOfTime v0.5.3 - Layer-Aware HD-2D Lite Vulkan Post-Processor (RADV). */
 #pragma once
 
 #include <stdint.h>

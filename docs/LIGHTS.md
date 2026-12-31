@@ -5,7 +5,7 @@ window or screen; nothing is guessed from brightness, so a yellow pie never glow
 the same with xBRZ 4x and with an HD pack, as tiles are known by the hash of their native bytes (the key `hd_pack.bin`
 uses). `lights.txt` holds hashes, texel masks and settings, no game data.
 
-The game comes with a `lights.txt` beside `eboot.bin` (`ps5/lights.txt` in the source). Your own,
+Since v0.5.3 the game comes with a `lights.txt` beside `eboot.bin` (`ps5/lights.txt` in the source). Your own,
 `/data/eggoftime/mods/lights/lights.txt`, is read after it: its tags add to the shipped ones and win where both name a tile.
 
 **Mapped so far:** Norstein Bekkler's tent (0x1B2) and the houses of Truce, Present (0x00C-0x012), Guardia
@@ -186,13 +186,11 @@ For a quick look only, editing the `light` line in `ps5/lights.txt` and running 
 
 ```
 bash ps5/tools/build.sh
-cp ps5/lights.txt dist/PPSA99395/lights.txt
-bash ps5/tools/deploy.sh --always lights.txt
+bash ps5/tools/deploy.sh
 ```
 
-- **The `cp` is needed:** the build copies `lights.txt` only when it links the game anew, and a change to `lights.txt` alone does not make it link.
-- **`--always lights.txt` is needed:** the upload skips files whose size has not changed, as with `glow=1.3` to `glow=1.0`.
-- `build.sh` can be left out if only `lights.txt` changed.
+- `build.sh` always copies `lights.txt` into `dist/PPSA99395/`, and `deploy.sh` always uploads it. If only `lights.txt` changed, `cp ps5/lights.txt dist/PPSA99395/lights.txt` in place of the build is enough.
+- **With a Builder Kit:** put the changed file at `ps5/lights.txt` inside the kit and build again, or copy it over `dist/PPSA99395/lights.txt`. By hand or over FTP, upload `lights.txt` next to `eboot.bin`, and make sure it is replaced: some tools skip files of the same size.
 - After a change to `ps5_lightmap.c` or `ps5_hd2d.c`, also run `bash build/pc-capture/rebuild.sh` for the PC game; for shaders, `ps5/tools/build-shaders.sh` first.
 
 ### B. Structural edits: tiles, rooms, new kinds
@@ -293,7 +291,7 @@ capture made then has no tiles there. Capture without a text box, or with the li
 
 ## 4. After the PS5 test
 
-The light map has not run on a console yet; everything so far was judged on a PC. **Before the test:** put the current file on the console (section 2, A, step 3), delete any old `/data/eggoftime/mods/lights/lights.txt`, set HD-2D Lighting to Subtle, and check the log line (section 3, 8).
+The light map has not run on a console yet; everything so far was judged on a PC. **Before the test:** install v0.5.3 or later, or put the current file on the console (section 2, A, step 3), delete any old `/data/eggoftime/mods/lights/lights.txt`, set HD-2D Lighting to Subtle, and check the log line (section 3, 8).
 
 - [ ] **Moving belts, 0x07E, 0x27D (rides on into 0x293) and 0x293:** the lamps beside the belts should glow steadily. On the PC they hardly do, probably because it drops frames and a lamp then moves more than the 18 pixels `track()` allows. If they stay dim at 60 fps, that limit is the place to look, not `lights.txt`.
 - [ ] **Leene Square by night, 0x051:** do the bulbs' halos lift the dark trees too much? On the PC 42% of the dark texels in the wooded view got brighter, partly from a different blink phase. If so, lower `festoon`'s `glow` (now 1.3; 0.9 with `solid=1` hardly differed from no tags).
