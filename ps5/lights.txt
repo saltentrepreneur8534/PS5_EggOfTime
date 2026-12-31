@@ -30,6 +30,8 @@ light liftpad like=magic color=5cf03c glow=0.7 pool=0.8 radius=48 flicker=0.05 d
 light warnlamp like=lamp color=ff6a28 glow=1 pool=1 radius=48 dim=0.08 haze=0.12 reach=0.5 solid=1
 light laser like=neon color=auto glow=1 pool=0.7 radius=36 flicker=0.05 dim=0.05 haze=0.08 solid=1
 light gatelamp like=neon color=auto glow=0.9 pool=1.4 radius=40 flicker=0 dim=0 haze=0.1 solid=1
+light palaceorb like=neon color=auto glow=1 pool=1 radius=48 flicker=0 dim=0.05 haze=0.08 solid=1
+light halltube like=magic color=40e8b8 glow=0.8 pool=1 radius=48 flicker=0 dim=0 haze=0 solid=1
 light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
 light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
 light feasttorch like=flame pool=1.6 radius=96 dim=0.1
@@ -786,6 +788,31 @@ tile d38014027e729405 4 0000000000ff00ff zealwindow
 tile e00197ecfbed6bed 4 ffffffff00ff0000 zealwindow
 tile e79a200730be9e3a 4 fffffffefeffffff zealwindow
 tile fb6dae3e09e152c5 4 fffffffee0ffffff zealwindow
+
+# Orbs over the doors (Ocean Palace)
+tile 00a72989e10ccf0d 4 0000000000008080 palaceorb
+tile 48d041825689ded1 4 0000c0e0f0f0f0f0 palaceorb
+tile 93894ab2f8413f31 4 f0e0c00000000000 palaceorb
+tile 98ded4afe2e605d5 4 c080000000000000 palaceorb
+tile a86f2bcefdd719b7 4 0000000080c0e0e0 palaceorb
+
+# Tubes in the hall of the Mammon Machine (Ocean Palace)
+tile 0a30be21384db3b5 4 0000030f1f1f1f1f halltube loc=19f
+tile 0ede992d8143f66e 4 0000c0f0f8f8f8f8 halltube loc=19f
+tile 22abe82c05c4b9b9 4 0000c0f0f8f8f8f0 halltube loc=19f
+tile 26e68af5cc45905a 4 1700000000000000 halltube loc=19f
+tile 402407029f0fe8d4 4 0000030f1f1f1f1f halltube loc=19f
+tile 431871264087e750 4 e800000000000000 halltube loc=19f
+tile 44b8d7b4c412ae6a 4 a000000000000000 halltube loc=19f
+tile 477e3d660dafcfbd 4 1700000000000000 halltube loc=19f
+tile 51b058fd870e85eb 4 1700000000000000 halltube loc=19f
+tile 727b46e1417ce630 4 0000030f1f1f1f1f halltube loc=19f
+tile 7ad208abd0673560 4 0000c0f0f8f8f8f8 halltube loc=19f
+tile 9b8b0d17352cb22d 4 0000020f1f1f1f0f halltube loc=19f
+tile a0a7a90ac4149807 4 0f04000000000000 halltube loc=19f
+tile ae4c62a119be6a3b 4 e800000000000000 halltube loc=19f
+tile ce573536507b1913 4 0000c0f0f8f8f8f8 halltube loc=19f
+tile eafdb5c894a42ae8 4 e800000000000000 halltube loc=19f
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4

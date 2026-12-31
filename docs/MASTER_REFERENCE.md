@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 671 tags shipped, seventy-four areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
-and Antiquity's Batch 1, Zeal and the sky, and Batch 2, the ground. **Next: Antiquity, Batch 3, Ocean Palace** (listed under "What comes next").
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 692 tags shipped, seventy-five areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
+and Antiquity's Batch 1, Zeal and the sky, Batch 2, the ground, and Batch 3, Ocean Palace. **Next: Antiquity, Batch 4, Blackbird** (listed under "What comes next").
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
 (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
@@ -166,6 +166,15 @@ and Antiquity's Batch 1, Zeal and the sky, and Batch 2, the ground. **Next: Anti
   0x15F and the huts, pots, the yellow flowers and orange patches on the mountain, Nus, enemies, save points, sparkles, the shrine's painted shaft of light. For the
   effects pass: the pulsing blue spark in 0x15F (probably a time gate) and the shimmering shaft of light in 0x185. The void of 0x188-0x18B is not black: the
   game paints pale mist with a darker patch in the middle. 0x18D changes colour by itself, from deep blue to natural. Not checked: other points of the story.
+- **Ocean Palace (Antiquity, Batch 3), 21 more tags:** the orbs over the doors (`palaceorb`, 5 tags: 0x195-0x197, 0x19C, 0x19D) and the bright bases of the teal tubes in the
+  Mammon Machine's hall (`halltube`, 16 tags, 0x19F only, by `LOCS`). The orbs pulse between black and orange; `color=auto`, so the light follows, and two pictures
+  can differ. It is built from the Sun Temple's tiles, so its column flames were lit already by `columnflame`; it has none of Zeal's tiles. The other rooms have no
+  lights to tag. The void around the stairs of 0x199 (12.03 of 255, the game's own dark brown) and the elevator shaft, 0x1A1 (3.56), did not change. Left untagged on purpose:
+  the gold lamps under the platforms of 0x194 and 0x199 (the Sun Temple has them too, so a tag without `loc=` reaches it; hardly any difference when tried; the user's
+  decision), the bright floor, the amber caps, the tiny red wall LEDs (they blink, but are a few dull texels each, dozens at once; the user's decision), the blue and cyan
+  floor discs in 0x196 and 0x19C (still), statues and their eyes, chests, enemies. For the effects pass: the Mammon Machine, the scripted scenes of 0x19F and
+  0x1A6-0x1A7 with Lavos, the glowing globe in 0x194 (probably a teleporter), the save points. Not checked: the south part of 0x19F, where a text box stops the captures
+  (seen in plain pictures only), 0x1A0 without its fight, other points of the story, and every screen of the big rooms.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -212,6 +221,8 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/frames.py NAME...` | Checks all frames of a capture: kinds present, and texels tagged only after the first frame |
 | `python3 $W/anim.py OUT.png NAME...` | Captures with every texel that changes over the 32 frames in magenta: shows at once what is live. No use where fog drifts |
 | `python3 $W/blink.py NAME@x,y,w,h...` | How much the colours in a box change over a capture's frames: tells a live, blinking lamp from an idle console. Drifting fog adds small changes |
+| `python3 $W/live.py NAME[@x,y,w,h]...` | Groups the texels that change over a capture's frames: box, size and colours over time. Shows whether a light pulses or a wall LED only blinks |
+| `python3 $W/who.py KIND NAME...` | Which tile of a kind shows where in a capture: finds the tile that also marks something else |
 | `python3 $W/where.py KIND...` | Every capture in which a kind's tags show, with the number of texels: has a new tag reached another room? About 10 s |
 | `python3 $W/last.py OLD.txt [NAME]...` | Every capture in which a light's kind differs between an older light file and `ps5/lights.txt`: has a new tag changed another room? Copy the file before tagging. About 20 s |
 | `python3 $W/void.py NAME...` | After `ba.sh`, for its rooms: how dark places changed. Is black still black? |
@@ -334,12 +345,11 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Surviving Village, Antiquity | 0x1A8-0x1AB | **Complete** (0x1A8 is outdoors, without lights) |
 | North Cape, Antiquity | 0x1AC | **Complete** (outdoors, without lights) |
 | Sun Shrine, Antiquity | 0x0FD | **Complete** |
+| Ocean Palace, Antiquity | 0x194-0x1A2, 0x1A6-0x1A7 | **Complete** (only 0x195-0x197, 0x19C, 0x19D and 0x19F have lights to tag; the Mammon Machine and Lavos are for the effects pass; 0x19F's south part not captured, 0x1A0 seen only in its fight; big rooms were checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Antiquity, Batch 3: Ocean Palace (0x194-0x1A2, 0x1A6-0x1A7; save points `194 10 23`, `19a 3 10`, `19d 13 6`). Zeal's tags will reach it if it is built from
-     Zeal's tiles: once it is captured, run `where.py zealcandle zealwindow`.
    - Antiquity, Batch 4: Blackbird (0x16A-0x178, 0x1BA-0x1BD, 0x1DE, 0x1E1-0x1E5; save point `173 21 10`).
    - Black Omen, then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
      Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
