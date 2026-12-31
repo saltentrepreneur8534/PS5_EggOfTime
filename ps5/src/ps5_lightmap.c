@@ -46,7 +46,7 @@ typedef struct LmTable {
 
 static _Atomic(LmTable *) table;
 static LmTable *frame_table; /* the render thread's, for one frame */
-static atomic_int location = -1, tools_mode;
+static atomic_int location = -1, in_battle, tools_mode;
 
 static const LmClass builtin[] = {
     /*  name       shape         colour (linear)          glow   pool  radius flick  speed skew  dim    haze   reach solid wave */
@@ -279,6 +279,27 @@ void lm_poll(const char *install_dir, const char *data_dir, int tools) {
 
 void lm_set_location(int loc) { atomic_store(&location, loc); }
 int lm_location(void) { return atomic_load(&location); }
+void lm_set_battle(int on) { atomic_store(&in_battle, on); }
+
+/* Rooms whose own effects light them outside a fight too. Only these: elsewhere the same blending draws sun shafts,
+ * fog and mist, which light nothing. bgs: layers that shine without blending; over: a glow that fills the picture
+ * (Lavos's rippling space) is meant, at this strength, not a flash to be held back. */
+static const struct { int16_t loc; uint8_t bgs; float over; } react_rooms[] = {
+    {0x008, 0, 0}, {0x055, 0, 0},                      /* the Telepods' warp */
+    {0x060, 0, 0},                                     /* the Black Omen's violet glow */
+    {0x14B, 0, 0}, {0x19F, 0, 0}, {0x1A6, 0, 0.35f},   /* the Mammon Machine */
+    {0x1A7, 0, 0.35f}, {0x1D3, 0, 0.35f}, {0x1DB, 0, 0.35f}, {0x1DF, 0, 0.35f}, /* Lavos */
+    {0x250, 1 << 2 | 1 << 3, 0.35f},                   /* the Dream Devourer */
+};
+static int react_room(int loc) {
+    for (int i = 0; i < (int)(sizeof react_rooms / sizeof *react_rooms); i++) if (react_rooms[i].loc == loc) return i;
+    return -1;
+}
+
+int lm_react(void) {
+    int i = react_room(atomic_load(&location));
+    return (atomic_load(&in_battle) ? LM_REACT_BATTLE : 0) | (i >= 0 ? LM_REACT_ROOM | react_rooms[i].bgs : 0);
+}
 
 /* ---- the renderer's tiles ---- */
 
@@ -708,18 +729,113 @@ static void find_air(const LmFrame *f, int w, int h) {
     }
 }
 
+/* ---- the reactive light ---- */
+
+#define RG 8 /* a grid cell, in pixels */
+#define RG_W (LM_W / RG)
+#define RG_H (LM_H / RG)
+static float rg_in[RG_H][RG_W][3], rg_light[RG_H][RG_W][3]; /* the effects' light this frame, and as spread and smoothed */
+
+/* One pass of a box blur of 2 * r + 1 cells over n cells, stride floats apart; past the edges it is dark. */
+static void box_blur(float *p, int n, int stride, int r) {
+    float in[RG_W], sum = 0, k = 1.0f / (float)(2 * r + 1);
+    for (int i = 0; i < n; i++) in[i] = p[i * stride];
+    for (int i = 0; i < r && i < n; i++) sum += in[i];
+    for (int i = 0; i < n; i++) {
+        if (i + r < n) sum += in[i + r];
+        p[i * stride] = sum * k;
+        if (i >= r) sum -= in[i - r];
+    }
+}
+static void spread(float g[RG_H][RG_W][3], int r) { /* two boxes: a tent, near enough round */
+    for (int pass = 0; pass < 2; pass++) {
+        for (int k = 0; k < 3; k++) {
+            for (int y = 0; y < RG_H; y++) box_blur(&g[y][0][k], RG_W, 3, r);
+            for (int x = 0; x < RG_W; x++) box_blur(&g[0][x][k], RG_H, RG_W * 3, r);
+        }
+    }
+}
+
+static float peak8(uint32_t c) { return fmaxf(lin8(c), fmaxf(lin8(c >> 8), lin8(c >> 16))); }
+
+/* Spreads rg_in (n effect pixels in a picture of w x h) into rg_light. Returns 1 while there is any light. */
+static int react_grid(const LmFrame *f, int n, int w, int h, int loc, float dt) {
+    static float near[RG_H][RG_W][3], wide[RG_H][RG_W][3];
+    static int alive;
+    if (!n && !alive) return 0;
+    float mean[3] = {0}, hold = 0;
+    if (n) {
+        for (int y = 0; y < RG_H; y++) for (int x = 0; x < RG_W; x++) for (int k = 0; k < 3; k++)
+            mean[k] += rg_in[y][x][k], rg_in[y][x][k] /= RG * RG;
+        /* A flash that takes the picture lights nothing further, and a white one is held back sooner. */
+        float hi = fmaxf(mean[0], fmaxf(mean[1], mean[2])), lo = fminf(mean[0], fminf(mean[1], mean[2]));
+        float cover = (float)n / (float)(w * h), white = hi > 0 ? smooth01((lo / hi - 0.45f) * 2.5f) : 0;
+        int room = react_room(loc);
+        hold = 1 - smooth01((cover * (1 + 1.2f * white) - 0.30f) / 0.35f);
+        if (room >= 0) hold = fmaxf(hold, react_rooms[room].over);
+        /* Nor does anything light a picture that is itself fading to white. */
+        float bright = 0;
+        int seen = 0;
+        for (int y = RG / 2; y < h; y += RG) for (int x = RG / 2; x < w; x += RG) bright += peak8(f->px[y * f->w + x]), seen++;
+        hold *= 1 - smooth01((bright / (float)seen - 0.22f) / 0.26f);
+    }
+    memcpy(near, rg_in, sizeof near), memcpy(wide, rg_in, sizeof wide);
+    if (n) spread(near, 2), spread(wide, 6);
+    float up = 1 - expf(-dt * 28), down = 1 - expf(-dt * 9), left = 0; /* quick to flare, slower to go: no strobing */
+    for (int y = 0; y < RG_H; y++) {
+        for (int x = 0; x < RG_W; x++) {
+            float e[3], top = 0;
+            for (int k = 0; k < 3; k++) e[k] = near[y][x][k] * 0.8f + wide[y][x][k] * 1.6f, top = fmaxf(top, e[k]);
+            for (int k = 0; k < 3; k++) {
+                /* A small spark still shows and a great blaze stays within bounds, in the same colour. */
+                float want = hold * 3.4f * e[k] / (top + 0.32f), *l = &rg_light[y][x][k];
+                *l += (want - *l) * (want > *l ? up : down);
+                left = fmaxf(left, *l);
+            }
+        }
+    }
+    alive = left > 0.004f;
+    if (!alive) memset(rg_light, 0, sizeof rg_light);
+    return alive;
+}
+
+/* Adds the grid's light to the pools and a little to the air. An effect's own pixels are bright as they are, and what
+ * is bright already takes less, so nothing burns out. */
+static void react_pool(const LmFrame *f, int w, int h, const uint32_t *atlas) {
+    for (int y = 0; y < POOL_H; y++) {
+        float gy = fmaxf(0, ((float)y * 2 + 1) / RG - 0.5f);
+        int y0 = (int)gy < RG_H - 1 ? (int)gy : RG_H - 2;
+        float fy = fminf(1, gy - (float)y0), row[RG_W][3];
+        for (int x = 0; x < RG_W; x++) for (int k = 0; k < 3; k++)
+            row[x][k] = rg_light[y0][x][k] + (rg_light[y0 + 1][x][k] - rg_light[y0][x][k]) * fy;
+        const uint32_t *m0 = &atlas[y * 2 * LM_W], *m1 = m0 + LM_W;
+        for (int x = 0; x < POOL_W; x++) {
+            float gx = fmaxf(0, ((float)x * 2 + 1) / RG - 0.5f), v[3], all = 0;
+            int x0 = (int)gx < RG_W - 1 ? (int)gx : RG_W - 2;
+            float fx = fminf(1, gx - (float)x0);
+            int own = !(m0[x * 2] >> 24) + !(m0[x * 2 + 1] >> 24) + !(m1[x * 2] >> 24) + !(m1[x * 2 + 1] >> 24);
+            float keep = 1 - 0.21f * (float)own;
+            for (int k = 0; k < 3; k++) all += v[k] = (row[x0][k] + (row[x0 + 1][k] - row[x0][k]) * fx) * keep;
+            if (all < 0.002f || x * 2 >= w || y * 2 >= h) continue;
+            float room = 1 - peak8(f->px[y * 2 * f->w + x * 2]);
+            for (int k = 0; k < 3; k++) pool[y][x][k] += v[k] * room, haze[y][x][k] += v[k] * v[k] * 0.012f;
+        }
+    }
+}
+
 int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
     static Cell cells[CELLS_W * CELLS_H];
     static uint64_t last_ns;
     static int last_loc = -1;
     static float amb = 1;
     const LmTable *t = atomic_load(&table);
-    int loc = atomic_load(&location), w = f->w < LM_W ? f->w : LM_W, h = f->h < LM_H ? f->h : LM_H, any = 0;
+    int loc = atomic_load(&location), w = f->w < LM_W ? f->w : LM_W, h = f->h < LM_H ? f->h : LM_H, any = 0, effect = 0;
     float dt = last_ns && f->now_ns > last_ns ? (float)(f->now_ns - last_ns) * 1e-9f : 1.0f / 60;
     double sec = (double)f->now_ns * 1e-9;
     if (dt > 0.1f) dt = 0.1f;
     last_ns = f->now_ns;
-    if (loc != last_loc) nlit = 0, last_loc = loc;
+    if (loc != last_loc) nlit = 0, last_loc = loc, memset(rg_light, 0, sizeof rg_light);
+    memset(rg_in, 0, sizeof rg_in);
     memset(atlas, 0, (size_t)LM_W * LM_ATLAS_H * 4);
     memset(cells, 0, sizeof cells);
 
@@ -730,6 +846,12 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
             if (f->party_mask && px >= 0 && py >= 0 && px < w && py < h && f->party_mask[py * w + px])
                 m = f->party_mask[py * w + px], c = f->party_px ? f->party_px[py * w + px] : c;
             atlas[y * LM_W + x] = m | 0xFF000000u;
+            if ((m & 255) == LM_EFFECT || (m & 255) == LM_EFFECT_PLAIN) {
+                /* alpha, which no shader reads here, 0: an effect's own pixel, for react_pool */
+                atlas[y * LM_W + x] = (m & 0xFFFF00u) | ((m & 255) == LM_EFFECT ? LM_EFFECT : 64);
+                float *e = rg_in[y / RG][x / RG];
+                e[0] += lin8(c), e[1] += lin8(c >> 8), e[2] += lin8(c >> 16), effect++;
+            }
             int l = m >> 24 ? 255 - (int)(m >> 24) : 0;
             if (!l || !t || l > t->ncls) continue;
             any = 1;
@@ -780,7 +902,9 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
     float target = set > 0 ? set : 1 - dim;
     amb += (target - amb) * (1 - expf(-dt * 5));
     *ambient = amb;
-    if (nlit) {
+    int react = react_grid(f, effect, w, h, loc, dt);
+    if (react) react_pool(f, w, h, atlas);
+    if (nlit || react) {
         find_air(f, w, h);
         for (int y = 0; y < POOL_H; y++) {
             for (int x = 0; x < POOL_W; x++) {

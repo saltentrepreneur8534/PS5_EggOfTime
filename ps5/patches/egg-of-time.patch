@@ -78,7 +78,7 @@ index 4f538ec..9e007f8 100644
                  }
              }
 diff --git a/runtime/discord_presence.c b/runtime/discord_presence.c
-index ce14dd4..d8e2ef1 100644
+index ce14dd4..9b5cd51 100644
 --- a/runtime/discord_presence.c
 +++ b/runtime/discord_presence.c
 @@ -35,6 +35,9 @@ static unsigned process_id(void) { return (unsigned)getpid(); }
@@ -103,7 +103,7 @@ index ce14dd4..d8e2ef1 100644
  
  static uint32_t le32(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
  
-@@ -375,6 +383,45 @@ static int SDLCALL worker(void *unused) {
+@@ -375,6 +383,46 @@ static int SDLCALL worker(void *unused) {
  
  /* ---- the game thread ---- */
  
@@ -128,6 +128,7 @@ index ce14dd4..d8e2ef1 100644
 +
 +void dp_ps5_update_era(void) {
 +    lm_set_location((int)rt_r16(LOCATION));
++    lm_set_battle(rt_overlay_resident(0) && rt_overlay_resident(3));
 +    if (!ps5_era_table_tried) {
 +        ps5_era_table_tried = 1;
 +        ps5_era_table_ok = read_table_into(ps5_era_table);
@@ -2457,7 +2458,7 @@ index d9f8ee7..7ce360f 100644
          }
          unsigned ch = next_char(&p);
 diff --git a/runtime/video.c b/runtime/video.c
-index ce36efb..62f4a39 100644
+index ce36efb..52dd4f8 100644
 --- a/runtime/video.c
 +++ b/runtime/video.c
 @@ -11,6 +11,9 @@
@@ -2482,7 +2483,7 @@ index ce36efb..62f4a39 100644
  static uint32_t hd_stamp = 1;     /* the frame, for hd_cache */
  static HdCache hd_cache[STRIPS_THREADS_MAX][2][2][2]; /* by worker (strips.h), engine, sprite, 8 bits per pixel: VRAM address / 32 -> gfxmod tile */
  static VideoHd hd_frame[2][VIDEO_LINE_MAX * VIDEO_ROWS_MAX], hd_party[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], hd_still[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
-@@ -309,6 +317,15 @@ static VideoHd present_hd_main[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], present_hd_part
+@@ -309,6 +317,16 @@ static VideoHd present_hd_main[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], present_hd_part
      present_hd_still[VIDEO_LINE_MAX * VIDEO_ROWS_MAX], present_hd_ui[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
  static uint16_t present_palette[RT_PALETTE_SIZE / 2];
  static int present_hd_on;
@@ -2493,12 +2494,13 @@ index ce36efb..62f4a39 100644
 +/* while the light tools capture: each pixel's tile (LM_*), the last bit set for a sprite's */
 +static uint32_t lm_src_eng[2][VIDEO_LINE_MAX * VIDEO_ROWS_MAX], lm_src_party[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
 +static uint32_t present_hd2d_mask[VIDEO_LINE_MAX * VIDEO_ROWS_MAX];
++static int hd2d_react; /* this frame: whose light falls on the scene around it (lm_react) */
 +static int present_hd2d_w, present_hd2d_h, present_hd2d_valid, present_hd2d_party_on;
 +#endif
  
  /* EGG_RENDER_CHECK=1: every line drawn twice and compared (draw_engine_line); EGG_RENDER_PROFILE=1: the time spent in
   * the renderer's parts, logged every 60 frames. Read at video_reset. */
-@@ -370,7 +387,11 @@ static uint32_t hd_tile(const Engine *e, int obj, uint32_t addr, int bpp8, int w
+@@ -370,7 +388,11 @@ static uint32_t hd_tile(const Engine *e, int obj, uint32_t addr, int bpp8, int w
      if (c->stamp[i] != hd_stamp) {
          uint8_t *p = t[addr >> PAGE_SHIFT];
          uint32_t in = addr & (PAGE - 1);
@@ -2511,7 +2513,7 @@ index ce36efb..62f4a39 100644
          c->stamp[i] = hd_stamp;
      }
      return c->val[i];
-@@ -381,6 +402,13 @@ static inline uint32_t hd_src(uint32_t tile, uint32_t px, uint32_t py, int hflip
+@@ -381,6 +403,13 @@ static inline uint32_t hd_src(uint32_t tile, uint32_t px, uint32_t py, int hflip
      return tile ? tile << 8 | px << 5 | py << 2 | (hflip != 0) << 1 | (vflip != 0) : 0;
  }
  
@@ -2525,7 +2527,7 @@ index ce36efb..62f4a39 100644
  static void reload_ref(Engine *e, int i) {
      uint32_t base = 0x28 + 0x10 * i;
      e->ref_x[i] = (int32_t)(reg32(e, base) << 4) >> 4; /* 28-bit signed, 8 fractional bits */
-@@ -1495,7 +1523,7 @@ static void render_objs_cols(const Engine *e, int y, uint32_t dispcnt, ObjLine *
+@@ -1495,7 +1524,7 @@ static void render_objs_cols(const Engine *e, int y, uint32_t dispcnt, ObjLine *
                  if (mode == 2) { ol->win[sx] = 1; continue; }
                  if (bpp8) color = (dispcnt & (1u << 31)) ? ext16(*e->obj_ext, pal * 256 + idx) : pal16(e->pal + 0x200 + idx * 2);
                  else color = pal16(e->pal + 0x200 + pal * 32 + idx * 2);
@@ -2534,7 +2536,7 @@ index ce36efb..62f4a39 100644
                      src = hd_src(hd_tile(e, 1, addr, bpp8, worker), tx & 7, ty & 7, a1 & 0x1000, a1 & 0x2000);
                      spal |= (uint8_t)(bpp8 ? 0 : pal);
                  }
-@@ -3115,6 +3143,22 @@ static void engine_frame_start(Engine *e) {
+@@ -3115,6 +3144,22 @@ static void engine_frame_start(Engine *e) {
              for (int bg = 0; bg < 4; bg++)
                  e->row_period[bg] = e->margin && bg_rows_repeat(e, bg, dispcnt, ws_bg_row_period(bg)) ? ws_bg_row_period(bg) : 0;
              e->wide_bgs = e->margin ? (uint8_t)ws_wide_picture_bgs() : 0;
@@ -2557,7 +2559,7 @@ index ce36efb..62f4a39 100644
              e->room_clip = e->margin && (!SDL_GetAtomicInt(&fill_sides) || e->repeat_bgs || e->radial_bgs || e->radial_kept) &&
                             ws_view_span(&e->room_x0, &e->room_x1);
              int rx = 0, ry = 0, rk = ws_camera(&rx, &ry); /* camera motion into this frame (camera smoothing) */
-@@ -3369,7 +3413,7 @@ static void steam_line_ref(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4
+@@ -3369,7 +3414,7 @@ static void steam_line_ref(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4
               * (under): the edges go there, the box's own line kept. */
              int to_under = box && x >= m && x < m + SCREEN_W;
              uint16_t *line = to_under ? under[bg] : bgline[bg];
@@ -2566,7 +2568,7 @@ index ce36efb..62f4a39 100644
              line[x] = 0;
              if (lhd) lhd->src[x] = 0;
              if (!code) continue;
-@@ -3424,7 +3468,7 @@ static void steam_line_ref(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4
+@@ -3424,7 +3469,7 @@ static void steam_line_ref(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4
                  memcpy(bgline[bg], under[bg], (size_t)m * sizeof *bgline[bg]);
                  memcpy(bgline[bg] + m + SCREEN_W, under[bg] + m + SCREEN_W, (size_t)m * sizeof *bgline[bg]);
              } else {
@@ -2575,7 +2577,7 @@ index ce36efb..62f4a39 100644
              }
              continue;
          }
-@@ -3483,7 +3527,7 @@ static void steam_line(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4][VI
+@@ -3483,7 +3528,7 @@ static void steam_line(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4][VI
               * (under): the edges go there, the box's own line kept. */
              int to_under = box && x >= m && x < m + SCREEN_W;
              uint16_t *line = to_under ? under[bg] : bgline[bg];
@@ -2584,7 +2586,7 @@ index ce36efb..62f4a39 100644
              line[x] = 0;
              if (lhd) lhd->src[x] = 0;
              if (!code) continue;
-@@ -3544,7 +3588,7 @@ static void steam_line(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4][VI
+@@ -3544,7 +3589,7 @@ static void steam_line(Engine *e, int y, uint32_t dispcnt, uint16_t bgline[4][VI
                  memcpy(bgline[bg], under[bg], (size_t)m * sizeof *bgline[bg]);
                  memcpy(bgline[bg] + m + SCREEN_W, under[bg] + m + SCREEN_W, (size_t)m * sizeof *bgline[bg]);
              } else {
@@ -2593,7 +2595,7 @@ index ce36efb..62f4a39 100644
              }
              continue;
          }
-@@ -3637,6 +3681,12 @@ typedef struct MixCtx {
+@@ -3637,6 +3682,12 @@ typedef struct MixCtx {
      VideoHd *hd;
      const uint8_t *a3d;
      uint32_t *dst;
@@ -2606,7 +2608,7 @@ index ce36efb..62f4a39 100644
      const int *enabled;
      const int *evas;
      const int *evbs;
-@@ -3655,6 +3705,10 @@ typedef struct MixCtx {
+@@ -3655,6 +3706,10 @@ typedef struct MixCtx {
      MixAcc *acc; /* by chunk */
  } MixCtx;
  
@@ -2617,7 +2619,7 @@ index ce36efb..62f4a39 100644
  static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
      (void)worker;
      const MixCtx *c = ctx;
-@@ -3697,6 +3751,12 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3697,6 +3752,12 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
      VideoHd *hd = c->hd;
      const uint8_t *a3d = c->a3d;
      uint32_t *dst = c->dst;
@@ -2630,7 +2632,7 @@ index ce36efb..62f4a39 100644
      const int *enabled = c->enabled;
      const int *evas = c->evas;
      const int *evbs = c->evbs;
-@@ -3853,18 +3913,19 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3853,18 +3914,19 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
          int first = (bldcnt >> layer[0]) & 1, second = (bldcnt >> (8 + layer[1])) & 1;
          int sprite_shows = layer[0] == 4; /* the sprite on top, or seen through a translucent layer on top */
          int weight = 16;    /* the top layer's share, and the colour added (HD sources) */
@@ -2652,7 +2654,7 @@ index ce36efb..62f4a39 100644
          } else if ((ctl & 0x20) && first) {
              /* Beyond the room a layer blended over the room's has nothing under it but the void: blended over that
               * (black), as the fog drawn as a layer of its own is. At 60 fps Trann Dome's fog (BG0, over BG1-BG3)
-@@ -3873,7 +3934,7 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3873,7 +3935,7 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
              if (effect == 1 && second) {
                  blended = 1;
                  c = blend(col[0], col[1], eva, evb), sprite_shows |= layer[1] == 4;
@@ -2661,7 +2663,7 @@ index ce36efb..62f4a39 100644
              } else if (effect == 2) {
                  c = brighten(c, evy, 1);
                  weight = 16 - evy, added = blend(0x7FFF, 0, evy, 0);
-@@ -3914,12 +3975,50 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3914,12 +3976,62 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
          int to_still = !pass && e->still_bgs && !cut && still_layer(e, layer[0]) &&
                         (!blended || still_layer(e, layer[1]));
          if (to_still) still_frame[FROW(e, y) + x] = dst[x], dst[x] = 0;
@@ -2683,6 +2685,18 @@ index ce36efb..62f4a39 100644
 +                int bg = blended ? layer[1] : layer[0]; /* what the relief is of */
 +                if ((!pass && layer[0] == 0 && is3d) || adds || glows || is_eff_bright) mr = 255u;
 +                else if (!pass && bg < 4) mr = 64u, mg = blended ? 160u : 255u;
++                /* An effect that lights what is around it: in a listed room what adds light; in a fight its sprites,
++                 * and layers on a 512x512 map (rooms use 512x256 ones: their sun shafts and mist do not count), solid
++                 * ones too where bright, and the backdrop coloured through a window (Fire 2's ring). */
++                if (hd2d_react && bright5(hd2d_react & LM_REACT_ROOM ? c : col[0]) >= 10) {
++                    int own_map = layer[0] < 4 && (blended || bright5(col[0]) >= 24) && (reg16(e, 0x08 + 2 * (uint32_t)layer[0]) & 0xC000) == 0xC000;
++                    int ring = layer[0] == 5 && !pass && ctl != 0x3F && backdrop != e->open_backdrop && col[0] == backdrop;
++                    if (((hd2d_react & LM_REACT_ROOM) && (mr == 255u || (layer[0] < 4 && (hd2d_react >> layer[0] & 1)))) ||
++                        ((hd2d_react & LM_REACT_BATTLE) && ((layer[0] == 4 && (adds || glows)) || own_map || ring))) {
++                        if (mr == 64u && (hd2d_react & LM_REACT_ROOM)) mr = LM_EFFECT_PLAIN;
++                        else mr = LM_EFFECT, mg = 0;
++                    }
++                }
 +                if (src_on) {
 +                    const HdLine *top = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
 +                    const HdLine *low = !blended || weight2 < 4 ? NULL : layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL; /* not through a sprite all but opaque */
@@ -2713,7 +2727,7 @@ index ce36efb..62f4a39 100644
              uint16_t below = found > 1 ? col[1] : backdrop;
              /* What shows there without the top layer: the second blended with the third as the screen blends
               * them (a translucent cloud over the world map, under a place name: its letters' clear texels showed
-@@ -3931,13 +4030,23 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3931,13 +4043,23 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
               * on a panel sprite). */
              if (layer[0] == 4 && (o->under[x] & OPAQUE) && (layer[1] > 3 || o->under_prio[x] <= pr[layer[1]]))
                  below = o->under[x] & 0x7FFF;
@@ -2741,7 +2755,7 @@ index ce36efb..62f4a39 100644
              }
          }
      }
-@@ -3978,6 +4087,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -3978,6 +4100,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
      if (on_screen) for (int i = 0; i < 2; i++) if (e->ref_reload[i]) reload_ref(e, i);
      VideoHd *hd_row = hd_on ? &hd_frame[e->id][FROW(e, y)] : NULL;
      if (hd_row) memset(hd_row, 0, (size_t)width * sizeof *hd_row);
@@ -2756,7 +2770,7 @@ index ce36efb..62f4a39 100644
  
      int disp_mode = (dispcnt >> 16) & (e->id ? 1 : 3);
      if (disp_mode == 0 || (dispcnt & 0x80)) {
-@@ -4008,7 +4125,7 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4008,7 +4138,7 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          ObjLine *ol_ui = &ol_by[e->id][2];                          /* with the sprites in screen coordinates (zoom out) */
          for (int bg = 0; bg < 4; bg++) {
              memset(bgline[bg], 0, (size_t)width * sizeof *bgline[bg]);
@@ -2765,7 +2779,7 @@ index ce36efb..62f4a39 100644
          }
          objline_clear(ol, width);
          uint32_t mode = dispcnt & 7;
-@@ -4071,14 +4188,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4071,14 +4201,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
              if (affine) PROF(PROF_BG, bg_affine(e, bg, dispcnt, 0, bgline[bg]));
              else {
                  bg_batches[e->id].on = 1;
@@ -2782,7 +2796,7 @@ index ce36efb..62f4a39 100644
          for (int bg = 0; bg < 4; bg++) if (enabled[bg] && m) fill_bg(e, bg, y, row[bg], dispcnt, bgline[bg]);
          /* Camera smoothing: the text box stays still while the field slides. On its lines (BG0/BG1 switched to
           * one-screen maps, margin_bg) the box's pixels go to the party layer, and the slid picture shows the room
-@@ -4086,17 +4203,27 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4086,17 +4216,27 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          static uint16_t under_by[2][2][VIDEO_LINE_MAX];
          uint16_t (*under)[VIDEO_LINE_MAX] = under_by[e->id];
          int box = 0;
@@ -2812,7 +2826,7 @@ index ce36efb..62f4a39 100644
              box |= 1 << bg;
          }
          /* The room's edges, beside the room on the screen's columns too where the box's BGs show the room (under). */
-@@ -4104,11 +4231,17 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4104,11 +4244,17 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
           * over the Zeal palace's Mammon Machine room, BG0) as on the room's lines: not hidden beside the room. */
          int margin_bgs = (margin_bg(e, 0) ? 1 : 0) | (margin_bg(e, 1) ? 2 : 0);
          if (m) steam_line(e, y, dispcnt, bgline, bghd, enabled, e->repeat_bgs | e->drift_bgs | own_bgs | e->solid_bgs | e->radial_bgs | e->radial_kept | e->overlay_bgs | e->zoom_bgs | pictures_behind(e) | (margin_bgs & e->frame_solid), under, box);
@@ -2831,7 +2845,7 @@ index ce36efb..62f4a39 100644
          }
          if (box && !e->party && !e->rows) { /* the party layer starts here: the lines above have nothing on it */
              memset(party_frame, 0, (size_t)y * VIDEO_LINE_MAX * sizeof *party_frame);
-@@ -4274,7 +4407,15 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4274,7 +4420,15 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          int line_side = (!pass && box) || !on_screen;
          int still_box = pass == 2 || !e->rows ? box : 0; /* the box's BGs whose pixels are still (see still below) */
          MixAcc acc[STRIPS_CHUNKS_MAX] = {{0}};
@@ -2848,7 +2862,7 @@ index ce36efb..62f4a39 100644
          int mx0 = e->draw_x0 + m, mx1 = e->draw_x1 + m;
          /* The party layer is transparent but where a party sprite shows (with no text box's still pixels on it): the
           * columns from the line's first party pixel to its last are mixed, the rest cleared. Mixed whole, the glide
-@@ -4304,6 +4445,11 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4304,6 +4458,11 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          if (hd_row) memset(hd_row, 0, (size_t)width * sizeof *hd_row);
          if (hd_on && e->party) memset(&hd_party[FROW(e, y)], 0, (size_t)width * sizeof *hd_party);
          if (hd_on && still_used(e)) memset(&hd_still[FROW(e, y)], 0, (size_t)width * sizeof *hd_still);
@@ -2860,7 +2874,7 @@ index ce36efb..62f4a39 100644
      }
  
  advance:
-@@ -4325,6 +4471,7 @@ advance:
+@@ -4325,6 +4484,7 @@ advance:
                  VideoHd *r = &hd[x];
                  if (!r->tile) continue;
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2868,7 +2882,7 @@ index ce36efb..62f4a39 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4338,6 +4485,7 @@ advance:
+@@ -4338,6 +4498,7 @@ advance:
              VideoHd *r = &hd_ui[y * VIDEO_LINE_MAX + x];
              if (hd_on && r->tile) {
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2876,7 +2890,7 @@ index ce36efb..62f4a39 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4422,7 +4570,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4422,7 +4583,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
          HdLine *bghd = bghd_by[e->id];
          ObjLine *ol = &ol_by[e->id][0], *ol_all = &ol_by[e->id][1], *ol_ui = &ol_by[e->id][2];
          memset(bgline, 0, sizeof bgline_by[0]);
@@ -2885,7 +2899,7 @@ index ce36efb..62f4a39 100644
          memset(ol, 0, sizeof *ol);
          uint32_t mode = dispcnt & 7;
          int enabled[4] = {0};
-@@ -4481,7 +4629,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4481,7 +4642,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
                  continue;
              }
              if (affine) bg_affine(e, bg, dispcnt, 0, bgline[bg]);
@@ -2894,7 +2908,7 @@ index ce36efb..62f4a39 100644
          }
          for (int bg = 0; bg < 4; bg++) if (enabled[bg] && m) fill_bg(e, bg, y, row[bg], dispcnt, bgline[bg]);
          /* Camera smoothing: the text box stays still while the field slides. On its lines (BG0/BG1 switched to
-@@ -4508,7 +4656,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4508,7 +4669,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
           * over the Zeal palace's Mammon Machine room, BG0) as on the room's lines: not hidden beside the room. */
          int margin_bgs = (margin_bg(e, 0) ? 1 : 0) | (margin_bg(e, 1) ? 2 : 0);
          if (m) steam_line_ref(e, y, dispcnt, bgline, bghd, enabled, e->repeat_bgs | e->drift_bgs | own_bgs | e->solid_bgs | e->radial_bgs | e->radial_kept | e->overlay_bgs | e->zoom_bgs | pictures_behind(e) | (margin_bgs & e->frame_solid), under, box);
@@ -2903,7 +2917,7 @@ index ce36efb..62f4a39 100644
          for (int bg = 0; bg < 2; bg++) { /* the margins: the layer's own line there, the frame's layer with the room's edges on it */
              if (!(box >> bg & 1)) continue;
              memcpy(under[bg], bgline[bg], (size_t)m * sizeof *under[bg]);
-@@ -4792,24 +4940,25 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4792,24 +4953,25 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
              }
              int first = (bldcnt >> layer[0]) & 1, second = (bldcnt >> (8 + layer[1])) & 1;
              int sprite_shows = layer[0] == 4; /* the sprite on top, or seen through a translucent layer on top */
@@ -2933,7 +2947,7 @@ index ce36efb..62f4a39 100644
                  } else if (effect == 2) {
                      c = brighten(c, evy, 1);
                      weight = 16 - evy, added = blend(0x7FFF, 0, evy, 0);
-@@ -4855,7 +5004,9 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4855,7 +5017,9 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
                                                (uint32_t)((bldcnt & 1) && effect == 1 ? eva * 255 / 16 : 255) << 24;
              if (hd) {
                  const HdLine *h = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
@@ -2944,7 +2958,7 @@ index ce36efb..62f4a39 100644
                  uint16_t below = found > 1 ? col[1] : backdrop;
                  /* What shows there without the top layer: the second blended with the third as the screen blends
                   * them (a translucent cloud over the world map, under a place name: its letters' clear texels showed
-@@ -4867,13 +5018,23 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4867,13 +5031,23 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
                   * on a panel sprite). */
                  if (layer[0] == 4 && (o->under[x] & OPAQUE) && (layer[1] > 3 || o->under_prio[x] <= pr[layer[1]]))
                      below = o->under[x] & 0x7FFF;
@@ -2972,7 +2986,7 @@ index ce36efb..62f4a39 100644
                  }
              }
          }
-@@ -4907,6 +5068,7 @@ advance:
+@@ -4907,6 +5081,7 @@ advance:
                  VideoHd *r = &hd[x];
                  if (!r->tile) continue;
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2980,7 +2994,7 @@ index ce36efb..62f4a39 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4920,6 +5082,7 @@ advance:
+@@ -4920,6 +5095,7 @@ advance:
              VideoHd *r = &hd_ui[y * VIDEO_LINE_MAX + x];
              if (hd_on && r->tile) {
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2988,7 +3002,7 @@ index ce36efb..62f4a39 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -5064,7 +5227,7 @@ static void snap_restore(const RenderSnap *s, Engine *e, int y) {
+@@ -5064,7 +5240,7 @@ static void snap_restore(const RenderSnap *s, Engine *e, int y) {
  }
  
  static int hd_differs(const VideoHd *a, const VideoHd *b) {
@@ -2997,7 +3011,7 @@ index ce36efb..62f4a39 100644
  }
  
  /* 1 when what the line wrote differs from ref (taken after the reference drew it); what: the first difference. */
-@@ -5250,11 +5413,14 @@ static void side_line(void *ctx) {
+@@ -5250,11 +5426,15 @@ static void side_line(void *ctx) {
      draw_engine_rows(&engines[1], *(const int *)ctx);
  }
  
@@ -3009,11 +3023,12 @@ index ce36efb..62f4a39 100644
      if (line == 0) hd_on = gfxmod_hd_scale() > 0;
 +#ifdef EGG_PS5
 +    if (line == 0) src_on = (SDL_GetAtomicInt(&hd2d_mask_wanted) && lm_frame_start()) || hd_on;
++    if (line == 0) hd2d_react = SDL_GetAtomicInt(&hd2d_mask_wanted) && ss_in_field() ? lm_react() : 0;
 +#endif
      if (line && engines_apart && own_rows(&engines[0], line) && own_rows(&engines[1], line) && strips_side(side_line, &line)) {
          draw_engine_rows(&engines[0], line);
          strips_side_wait();
-@@ -5268,6 +5434,27 @@ void video_render_line(int line) {
+@@ -5268,6 +5448,27 @@ void video_render_line(int line) {
      if (line == 0) engines_apart = frame_apart();
  }
  
@@ -3041,7 +3056,7 @@ index ce36efb..62f4a39 100644
  void video_set_fill_sides(int on) { SDL_SetAtomicInt(&fill_sides, on); }
  void video_set_steam_edges(int on) { SDL_SetAtomicInt(&steam_edges, on); }
  
-@@ -5358,6 +5545,9 @@ void video_end_frame(void) {
+@@ -5358,6 +5559,9 @@ void video_end_frame(void) {
      int m = et->margin, mb = eb->margin, w = SCREEN_W + 2 * m;
      int rows = et->rows, h = SCREEN_H + 2 * rows; /* the top screen's picture, with the zoom out's rows */
      SDL_LockMutex(present_lock);
@@ -3051,7 +3066,7 @@ index ce36efb..62f4a39 100644
      for (int y = 0; y < SCREEN_H; y++) {
          memcpy(&present[0][y * SCREEN_W], &ft[(y + rows) * VIDEO_LINE_MAX + m], SCREEN_W * 4);
          memcpy(&present[1][y * SCREEN_W], &fb[y * VIDEO_LINE_MAX + mb], SCREEN_W * 4);
-@@ -5392,6 +5582,23 @@ void video_end_frame(void) {
+@@ -5392,6 +5596,23 @@ void video_end_frame(void) {
      } else {
          ui_to_edges(w, rows, SDL_max(rows - (SDL_GetAtomicInt(&party_wanted) ? VIDEO_SLIDE_ROWS : 0), 0));
      }
@@ -3075,7 +3090,7 @@ index ce36efb..62f4a39 100644
      present_hd_on = hd_on;
      if (hd_on) {
          const VideoHd *ht = hd_frame[a_top ? 0 : 1], *hb = hd_frame[a_top ? 1 : 0];
-@@ -5432,8 +5639,8 @@ void video_end_frame(void) {
+@@ -5432,8 +5653,8 @@ void video_end_frame(void) {
              }
          }
          memcpy(present_palette, rt_palette, sizeof present_palette);
@@ -3085,7 +3100,7 @@ index ce36efb..62f4a39 100644
      present_bottom_top_on = eb->track_top;
      if (eb->track_top) {
          for (int i = 0; i < 256; i++) bottom_top.palette[i] = pal16(eb->pal + (uint32_t)i * 2) & 0x7FFF;
-@@ -5478,6 +5685,24 @@ int video_copy_frame(uint32_t *top, uint32_t *bottom, uint32_t *main, int *main_
+@@ -5478,6 +5699,24 @@ int video_copy_frame(uint32_t *top, uint32_t *bottom, uint32_t *main, int *main_
      return w;
  }
  

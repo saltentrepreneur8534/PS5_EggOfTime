@@ -16,6 +16,7 @@
 #define LM_H 248
 #define LM_ATLAS_H (LM_H * 2 + LM_H / 2)
 /* rows 0..: the layer mask (R emissive layer, G relief, B UI); rows LM_H..: tagged light (RGB: tint * gain / 4);
+ * (R 64: the room's layers, 255: light the DS blends in, LM_EFFECT: the same, and it lights what is around it)
  * rows 2 * LM_H..: at half size, left the light falling on the scene (RGB: sqrt(light / 4)), right the light seen in
  * the air (RGB: sqrt(light); A: how much of the light here keeps off black). */
 
@@ -39,6 +40,19 @@ int lm_capturing(void);
 void lm_capture_frame(const uint32_t *px, const uint32_t *src, const uint32_t *party_px, const uint32_t *party_src,
                       int w, int h, int stride_src, int camera_moved);
 void lm_set_location(int loc);
+void lm_set_battle(int on);
+
+/* The reactive light: effects no tile tag can name (spells, techs, bosses' glows) light what is around them, through a
+ * coarse grid of a fixed cost, apart from the tagged lights. The renderer marks their pixels LM_EFFECT, or, where they
+ * are to look as the room does (no bloom), LM_EFFECT_PLAIN. */
+#define LM_EFFECT 254
+#define LM_EFFECT_PLAIN 253
+enum {
+    LM_REACT_BATTLE = 16, /* a fight: effect sprites, and the layers on the 512x512 maps only its effects use */
+    LM_REACT_ROOM = 32,   /* a listed room: whatever the DS adds light for */
+};
+/* What gives reactive light this frame: LM_REACT_*, and in the low four bits the BGs that do so as they are. */
+int lm_react(void);
 int lm_location(void);
 
 /* ---- the display ---- */

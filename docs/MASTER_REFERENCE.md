@@ -1002,7 +1002,7 @@ effects, among them the Telepods' flash. Save points, time gates and teleporters
 
 ## 7B. `v0.5.4` Work in Progress (branch `dev/v0.5.4-effects`)
 
-**Status 2026-12-31:** steps 1 and 2 (tuning, logging, text box fix, lights in their own time) are done and ran on a PS5 at 60 fps. **Step 3** (save points, time gates, teleporters, Telepods, arcs) is done and checked on the PC, not yet on a PS5. **The 2300 AD fog** stays in its room at 60 fps (below), not yet on a PS5. Next: step 4, the reactive battle, boss and 3D effects.
+**Status 2026-12-31:** steps 1 and 2 (tuning, logging, text box fix, lights in their own time) are done and ran on a PS5 at 60 fps. **Step 3** (save points, time gates, teleporters, Telepods, arcs) is done and checked on the PC, not yet on a PS5. **The 2300 AD fog** stays in its room at 60 fps (below), not yet on a PS5. **Step 4** (reactive light for battles, bosses and effects) is done and checked on the PC, not yet on a PS5. Next: step 5, ripples and shimmer (approach D).
 
 ### Tuning: windows, sun rays, 0x051
 The live PS5 test of `v0.5.3` confirmed the light map; windows and rays washed the rooms out. The new values were tried on the TV as an override file in Subtle, approved, and are now in `lights_def.py`, `ps5/lights.txt` and `ps5_lightmap.c` (`sunwindow` is a built-in kind). `solid`, `skew`, `reach`, colours and all tile lines are as in `v0.5.3`: still `1,011` tags, `793` tiles, `59` kinds, no line left out.
@@ -1071,6 +1071,7 @@ The stepping is the game's own: the fog moves a whole DS pixel every 8 frames (b
 - **It holds** as long as BG0 stays blended on the same map in the same room. Asked anew each frame it failed twice: when a battle starts, the game stops the counter while the fog drifts on, and a late frame misses a step.
 - **Checked on the PC at 60:** 0x0E2 (1,500 frames, through the start of its battle) and 0x0D1 (840), no frame with fog beside the room, the sides 0, 0, 0. Framing as before, 441x248. `EGG_RENDER_CHECK`: no line differs in 0x0E2, where 14,880 of 23,400 did before (the reference renderer never knew upstream's fix for the repeated fog). 0x0D1 still shows 5,280, all on the bottom screen's map panel, and so does the unchanged game, also in rooms without fog.
 - **Battles:** at 60 the sides stay black from the walk into the fight. Above 60 the fog still comes to the sides when a fight starts: not touched.
+- **Known gap:** a save state or resume made in the middle of a fight, loaded afresh, shows fog at the sides until the fight ends, as the fog has not been seen drifting yet.
 - **Not one screen wide, not changed:** 0x0D2 fills the view with its own room, and its fog is drawn as before.
 - **The smooth fog layer at 60** is not applied; it still needs a PS5 test of its upload time.
 
@@ -1104,16 +1105,61 @@ The stepping is the game's own: the fog moves a whole DS pixel every 8 frames (b
 - **Checked on the PC** in 14 rooms, before and after, Subtle, xBRZ 4x, 1080p. Voids beside the room: unchanged, or at most 3 of 255 brighter (the Arena's edge, 0x29B). The nearly black forest floor right beside the gate in 0x1DA rises by up to 10; that is ground, not void.
 - **Seen but not asked for, and untagged:** the globe in 0x194 (its tiles are only there), the violet sparkle on the bucket at the End of Time (0x1D0), the Skyway's domes on the world map (0x1F4).
 
-### For step 4 (approach B): what tags cannot do
+### What tags cannot do (the list for step 4)
 | Effect | Why |
 | :--- | :--- |
-| Mammon Machine, Queen Zeal, Lavos, Dream Devourer | 3D, or large rotated and scaled sprites: no tile source. Not looked at one by one |
+| Mammon Machine, Queen Zeal, Lavos, Dream Devourer | No usable tile source, or drawn by blending whole layers. Step 4 below |
 | Battle and spell effects | Short, often scaled or additive: need the reactive way |
-| Telepods' flash and warp swirl | Scripted; not seen in the captures |
+| Telepods' flash | Scripted; not seen in the captures. The warp swirl in 0x055 has a tag |
 | Open gate while it grows and shrinks | Mostly tiles, and lit now; about 1% of its texels in 0x071 had no tile, probably scaled |
-| Purple triangle glow in 0x060 | Seems to be a colour or window effect, not a sprite |
+| Purple triangle glow in 0x060 | A small additive BG0 shape; lit since step 4 |
 | Body of the shaft of light (0x185, 0x28D, 0x28E) | Has tiles, but shares them with the Mammon Machine's beam in 0x14B; left alone on purpose |
 | Column of the Black Omen's beams | Has tiles, but shares them with the capsules in 0x1C3; left alone on purpose |
+
+### Step 4: reactive light (approach B)
+Effects that no tile tag can name now light the floor, walls and fighters around them, in their own colours. No shader and no tag changed.
+
+**How it works**
+1. `dp_ps5_update_era()` tells the light map each frame whether a fight is on (overlays 0 and 3 resident). `lm_react()` turns that and the room into flags, asked once a frame, in the field scene only.
+2. The mixer in `video.c` marks effect pixels in the mask's red byte: `LM_EFFECT` (254, blooms like 255) or `LM_EFFECT_PLAIN` (253, looks as the room does, no bloom).
+3. `lm_build_atlas()` adds those pixels up in a grid of 63x31 cells (8x8 pixels each), blurs it near and wide, smooths it over time (quick to flare, slower to go) and adds it to the same `pool` and `haze` the tagged lights use. It is apart from the 64-light cap, and its cost does not grow with the number of effects.
+
+**What counts as an effect**
+
+| Where | Pixels |
+| :--- | :--- |
+| Any fight | Glowing or additive sprites; BGs on a 512x512 map, blended or bright; the backdrop coloured through a window (Fire II's ring) |
+| Listed rooms (`react_rooms[]` in `ps5_lightmap.c`) | Whatever the DS adds light for: 0x008, 0x055, 0x060, 0x14B, 0x19F, 0x1A6, 0x1A7, 0x1D3, 0x1DB, 0x1DF, 0x250. In 0x250 also the solid BG2 and BG3 |
+
+In the rooms looked at, a room's own BGs sit on 512x256 maps, so sun shafts and fog do not count, not even in a fight.
+
+**Guards**
+- Text boxes and menus are marked as interface before any of this.
+- The light fades out as effects cover about 30% to 65% of the picture, sooner for white ones, and as the picture itself turns white. The Lavos rooms, 0x1A6 and 0x250 keep at least 35% despite the cover, since there the glow filling the picture is meant.
+- Bright pixels take less light, and an effect's own pixels take little.
+
+**Checked on the PC** (same frame drawn with and without the reactive light)
+
+| Check | Result |
+| :--- | :--- |
+| Fire II and Ice II (each by two casters), Flare, Lightning II, Luminaire | Light around them, in Subtle; Fire II, Flare, Lightning II and Luminaire also in Rich |
+| Frenzy's white flashes | Unchanged |
+| 0x039, 0x081, 0x0E2, 0x015, with the fight flag forced on | No effect pixels found: shafts, fog and text box unchanged |
+| 0x14B, 0x060, 0x250, 0x1A7, 0x1D3, 0x1DF | Lit; slight in the Lavos rooms, which are bright already |
+| 0x1A6 (fight with the Mammon Machine) | Barely changes: the picture is bright already |
+| `EGG_RENDER_CHECK`, four spells | 0 of 14,880 lines differ in each |
+| Tags | 904 tiles, 1,141 tags, 68 kinds, none left out |
+
+**Cost of `lm_build_atlas()` on the development PC**, synthetic full-size picture: 0.2 ms without effects, about 1.0-1.1 ms with them, however many there are. The PS5 has not been measured: compare `lights` in the `perf:` line in and out of a fight.
+
+**Not seen**
+- The Telepods' scripted flash. 0x008 and 0x055 are listed for it, but nothing additive appeared there. The blue swirl in 0x055 is lit by its step 3 tag.
+- 0x19F and 0x1DB show no additive pixels in the captures, so nothing changes there yet.
+- Queen Zeal's fights, the other Black Omen fights and every other boss: the fight rule covers them, but none was played. 0x1C3 outside a fight stays as it was.
+- Only the spells above were tried, all in 0x0E2.
+- Lightning II's large solid wedges bloom while they are bright. Watch them in Rich.
+
+**PS5 build:** `eboot.bin` 68,483,258 bytes, no warnings, no `gen/` dependency in `runtime/*.o`.
 
 ### Findings for the effects pass
 - **Tile sources** are recorded for unrotated tiled sprites only (`!affine` in `render_objs_cols`), so rotated or scaled sprites and the 3D layer cannot be tagged.
