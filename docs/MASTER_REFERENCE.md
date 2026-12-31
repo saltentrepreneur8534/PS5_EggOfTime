@@ -1000,6 +1000,39 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
 
 ---
 
+## 7B. `v0.5.4` Work in Progress (branch `dev/v0.5.4-effects`)
+
+**Status 2026-12-31:** tuning proposed and checked on the PC, waiting for the TV test. Not in `ps5/lights.txt`, `lights_def.py` or `ps5_lightmap.c` yet. No engine code changed.
+
+### Tuning: windows, sun rays, 0x051
+The live PS5 test of `v0.5.3` confirmed the light map; windows and rays washed the rooms out. Values as `v0.5.3` → proposed; `solid`, `skew`, `reach` and colours stay.
+
+| Kind | `glow` | `pool` | `radius` | `dim` | `haze` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `sunwindow` | 0.15 → 0.06 | 2.4 → 1.0 | 140 → 110 | 0.35 → 0.45 | 0.60 → 0.18 |
+| `duskslit` | 0.15 → 0.08 | 1.2 → 0.8 | 80 → 70 | 0.35 → 0.45 | 0.22 → 0.12 |
+| `breach` | 0.15 → 0.08 | 1.3 → 0.8 | 68 → 60 | 0.35 → 0.45 | 0.28 → 0.12 |
+| `stainedglass` | 0.15 → 0.08 | 1.2 → 0.7 | 120 → 100 | 0.35 → 0.45 | 0.20 → 0.08 |
+| `shrinewindow` | 0.15 → 0.08 | 1.4 → 0.8 | 110 → 95 | 0.35 → 0.45 | 0.25 → 0.10 |
+| `nave` | 0.15 → 0.06 | 1.2 → 0.7 | 100 → 90 | 0.35 → 0.45 | 0.20 → 0.08 |
+| `clawwindow` | 0.15 → 0.08 | 1.2 → 0.7 | 90 → 80 | 0.20 → 0.30 | 0.16 → 0.07 |
+| `zealwindow` | 0.15 → 0.06 | 1.2 → 0.6 | 90 → 75 | 0.15 → 0.30 | 0.12 → 0.05 |
+| `dreamwindow` | 0.15 → 0.08 | 1.6 → 0.9 | 110 → 95 | 0.35 → 0.45 | 0.30 → 0.12 |
+| `festoon` | 1.3 → 0.5 | 0.02 → 0 | 24 → 4 | 0 → 0.20 | 0 |
+
+- `litwindow` has no tiles and `towerlight` is a small outdoor light: both unchanged.
+- `festoon` with `pool=0` casts nothing, so which 64 bulbs are tracked no longer matters.
+- Not reachable from `lights.txt`: the shafts the game itself paints as additive layers (Fiona's Shrine, Manolia Cathedral) bloom by the renderer's own rule.
+
+### Findings for the effects pass
+- **Text box over torches (#58), from reading the code, not yet tested:** when zoomed out `mask_box_bgs` is 0, so the interface mask is not the cause. On the box's lines the room is redrawn into `under[]` without tile sources, so no tag can match. At 100% zoom `mask_box_bgs` marks the room as interface too.
+- **`say()`** reaches klog only. `rt_log()` writes klog and `eggoftime.log`.
+- **Tile sources** are recorded for unrotated tiled sprites only (`!affine` in `render_objs_cols`), so rotated or scaled sprites and the 3D layer cannot be tagged.
+- **Flicker:** the bloom of all lights of a kind flickers in step (`seed` 0 in `lm_build_atlas`); only the cast light has a phase per light.
+- **CPU cost of `lm_build_atlas()` on the development PC:** 0.14 ms without lights, 1.4 ms with 16 flames, 4.0 ms with 64 flames, 6.1 ms with 64 sun windows (v0.5.3 values). Not measured on the PS5.
+
+---
+
 ## 8. Copy-Paste Master Save-State Block (Paste as Message #1 in Any Future Chat)
 
 ```markdown
