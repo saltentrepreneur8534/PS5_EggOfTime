@@ -3,9 +3,10 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 624 tags shipped, fifty-eight areas complete: the whole Present, the whole Middle Ages, the whole Future, and the first seven areas of Prehistory.
-**Next: Prehistory, batch 2:** Tyranno Lair, Tyranno Lair Ruins and the Sun Shrine (0x147). `regions.py` gives the ids.
-"Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms (Middle Ages: 0x1F1, not checked).
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 660 tags shipped, sixty-one areas complete: the whole Present, the whole Middle Ages, the whole Future, and the whole of Prehistory.
+**Next: Antiquity.** `regions.py` gives the ids.
+"Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. 0x1F2 and 0x1F3 are the world maps of
+the Future and Prehistory, without tags; 0x1F1 (Middle Ages) is likely the same, not checked.
 
 ## Rules
 
@@ -143,6 +144,13 @@ A self-contained handoff for mapping the lights of the whole game. The file form
   row below the flames. Left untagged on purpose: the baskets, the bright exit in 0x11B, nests, chests, enemies.
 - **Mystic Mountains, Forest Maze, Hunting Range, Laruba Ruins and Dactyl Nest, no tags:** outdoors, without lights. Left untagged on purpose: the time gate in 0x110
   (effects pass), glints on water, orange flowers, the orange blocks in 0x11A, the sunset sky in 0x127.
+- **Tyranno Lair, 26 more tiles:** the standing braziers (`lairflame`). The wall torches were lit already, by the castle's `flame` tags. The windows were too, but with
+  Truce's slanted shafts, so 0x12C, 0x12E and 0x131 joined `clawwindow` in `LOCS`; that splits its ten lines in two. Giant's Claw is built from the lair's maps,
+  with the same flame shapes in green: `lairflame` holds in the lair's rooms only, or the Claw's braziers turn orange. Tag braziers from open floor: before a wall
+  the box also catches bright bone texels, which then glow on every wall. Left untagged on purpose: Azala, enemies, eggs, skulls, the save points. Not
+  checked: the fights, and every screen of the big rooms.
+- **Tyranno Lair Ruins and the Sun Shrine (Prehistory), no new tags:** the ruins have only a time gate (effects pass). The shrine's two torches are Heckran
+  Cave's. Left untagged on purpose: the shrine's painted shaft of light.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -190,6 +198,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | `python3 $W/anim.py OUT.png NAME...` | Captures with every texel that changes over the 32 frames in magenta: shows at once what is live. No use where fog drifts |
 | `python3 $W/blink.py NAME@x,y,w,h...` | How much the colours in a box change over a capture's frames: tells a live, blinking lamp from an idle console. Drifting fog adds small changes |
 | `python3 $W/where.py KIND...` | Every capture in which a kind's tags show, with the number of texels: has a new tag reached another room? About 10 s |
+| `python3 $W/last.py OLD.txt [NAME]...` | Every capture in which a light's kind differs between an older light file and `ps5/lights.txt`: has a new tag changed another room? Copy the file before tagging. About 20 s |
 | `python3 $W/void.py NAME...` | After `ba.sh`, for its rooms: how dark places changed. Is black still black? |
 | `bash $W/capall.sh "7f 8 25" ...` | `cap.sh` for any number of rooms, four at a time |
 | `python3 $W/flames.py` | Lists flames in the Heckran Cave captures and how much of each is tagged; edit it for other areas |
@@ -294,11 +303,13 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Hunting Range, Prehistory | 0x123 | **Complete** (outdoors, without lights; checked at several positions, not every screen, and not in the rain) |
 | Laruba Ruins, Prehistory | 0x124 | **Complete** (outdoors, without lights; checked at two positions) |
 | Dactyl Nest, Prehistory | 0x125-0x127 | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Tyranno Lair, Prehistory | 0x12A-0x131, 0x1AE | **Complete** (0x12A and 0x12D are outdoors, without lights; the fights not seen; big rooms were checked at several positions, not every screen) |
+| Tyranno Lair Ruins, Prehistory | 0x133 | **Complete** (without lights; the time gate is for the effects pass) |
+| Sun Shrine, Prehistory | 0x147 | **Complete** |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Prehistory: Tyranno Lair and its ruins, Sun Shrine.
    - Antiquity: Enhasa, Kajar, Zeal Palace, Land Bridge, Skyway, Algetty, Terra Cave, Mudbeast Den, Mountain of Woe, Ocean
      Palace, Blackbird, Surviving Village, North Cape, Sun Shrine.
    - Black Omen, then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
@@ -312,6 +323,8 @@ effects, among them the Telepods' flash and the gate opening at Leene Square, an
 - The sanctum of Fiendlord's Keep (0x0AC) during the Magus fight: do its candelabra show, and should they then give light?
 - **The upper half of the feast's bonfire (0x118) has no tile in the captures** (cause not found; a few patches of the ground and other sprites
   there have none either). It cannot be tagged, so only the lower half of the flame gives light. No seam shows in the PC pictures.
+- **Blue and white blobs below the room in 0x133** (renderer, not tags; not fixed). The room ends above the bottom of the taller picture, and
+  a moving layer, probably the time gate's, shows in the strip below it, with bloom. Seen with and without the lights.
 - The live test on a PS5 for 60 fps frame pacing. Look at the lamps beside 0x07E's moving belt too.
 - **Torches go dark while a text box is open at the top** (renderer, not tags; not fixed). The lighting mask marks the box's
   rows, 30-93 of the picture's 248, as interface, but the room shown there still has its torches, just below the box as
