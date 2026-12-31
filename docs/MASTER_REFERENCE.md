@@ -1,12 +1,12 @@
-# PS5_EggOfTime (`PPSA99395`) — Complete Master Architecture, Build & Save-State Reference (`v0.1.0` → `v0.5.3`)
+# PS5_EggOfTime (`PPSA99395`) — Complete Master Architecture, Build & Save-State Reference (`v0.1.0` → `v0.5.4`)
 
-This document is the complete, self-contained technical record for **Egg of Time** (*Chrono Trigger* DS) ported natively to PlayStation 5 (`saltentrepreneur8534/PS5_EggOfTime`, Title ID `PPSA99395`) from initial toolchain bring-up on December 23, 2026 through **`v0.5.3` (`547816f`)** on December 31, 2026. It consolidates every dependency, commit pin, architectural decision, source patch, Windows & Linux Builder Kit design, the `v0.5.0`/`v0.5.1` binary HD pack streamer, Dual-Index Live-Palette engine and Dual-Layer HD Alpha-Blending, curated 4K PS5 defaults (`cfgver = 2`) & `OLED` color profile, the `v0.5.2` HD-2D Lite post-processor, the `v0.5.3` full-game HD-2D light map, bold TrueType font tuning, build commands, obstacle fixes, verification metrics and release procedure required to recreate the entire project from scratch or ship future updates.
+This document is the complete, self-contained technical record for **Egg of Time** (*Chrono Trigger* DS) ported natively to PlayStation 5 (`saltentrepreneur8534/PS5_EggOfTime`, Title ID `PPSA99395`) from initial toolchain bring-up on December 23, 2026 through **`v0.5.4`** on December 31, 2026. It consolidates every dependency, commit pin, architectural decision, source patch, Windows & Linux Builder Kit design, the `v0.5.0`/`v0.5.1` binary HD pack streamer, Dual-Index Live-Palette engine and Dual-Layer HD Alpha-Blending, curated 4K PS5 defaults (`cfgver = 2`) & `OLED` color profile, the `v0.5.2` HD-2D Lite post-processor, the `v0.5.3` full-game HD-2D light map, the `v0.5.4` effects pass, bold TrueType font tuning, build commands, obstacle fixes, verification metrics and release procedure required to recreate the entire project from scratch or ship future updates.
 
 **Companion document:** [LIGHTS.md](LIGHTS.md) is the full handbook for editing the light map. Changes per release are in [CHANGELOG.md](../CHANGELOG.md).
 
 ---
 
-## 1. Release Lineage & Verified Artifact Ledger (`Bring-Up` → `v0.5.3`)
+## 1. Release Lineage & Verified Artifact Ledger (`Bring-Up` → `v0.5.4`)
 
 | Version | Date | Commit (`main`) | GitHub Release Title / Milestone | Builder Kit ZIP Size | Builder Kit SHA-256 | Clean-Room `eboot.bin` Size & SHA-256 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -27,13 +27,14 @@ This document is the complete, self-contained technical record for **Egg of Time
 | `v0.5.0` | 2026-12-28 | `f4a7be1` | `v0.5.0 — 4K Binary HD Pack Streamer & Dual-Index Live-Palette Engine` | **Win:** `157.9 MiB` (`165,527,194 B`)<br>**Linux:** `103.5 MiB` (`108,486,107 B`) | **Win:** `708915d18a5a41d8952d2f885f4b4696c896de08dff43f6ab34b4231095cd371`<br>**Linux:** `c56464a25edc279b4a9a519ff9998e7fa300de188d07cd6f052da84aee424a19` | **Win:** `68,374,010 B` (`4ea4a6faa0ef678e95b820158ed96dc1465f611518c539156daa1afb45be394b`, `109.8s`)<br>**Linux:** `68,374,010 B` (`e4d4b3f956fa24e54bb64aa2886d34f10980b657f9bd957f52cc6f377c379fca`) |
 | `v0.5.1` | 2026-12-28 | `cde659d` | `v0.5.1 — Dual-Layer HD Alpha-Blending, Curated 4K Defaults & OLED Profile` | **Win:** `157.9 MiB` (`165,532,071 B`)<br>**Linux:** `103.5 MiB` (`108,490,984 B`) | **Win:** `806e69ae15859ea703c85af6f9d82e39085894b260d359e55d65297e8128c730`<br>**Linux:** `e56dc648b76ac95796106295c4fdd8b7da1452c7d29aef15962776d53019833c` | **Win:** `68,379,402 B` (`3c5cc341610a3dc17708b24688a7ae0122b79fa7f9ae25c029cb6e8ec56367a3`, `105.7s`)<br>**Linux:** `68,379,402 B` (`b22354897686a375ed26f3a4c478452c5b7aa902251a6c088363dbecbecab945`, `138s`) |
 | `v0.5.2` | 2026-12-29 | `3a165b6` | `v0.5.2 — Layer-Aware HD-2D Lite Lighting & Opaque Tile Pinhole Fix` | **Win:** `157.9 MiB` (`165,564,325 B`)<br>**Linux:** `103.5 MiB` (`108,523,238 B`) | **Win:** `d183ba157e00012bb28f6f51309b7edac53acaf0e88ec84a1ed0510fd5cda747`<br>**Linux:** `8267389d0ecae2e818caea41e0ad295182402b99a6bd54053597b89efdc80c4c` | **Win:** `68,428,170 B` (`f5d47ef49fe932e070807ba080b74dad89eeb31b747331712e7422d0ba5da9e3`, `110.6s`)<br>**Linux:** `68,428,170 B` (`cefa9800da7c4a3f4645ff09a2f8874c2b7b1c8cfca506dea2e4677c19ba2d28`, `133s`) |
-| **`v0.5.3`** | **2026-12-31** | **`547816f`** | **`v0.5.3 — Full-Game HD-2D Light Map`** | **Win:** `158.0 MiB` (`165,631,754 B`)<br>**Linux:** `103.6 MiB` (`108,590,685 B`) | **Win:** `51f923961470b2ea3b2f23ef4e9ef9cfe0f5b4dc85978dec9d52a22936a66db6`<br>**Linux:** `25d4af7e1a61abed055e735a1f761c5c2c32597f24980fe01b331acd772db8e5` | **Win:** `68,462,522 B` (`317eab6e017d20485e424b825ae4bdc694e1c347dce56843ffdfa4e9ff69da29`, `182s`)<br>**Linux:** `68,462,522 B` (`c595ec5618270ffa09f35baac3d58ad5900ce668971a5fb87cbe023e94f39c21`, `183s`) |
+| `v0.5.3` | 2026-12-31 | `547816f` | `v0.5.3 — Full-Game HD-2D Light Map` | **Win:** `158.0 MiB` (`165,631,754 B`)<br>**Linux:** `103.6 MiB` (`108,590,685 B`) | **Win:** `51f923961470b2ea3b2f23ef4e9ef9cfe0f5b4dc85978dec9d52a22936a66db6`<br>**Linux:** `25d4af7e1a61abed055e735a1f761c5c2c32597f24980fe01b331acd772db8e5` | **Win:** `68,462,522 B` (`317eab6e017d20485e424b825ae4bdc694e1c347dce56843ffdfa4e9ff69da29`, `182s`)<br>**Linux:** `68,462,522 B` (`c595ec5618270ffa09f35baac3d58ad5900ce668971a5fb87cbe023e94f39c21`, `183s`) |
+| **`v0.5.4`** | **2026-12-31** | **tag `v0.5.4`** | **`v0.5.4: HD-2D Effects Pass`** | **Win:** `158.0 MiB` (`165,661,745 B`)<br>**Linux:** `103.6 MiB` (`108,620,676 B`) | **Win:** `2577e782ffec735fb30f42c74686173a8f72050974cdf03f7bf5db5b53efb655`<br>**Linux:** `4f95be351c2666aeb5b8aaa3d68ebb5dd350d78817ac9f50c741e1899613fe07` | **Win:** `68,490,682 B` (`6586fda45aa5ac488422b2b4bb39267c70ce807949586e695d0ab40ad0608308`, `140.7s`)<br>**Linux:** `68,490,682 B` (`97de7dda052c41a70ca15f72d9e37e564f4e9b19d5179f3df0366bf058254388`, `141s`) |
 
-- **Live Repository:** `https://github.com/saltentrepreneur8534/PS5_EggOfTime` — **Private**. Release commit `547816f1cfda090093523561ba2cc97dfe003ba5` on `main` (fast-forward merge of 32 commits since `v0.5.2`; annotated tag `v0.5.3`), `77` tracked files (`61` at `v0.5.1`, `69` at `v0.5.2`). Documentation commits after it do not move the tag. Git identity `SaltEntrepreneur8534 <SaltEntrepreneur8534@users.noreply.github.com>`.
-- **Latest Release URL:** `https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases/tag/v0.5.3`. Both ZIPs are live, and GitHub's own size and SHA-256 for each match the table above.
-- **Clean-room builds (`v0.5.3`):** Windows native `cmd.exe` in a folder path with spaces (zero WSL2), Linux isolated in `/tmp`, both run at the same time on one PC, hence the longer times than before. Both `eboot.bin` files have the same size but different hashes, as in every release with two kits. The `lights.txt` in both results is byte for byte `ps5/lights.txt`.
-- **Local dev `eboot.bin` (`v0.5.3` runtime):** `~/ps5-recomp/PS5_EggOfTime/dist/PPSA99395/eboot.bin`, `68,462,458 B`, SHA-256 `b1f6689ff9c7a7b12f4df915052755403161b6fae715b9de968ce8e11d75f4bf` (64 bytes smaller than the kits' builds, as at `v0.5.2`). `lights.txt` beside it: `67,444 B`, SHA-256 `ff25071beb8ce9a351c9942e15336ef08750936f6e2e8e09cfbce4a142df764e`, the same as `ps5/lights.txt`.
-- **Distribution License:** `GPL-3.0-or-later` (linking `GPL-3.0` `PS5_Vulkan` / `PS5_PayloadSDK` / `xBRZ`, `LGPL-2.1` FFmpeg, `MIT` `egg-of-time` / Mesa / `dsd`, `Zlib` SDL3 / zlib, `SIL OFL 1.1` fonts, plus `Apache-2.0 with LLVM Exception` / `ISC`, `MIT / BSD-3-Clause` MinGW-w64 winpthreads, and `PSF License 2.0` for bundled Windows Builder Kit host tools). `v0.5.0` to `v0.5.3` added no new third-party runtime libraries; all **12 license files** live in `licenses/` and auto-copy into `dist/PPSA99395/licenses/`.
+- **Live Repository:** `https://github.com/saltentrepreneur8534/PS5_EggOfTime` — **Private**. Annotated tag `v0.5.4` on `main`, `78` tracked files (`77` at `v0.5.3`; new is `ps5/tools/kit-paths.py`). Documentation commits after it do not move the tag. Git identity `SaltEntrepreneur8534 <SaltEntrepreneur8534@users.noreply.github.com>`.
+- **Latest Release URL:** `https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases/tag/v0.5.4`.
+- **Clean-room builds (`v0.5.4`):** Windows native `cmd.exe` in a folder path with spaces (zero WSL2), Linux isolated in `/tmp`, both run at the same time on one PC. Both `eboot.bin` files have the same size but different hashes, as in every release with two kits. The `lights.txt` in both results is byte for byte `ps5/lights.txt`.
+- **Local dev `eboot.bin` (`v0.5.4` runtime):** `~/ps5-recomp/PS5_EggOfTime/dist/PPSA99395/eboot.bin`, `68,490,682 B`, SHA-256 `01ea91cb0b65284b86db67752322c866c246a4b16a1fb6f0a5eb021fc1c814dc` (the same size as the kits' builds). `lights.txt` beside it: `82,111 B`, SHA-256 `93ba2d38a28f564fc809de7c0f2918bc4a6b61ee2c0424ac9bee817bf6959b09`, the same as `ps5/lights.txt`.
+- **Distribution License:** `GPL-3.0-or-later` (linking `GPL-3.0` `PS5_Vulkan` / `PS5_PayloadSDK` / `xBRZ`, `LGPL-2.1` FFmpeg, `MIT` `egg-of-time` / Mesa / `dsd`, `Zlib` SDL3 / zlib, `SIL OFL 1.1` fonts, plus `Apache-2.0 with LLVM Exception` / `ISC`, `MIT / BSD-3-Clause` MinGW-w64 winpthreads, and `PSF License 2.0` for bundled Windows Builder Kit host tools). `v0.5.0` to `v0.5.4` added no new third-party runtime libraries; all **12 license files** live in `licenses/` and auto-copy into `dist/PPSA99395/licenses/`.
 
 ---
 
@@ -71,7 +72,7 @@ cliprun() { powershell.exe -NoProfile -Command "Get-Clipboard -Raw" | tr -d "\r"
 | **Windows Portable LLVM 18** | `PS5_EggOfTime/.deps/win-tools/llvm/` | Stripped from `mstorsjo/llvm-mingw` `llvm-mingw-20240619-ucrt-x86_64.zip` (`clang-18.exe`, `ld.lld.exe`, `llvm-nm.exe`, `libLLVM-18.dll`, `libclang-cpp.dll`, `libc++.dll`, `libwinpthread-1.dll`, `libunwind.dll`, `lib/clang/18/include/`) | Exact LLVM `18.1.8` UCRT-only cross-compiler/linker matching PS5 SDK & RADV (`~45.3 MiB` compressed) |
 | **PS5 SDL3 Platform Layer** | `PS5_EggOfTime/ps5/{sdl,src,stubs,patches/sdl.patch}` | Sourced from `griches/PS5_DevilutionX` | Native PS5 SDL3 video (`VK_KHR_display` + RADV), audio (`libSceAudioOut` 48 kHz S16LE), joystick (`libScePad` DualSense), keyboard/mouse |
 | **Patched SDL3** | `PS5_EggOfTime/.deps/SDL` | `libsdl-org/SDL` tag `release-3.4.10` (`8e37db5e797b6167f3a00d697d816a684bd259c7`) + `ps5/patches/sdl.patch` | Static `libSDL3.a` with `SDL_UNIX_CONSOLE_BUILD=ON` and PS5 drivers |
-| **Light Map (`v0.5.3`)** | `PS5_EggOfTime/ps5/{lights.txt,src/ps5_lightmap.*}` | Own code and data; `lights.txt` `67,444 B`, SHA-256 `ff25071beb8ce9a351c9942e15336ef08750936f6e2e8e09cfbce4a142df764e` | Which texels give off light, and how |
+| **Light Map (`v0.5.4`)** | `PS5_EggOfTime/ps5/{lights.txt,src/ps5_lightmap.*}` | Own code and data; `lights.txt` `82,111 B`, SHA-256 `93ba2d38a28f564fc809de7c0f2918bc4a6b61ee2c0424ac9bee817bf6959b09` | Which texels give off light, and how |
 | **FFmpeg `8.1.4`** | `PS5_EggOfTime/.deps/ffmpeg-ps5` | `ffmpeg-8.1.4.tar.xz` (SHA-256 `8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac`), `LGPL-2.1` | Static Zen 2 AVX2/SSE4.2 libs (`16.4 MB` total) enabling `EGG_MEDIA=ON` (MP4/Steam cutscenes & custom music/SFX mods) |
 | **xBRZ `1.9`** | `PS5_EggOfTime/.deps/xbrz-ps5` | `xBRZ_1.9.zip` (SHA-256 `b2dff73b3abd24a18a7cde78d5ff5ed8f0922296dce6ed734dce2264cd0a0fc9`), `GPL-3.0` | Static `libxbrz.a` (`1.3 MB`) with `ABGR8888` pixel helpers and 4-thread Zen 2 pthread pool |
 | **Dashboard Assets** | `PS5_EggOfTime/ps5/sce_sys/` | `param.json` (`856 B`), `icon0.png` (`512×512` RGBA PNG, `738,824 B`), `pic0.dds` & `pic1.dds` (`3840×2160` DX10 `BC7_UNORM`, `8,294,548 B` each) | Logo-free PS5 home-screen tile, background, and splash art |
@@ -79,7 +80,7 @@ cliprun() { powershell.exe -NoProfile -Command "Get-Clipboard -Raw" | tr -d "\r"
 
 ---
 
-## 3. Core Architecture & Technical Design (`v0.1.0` → `v0.5.3`)
+## 3. Core Architecture & Technical Design (`v0.1.0` → `v0.5.4`)
 
 ### A. Static Recompilation, Linking & Builder Kit Foundation (`v0.1.0` → `v0.4.4`)
 1. **No JIT Needed (Pure Zen 2 Static Recompilation):** `power-pudu/egg-of-time` compiles the DS ARM9 executable + 19 overlays into 50–52 C11 source files (`gen/*.c`), and `runtime/third_party/minicoro.h` automatically picks `MCO_USE_ASM` on `x86_64` for pure assembly coroutines with zero OS fiber/ucontext syscalls.
@@ -162,7 +163,7 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 | **`radius` 4–300** (and every other range) | The `light` line is left out, and with a new kind all its tiles | Holds for kinds that give no light too: `unlit` has `radius=4`, not 0 |
 | **`pool` above 0 beside black** | With `pool=0` no guard exists, and bloom spills onto the void whatever `solid` says | `solid=1`, `pool` about 0.15–0.2 or more, `radius` wider than the bloom |
 | Exception: `thruster` (0x16E) | `pool=0` on purpose | It stands before a bright sky, and cast light stained the clouds |
-| Exception: `festoon` (0x051) | `pool=0.02 solid=0` on purpose | Hundreds of bulbs: `solid=1` guarded only those near the top 64. No void was seen in 0x051 |
+| Exception: `festoon` (0x051) | `pool=0 solid=0` on purpose (`pool=0.02` in `v0.5.3`) | Hundreds of bulbs: `solid=1` guarded only those near the top 64. No void was seen in 0x051 |
 | **64 cast lights** at once (`LIGHTS_MAX`), found from the top down | The rest bloom, but cast and dim nothing | For crowds let `glow` do the work |
 | **`RECOLOR`** in `tag.py` | A known light in other colours takes only the old kind's texels | Keeps drifting mist and walls untagged (0x288) |
 | **`SKIP`** in `tag.py` | Five tiles are never tagged: two of Crono's, three of fireplace logs also painted under cooking pots | Run `where.py` after tagging |
@@ -171,11 +172,22 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 24. **Shipping it:** `link-title.sh` and `build-win.py` copy `lights.txt` beside `eboot.bin`, and `build.sh` checks on every run that the copy is current. `deploy.sh` uploads with `--always eboot.bin --always lights.txt`, because the uploader skips files whose size has not changed. Both kits carry `ps5/lights.txt`, `LIGHTS.md` and `light_tagger.html`; the packagers refuse a `lights.txt` without tags, room captures (`*.elc`) and the development PC's tagging scripts.
 25. **Also changed in the renderer:** fog, clouds and shadows no longer count as light or flatten the relief under them; the party's mask is placed where the party is drawn while the camera glides; a tagged light under a blended sprite counts only with at least a quarter share.
 
+### F. `v0.5.4` Effects Pass
+Details, measurements and what was not seen: Section 7B.
+
+26. **Independent waves:** each light takes its own brightness from `flame`, `pulse` or `hum` (`wave=`), and its texels bloom with it.
+27. **World effects by tag:** save points, gates, teleporters, Telepods, beam pads and arcs.
+28. **Reactive light (`lm_react()`, `react_grid()`, `react_pool()`):** `video.c` marks effect pixels in the layer mask; a 63x31 grid turns them into cast light and haze, apart from the 64-light cap.
+29. **Ripples and shimmer (`ripple_mask()`, `hd2d_composite.frag`):** the strength travels in the layer mask's alpha byte. No extra pass.
+30. **Fog and text boxes:** 2300 AD fog stays in its room at 60 fps; torches below a text box keep their light when zoomed out.
+31. **Telemetry:** `lights:` and `perf:` lines in `eggoftime.log`.
+32. **Clean kits:** compilers map source folders to `/build/...`; `kit-paths.py` scrubs the staged RADV archive and refuses a kit with a local path or user name.
+
 ---
 
 ## 4. Complete File & Patch Inventory (`PS5_EggOfTime` & `egg-of-time`)
 
-### A. `PS5_EggOfTime` Repository Layout (`77` Tracked Files at `547816f`)
+### A. `PS5_EggOfTime` Repository Layout (`78` Tracked Files at `v0.5.4`)
 
 | Group | Files | Contents |
 | :--- | ---: | :--- |
@@ -190,12 +202,12 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 | `ps5/shaders/` | 5 | `hd2d_atlas.glsl` *(new in `v0.5.3`)*, `hd2d_composite.frag`, `hd2d_extract.frag`, `hd2d_kawase.frag`, `hd2d_vert.vert` |
 | `ps5/src/` | 11 | `crashlog.c`, `platform.{c,h}`, `ps5_hd2d.{c,h}`, `ps5_hd2d_spv.h`, `ps5_lightmap.{c,h}` *(new in `v0.5.3`)*, `ps5_vk_interop.h`, `shims.c`, `startup.c` |
 | `ps5/stubs/` | 1 | `libSceMouse_stub.c` |
-| `ps5/tools/` | 19 | listed below |
+| `ps5/tools/` | 20 | listed below |
 
-- **`ps5/lights.txt`** — `67,444 B`, `1,216` lines: `1,011` `tile` lines (tags) on `793` different tiles, `53` `light` lines, `76` comments, `76` blank. The game reports `793 tiles, 1011 tags, 59 kinds`: 6 built-in + 53. `56` kinds are used by tags (`litwindow`, `neon` and `magic` serve only as templates). `562` tags are held to rooms by `loc=`.
+- **`ps5/lights.txt`** — `82,111 B`, `1,481` lines: `1,246` `tile` lines (tags) on `1,009` different tiles, `63` `light` lines, `86` comments, `86` blank. The game reports `1009 tiles, 1246 tags, 69 kinds`: 6 built-in + 63. `66` kinds are used by tags. `668` tags are held to rooms by `loc=`.
 - **CMake & patches:**
   - `ps5/cmake/ps5-game.cmake` — Sets `-march=znver2 -g1 -ffunction-sections -fdata-sections -fno-omit-frame-pointer`, `EGG_PS5=1`, `_setjmp=setjmp`, `_longjmp=longjmp`, `EGG_MEDIA=ON`, `EGG_SINGLE_SCREEN=ON`, `EGG_RETROACHIEVEMENTS=OFF`, `EGG_RUNTIME_ONLY=OFF`, builds `libps5_platform.a` (since `v0.5.3` with `ps5_lightmap.c`), forces static patched SDL3, links `libxbrz.a` + 5 FFmpeg `.a` libs, overrides link command to `ps5/tools/link-title.sh`.
-  - `ps5/patches/egg-of-time.patch` — `146,920 B`, `30` files, `+1,539 / -118`, against `egg-of-time` `fa13b7b`; byte for byte the working tree's `git diff`.
+  - `ps5/patches/egg-of-time.patch` — `159,790 B`, `30` files, `+1,673 / -121`, against `egg-of-time` `fa13b7b`; byte for byte the working tree's `git diff`.
   - `ps5/patches/sdl.patch` — `11,882 B`, `10` files, `+167 / -0`, against SDL `release-3.4.10`; unchanged since `v0.5.2`.
 - **PS5 runtime platform (`ps5/src/`, `ps5/sdl/`, `ps5/stubs/`):**
   - `ps5/src/startup.c` — `__attribute__((constructor)) ps5_startup()`: calls `platform_init(PS5_TITLE_NAME)`, creates `/data/eggoftime/{,rom,saves,mods,steam}` and *(v0.5.3)* `mods/lights` (`0777`), installs `ps5_crashlog_install()`, loads `/app0/env.txt` then `/data/eggoftime/env.txt`.
@@ -203,10 +215,10 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
   - `ps5/src/shims.c` — Implements `ps5dl_*` bindings (`isatty`, `getresuid`, `getresgid`, `dl_iterate_phdr`, `fchown`, `fork`, `vfork`, `setsid`, `pathconf`, `getnameinfo`, `gai_strerror`, `lstat`, `tmpfile` → `/data/eggoftime/.tmp-%d`, TSC-anchored `clock_gettime`, atomic `mkstemp`, and `/proc/self/exe` → `/app0/eboot.bin` `readlink`).
   - `ps5/src/platform.{c,h}` — `klog` capture, splash hide, `catchReturnFromMain()` (`sceSystemServiceLoadExec("exit", NULL)`), 4-player `libScePad`, `libSceMouse`, `libSceKeyboard`, `libSceAudioOut`.
   - `ps5/src/ps5_hd2d.{c,h}`, `ps5_hd2d_spv.h`, `ps5_vk_interop.h` *(v0.5.2, extended in v0.5.3)* — The 6-pass post-processor, its precompiled SPIR-V, and the SDL interop. `v0.5.3` adds `ambient`, `light_strength` and `show_lights` to its settings.
-  - `ps5/src/ps5_lightmap.{c,h}` *(v0.5.3; `32,804 B` + `2,885 B`)* — The light map: parser, tile lookup, captures, `grow()`, `track()`, `light_pool()`, atlas. Plain C without Vulkan or game headers.
+  - `ps5/src/ps5_lightmap.{c,h}` *(v0.5.3, extended in v0.5.4; `48,494 B` + `4,574 B`)* — The light map: parser, tile lookup, captures, `grow()`, `track()`, `light_pool()`, atlas. Plain C without Vulkan or game headers.
   - `ps5/sdl/{SDL_ps5video.c,SDL_ps5audio.c,SDL_ps5joystick.c}` & `ps5/stubs/libSceMouse_stub.c`.
 - **PS5 dashboard metadata (`ps5/sce_sys/`):** `param.json` (`PPSA99395`, `1 GiB` `flexibleMemorySize`), `icon0.png` (`512×512`), `pic0.dds` & `pic1.dds` (`3840×2160` BC7).
-- **Build, packaging & clean-room host tools (`ps5/tools/` — 19 files):**
+- **Build, packaging & clean-room host tools (`ps5/tools/` — 20 files):**
   - `build.sh`, `cc-init-array.sh`, `link-title.sh`, `setup-sdl.sh`, `setup-ffmpeg.sh`, `setup-xbrz.sh`, `setup-sdk.sh`, `png-to-title-dds.py`, `edit-source.py`, `run.sh`.
   - `deploy.sh` — Uploads what changed over FTP, and `eboot.bin` and *(v0.5.3)* `lights.txt` always.
   - `build-shaders.sh` *(v0.5.3)* — Rebuilds `ps5_hd2d_spv.h` from `ps5/shaders/` (development only).
@@ -217,9 +229,9 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
   - `package-windows-kit.sh` — Packages zero-install portable Windows x64 clean-room kit (`PS5_EggOfTime-BuilderKit-Windows-v<version>.zip`, including `MinGW-w64-winpthreads` `SOURCE.txt` provenance; pass `X.Y.Z` without leading `v`).
   - `pack_hd.py` *(added `v0.5.0`, fixed `v0.5.1`)* — Clean-room CLI packer converting `sheets/`/`frames/`/`screens/` 4× PNG trees in `sheets/ → screens/ → frames/` precedence with unpaletted sprite fallback into 4 KiB-aligned `EGGHD01` `hd_pack.bin` + SHA-256 stamping.
   - `convert_hd_livepal.c` *(added `v0.5.0`, `327` lines)* — Clean-room 8-thread C converter turning static-RGBA v1 packs into Dual-Index Live-Palette v2 (`indexed = 2`) packs.
-- **Builder Kit contents (`v0.5.3`):** Windows `3,461` ZIP entries, Linux `3,299`.
+- **Builder Kit contents (`v0.5.3` and `v0.5.4`):** Windows `3,461` ZIP entries, Linux `3,299`.
 
-### B. All `30` Patched Upstream Files in `ps5/patches/egg-of-time.patch` (`fa13b7b` + `+1,539 / -118`, `146,920 B`)
+### B. All `30` Patched Upstream Files in `ps5/patches/egg-of-time.patch` (`fa13b7b` + `+1,673 / -121`, `159,790 B`)
 
 | File | Lines (`+` / `-`) | Exact Changes & Reason |
 | :--- | :--- | :--- |
@@ -230,9 +242,9 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 | `runtime/boot.c` | `10 / 0` | Redirects `rt_rom.save_path` (`%ssaves/%.*s.sav`) and `rt_rom.state_path` (`%ssaves/%.*s.state`) into `rt_data_dir()` (`/data/eggoftime/saves/`). |
 | `runtime/resume.c` | `8 / 3` | Derives `.resume` and `.resume.sav-id` from `rt_rom.save_path` instead of `rt_rom.path` so auto-resume writes to `/data/eggoftime/saves/`. |
 | `runtime/movie.c` | `4 / 0` | Pins `c->thread_count = 6` under `#ifdef EGG_PS5` for deterministic Zen 2 FFmpeg decode within 1 GiB RAM. |
-| `runtime/display.h`, `runtime/display.c` | `8 / 1`, `521 / 23` | Adds `FILTER_XBRZ` (`xBRZ 4x`) + **(v0.5.1)** `FILTER_AUTO` (`active_filter()` couples `Sharp` with `hd_pack.bin`, `xBRZ 4x` without), curated PS5 4K defaults (`11x`, `77%`, `16:9`, `Smaller`, `60 fps`, `Off` frameskip) with `cfgver = 2` migration, `OLED` color LUT (`SET_COLOR = 4`), tightened PS5 `display_setting_shown()`, and Dual-Layer HD Alpha-Blending (`sample_hd_texel()`, `hd_mix2()`); retains `v0.5.0` Dual-Index Live-Palette (`indexed = 2`) SWAR blending, trophy popups, direct `/data/eggoftime/steam` scan, and flushed setting logs. **(v0.5.2)** HD-2D settings (`hdlighting`, `hdbloom`, `hdrelief`, `hdtilt`, `hdera`), the custom-pass call, UI drawn after it, and the opaque-tile pinhole seal. **(v0.5.3)** `Light tools` (`lighttools`), `lm_poll()`, and the atlas built each time the picture is shown (`lm_build_atlas()`), so that the party's mask follows the camera's glide. |
+| `runtime/display.h`, `runtime/display.c` | `8 / 1`, `573 / 23` | Adds `FILTER_XBRZ` (`xBRZ 4x`) + **(v0.5.1)** `FILTER_AUTO` (`active_filter()` couples `Sharp` with `hd_pack.bin`, `xBRZ 4x` without), curated PS5 4K defaults (`11x`, `77%`, `16:9`, `Smaller`, `60 fps`, `Off` frameskip) with `cfgver = 2` migration, `OLED` color LUT (`SET_COLOR = 4`), tightened PS5 `display_setting_shown()`, and Dual-Layer HD Alpha-Blending (`sample_hd_texel()`, `hd_mix2()`); retains `v0.5.0` Dual-Index Live-Palette (`indexed = 2`) SWAR blending, trophy popups, direct `/data/eggoftime/steam` scan, and flushed setting logs. **(v0.5.2)** HD-2D settings (`hdlighting`, `hdbloom`, `hdrelief`, `hdtilt`, `hdera`), the custom-pass call, UI drawn after it, and the opaque-tile pinhole seal. **(v0.5.3)** `Light tools` (`lighttools`), `lm_poll()`, and the atlas built each time the picture is shown (`lm_build_atlas()`), so that the party's mask follows the camera's glide. **(v0.5.4)** The `perf:` line. |
 | `runtime/gfx_mod.h`, `runtime/gfx_mod.c` | `2 / 1`, `302 / 10` | Adds `EGGHD01` binary `hd_pack.bin` loader (`/data/eggoftime/mods/graphics/hd_pack.bin`) with lock-free atomic fast path + thread-safe **128 MiB Clock-LRU cache** (`PACK_CACHE_SLOTS = 32768`, 4 KiB page-aligned `pread()`), skipping loose PNG scans when active while preserving `fonts/` and `steam/`; **(v0.5.1)** exports `gfxmod_pack_active()` for `FILTER_AUTO` and adds opt-in `EGG_LOG_MISSES=1` deduplicated VRAM tile-miss logging to `/data/eggoftime/tile_misses.bin`. **(v0.5.2)** `GfxHdTile.opaque`, set by `tile_is_opaque()` when the pack loads. |
-| `runtime/video.h`, `runtime/video.c` | `12 / 1`, `198 / 33` | Extends `VideoHd` with `tile2`, `pal2`, `weight2` and updates `mix_strip()`, `render_engine_line_ref()`, master brightness scaling, and `hd_differs()` for Dual-Layer HD Alpha-Blending across translucent overlays (fog, snow, pillars, water) and lower-layer HD promotion. **(v0.5.2)** Per-pixel HD-2D layer mask (R emissive, G relief, B UI). **(v0.5.3)** Hands each tile to the light map (`lm_tile()`, `lm_light_at()`) with or without an HD pack, puts the light in the mask's alpha, keeps the party's mask apart, no longer takes fog and shadows for light, and feeds room captures. |
+| `runtime/video.h`, `runtime/video.c` | `14 / 1`, `277 / 36` | Extends `VideoHd` with `tile2`, `pal2`, `weight2` and updates `mix_strip()`, `render_engine_line_ref()`, master brightness scaling, and `hd_differs()` for Dual-Layer HD Alpha-Blending across translucent overlays (fog, snow, pillars, water) and lower-layer HD promotion. **(v0.5.2)** Per-pixel HD-2D layer mask (R emissive, G relief, B UI). **(v0.5.3)** Hands each tile to the light map (`lm_tile()`, `lm_light_at()`) with or without an HD pack, puts the light in the mask's alpha, keeps the party's mask apart, no longer takes fog and shadows for light, and feeds room captures. **(v0.5.4)** Marks effect pixels for the reactive light, keeps tile sources under a text box (`under_hd`), and keeps the 2300 AD fog inside its room at 60 fps. |
 | `runtime/single_screen.h`, `runtime/single_screen.c` | `5 / 0`, `16 / 1` | Exposes atomic `ss_in_map_view()` (`sc.kind == SCENE_MAP_VIEW`) so world map view uses 4× upscaling cleanly. |
 | `runtime/local_achievements.h`, `runtime/local_achievements.c` | `4 / 0`, `161 / 6` | Bumps `LA_COUNT` to `32`; adds `platinum_master` (*Master of Time*, 100 pts, procedural `29×29` `build_platinum_badge()`) at index 0; gates `la_frame()` on `!ss_play_started() \|\| ss_in_warp() \|\| movie_running()` with `memset(held, 0)`; adds unlock memory diagnostics (`bank`, `story`, `endings`), `time(NULL) <= 0` guard, and explicit `fflush()` check before `fclose()` + `SDL_RenamePath()` (no `fsync`). |
 | `runtime/sound.h`, `runtime/spu.c` | `3 / 0`, `56 / 0` | Adds lock-free (`SDL_AtomicInt`) `spu_play_trophy_chime(int platinum)` + `ps5_mix_trophy_chime()` (guarded by `#if defined(EGG_PS5) && !defined(SPU_CAPTURE)`) mixing 2-note bell (`0.70s`) and 5-note Platinum arpeggio (`1.15s`) directly into `spu_render()` before master gain/clamp. |
@@ -240,7 +252,7 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 | `runtime/touch_menu.c` | `18 / 0` | Draws 2px tier-colored left stripes and colored tier labels (`0xFFFFE880u` Platinum, `0xFF3FD2FFu` Gold, `0xFFE0D4C8u` Silver, `0xFF488AD8u` Bronze) in `SM_ROW_ACHIEVEMENT`. |
 | `runtime/ui_buttons.h`, `runtime/ui_buttons.c`, `runtime/ui_font.c`, `tools/battle_ui_test.c` | `3 / 3`, `9 / 13`, `8 / 8`, `1 / 1` | Eliminated cross-thread `SIGSEGV` (`NULL` dereference in `draw_icon()` at `ui_font.c:246`) in **System Settings → Controls** by replacing `ui_button_token()`'s shared `static UiButtonFace` buffer with a caller-owned stack `UiButtonFace *out` parameter and adding `family` / `f->symbol` bounds guards. |
 | `runtime/button_art.c`, `runtime/gfx_font.c` | `1 / 1`, `1 / 1` | *(v0.5.2)* Fill the new `opaque` field of `GfxHdTile` with 0 for button art and font glyphs. |
-| `runtime/discord_presence.h`, `runtime/discord_presence.c`, `runtime/sched.c` | `4 / 0`, `47 / 0`, `3 / 0` | *(v0.5.2)* Read Overlay 12's location-to-era table from the ROM once a frame (`dp_ps5_update_era()`, called from `sched.c`), and map End of Time and Spekkio's room to `0x2C`. *(v0.5.3)* Also report the room to the light map (`lm_set_location()`). |
+| `runtime/discord_presence.h`, `runtime/discord_presence.c`, `runtime/sched.c` | `4 / 0`, `48 / 0`, `3 / 0` | *(v0.5.2)* Read Overlay 12's location-to-era table from the ROM once a frame (`dp_ps5_update_era()`, called from `sched.c`), and map End of Time and Spekkio's room to `0x2C`. *(v0.5.3)* Also report the room to the light map (`lm_set_location()`). *(v0.5.4)* And whether a fight is on. |
 
 ### C. All `10` Patched SDL3 Files in `ps5/patches/sdl.patch` (`release-3.4.10` + `+167 / -0`, `11,882 B`)
 
@@ -259,7 +271,7 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 
 ---
 
-## 5. Complete Obstacle & Root-Cause Fix Ledger (`Bring-Up` → `v0.5.3`)
+## 5. Complete Obstacle & Root-Cause Fix Ledger (`Bring-Up` → `v0.5.4`)
 
 | # | Release | Symptom / Failure | Root Cause | Exact Fix Applied |
 | :--- | :--- | :--- | :--- | :--- |
@@ -320,7 +332,9 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 | 55 | `v0.5.3` | An End of Time portal lit the outline of a character standing before it | A tagged layer counted as light even under a nearly opaque blended sprite | `video.c`: the lower layer counts only with at least a quarter share (`weight2` 4 of 16) |
 | 56 | `v0.5.3` | Strong light from the Volcano's lava would flood the rock beside it | `grow()` merges a lake into one light, which falls from its bounding box | Big lights stay weak (`lava`: `glow=0.04 pool=0.45 haze=0`) |
 | 57 | Fixed in `v0.5.4` | Files in both `v0.5.3` kits contain build paths from the development PC's home folder, and so its Linux username: 82 files in each (71 `runtime/*.o`, 10 static libraries, 1 text file) | Compiled with absolute source paths | `-ffile-prefix-map` in `ps5-game.cmake`, `setup-ffmpeg.sh` and `setup-xbrz.sh`; FFmpeg's `config.h` cleaned before it compiles; the staged RADV archive's debug paths overwritten at the same length by `kit-paths.py scrub`; both packagers run `kit-paths.py check` and refuse a kit with any local path or user name |
-| 58 | `v0.5.4` (in work) | Torches just below a text box at the top of the screen went dark until it closed | On the box's lines the room is drawn again into `under[]`, without tile sources, so no tag matched | `video.c` keeps the sources (`under_hd`). Zoomed out only; at 100% zoom the room there still counts as interface |
+| 58 | Fixed in `v0.5.4` | Torches just below a text box at the top of the screen went dark until it closed | On the box's lines the room is drawn again into `under[]`, without tile sources, so no tag matched | `video.c` keeps the sources (`under_hd`). Zoomed out only; at 100% zoom the room there still counts as interface |
+| 59 | `v0.5.4` | At 60 fps the fog of the 2300 AD domes spilled onto the black sides beside the room | The repeated fog layer (BG0) was drawn past the room's ends | `video.c` takes BG0 out of `repeat_bgs` and `wide_bgs` while `ws_field_fog()` knows it as fog. Above 60 fps it can still show there when a fight starts |
+| 60 | `v0.5.4` | The light map's messages were missing from `eggoftime.log` | `say()` wrote to klog only | They go through `rt_log()`, to both logs |
 
 ---
 
@@ -333,7 +347,7 @@ Local paths, backups and private assets of the development PC are left out of th
 
 ---
 
-## 7. Full From-Scratch Workspace Recreation & Future Release Workflow (`v0.5.3+`)
+## 7. Full From-Scratch Workspace Recreation & Future Release Workflow (`v0.5.4+`)
 
 ### Recreate Entire Workspace From Scratch (Clean Machine)
 
@@ -386,7 +400,7 @@ cc -O3 -pthread ps5/tools/convert_hd_livepal.c -o /tmp/convert_hd_livepal
 python3 ps5/tools/pack_hd.py --stamp-sha256 hd_pack.bin
 ```
 
-### Standard Repeatable Workflow for Future Releases (`v0.5.3+`)
+### Standard Repeatable Workflow for Future Releases (`v0.5.4+`)
 
 ```bash
 cd ~/ps5-recomp/PS5_EggOfTime
@@ -401,7 +415,7 @@ bash ps5/tools/build.sh
 ninja -C build/game -t deps | awk '/^CMakeFiles\/eggoftime\.dir\/runtime\/.*\.o:/{rt=1;o=$1;next} /^[^ ]/{rt=0;next} rt && /\/gen\//{print o,$0}'
 
 # 3. Package BOTH clean-room Builder Kits (pass X.Y.Z WITHOUT leading 'v')
-VER="0.5.3"   # published: set the next version before a new release
+VER="0.5.4"   # published: set the next version before a new release
 bash ps5/tools/package-windows-kit.sh "$VER"
 bash ps5/tools/package-builder-kit.sh "$VER"
 # Clean-room verify:
@@ -432,11 +446,10 @@ gh release create "v${VER}" \
   --notes-file "/tmp/v${VER}-notes.md"
 ```
 
-### Next Roadmap Milestones (after `v0.5.3`)
-- **Done: the static and pulsing HD-2D light map**, every named area of the game (`1,011` tags, `793` tiles, `59` kinds). Pulsing means lights that follow the game's own changing texels (door orbs, gate lamps) and the simple brightness `flicker`.
-1. **Live PS5 test and tuning on the TV:** a steady 60 fps, overall balance, and the spot checks in Section 7A. The light map has **not run on a console yet**.
-2. **Effects pass:** time gates, the Skyway's and Land Bridge's teleporters, the Telepods and the gate at Leene Square, all save points together, boss, battle and magic effects (Mammon Machine, Queen Zeal, Lavos, Dream Devourer), animated flame flicker and ripples.
-3. **Done in `v0.5.4`: build paths stripped** from the kits' compiled files (Section 5, #57).
+### Next Roadmap Milestones (after `v0.5.4`)
+- **Done:** the full-game HD-2D light map, the effects pass, the live PS5 test, and build paths out of the kits.
+1. **Measure on the console** (`perf:` line): Leene Square by night (0x051, 64 lights), lava rooms (0x266), and a run with `hd_pack.bin`.
+2. **Still open:** the points under "What comes next" in Section 7A.
 - **Later:** full graphics overhaul with **EggHD Studio** (`saltentrepreneur8534/EggHD_Studio` `v0.2.1`); optionally a clean-room all-in-one Windows builder GUI (`.exe`) without copyrighted assets.
 
 ---
@@ -470,11 +483,11 @@ The record of lighting the whole game: what was tagged where, and why. **To chan
 
 "Complete" means every light found was tagged, or the area was checked and has none to tag. **It does not mean every screen was seen.** Caveats:
 
-- **Never run on a console.** Everything was judged on a PC, in Subtle with xBRZ 4x. 60 fps is untested.
+- At its release `v0.5.3` had not run on a console; everything was judged on a PC, in Subtle with xBRZ 4x. **`v0.5.4` passed on a PS5** (Section 7B).
 - Big rooms were checked at several positions, not every screen. Most boss fights and other points of the story were not seen, among them the Magus fight in 0x0AC. Of the Planar Interstice only one view was seen.
 - Seen in pictures only, not captured: 0x28C, 0x27D, 0x0CC, 0x1AD, and the south part of 0x19F.
 - The PC build crashes when started at the north end of Manolia Cathedral's hall (0x083) and at some spots of 0x273. Not looked into, nor tried on a console.
-- Left dark on purpose until the effects pass: time gates, teleporters, Telepods, save points, bosses and magic.
+- Left dark in `v0.5.3`, lit by the `v0.5.4` effects pass: time gates, teleporters, Telepods, save points, bosses and magic.
 - Unnamed and unused rooms were left alone. 0x1F1–0x1F6 are world maps, without tags: 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
 
 ### Live PS5 spot checks
@@ -482,9 +495,9 @@ The record of lighting the whole game: what was tagged where, and why. **To chan
 The full checklist is in [LIGHTS.md, section 4](LIGHTS.md#4-after-the-ps5-test). In short:
 
 - **Moving belts, 0x07E, 0x27D (rides on into 0x293) and 0x293:** do the lamps glow steadily? On the PC they hardly do, probably because dropped frames move them more than the 18 pixels `track()` allows. If they stay dim at 60 fps, look there, not in `lights.txt`.
-- **Leene Square by night, 0x051:** do the bulbs lift the dark trees too much? If so, lower `festoon`'s `glow` (1.3). It is also the place to watch the frame rate, with all 64 cast lights in use.
-- **Overall balance on the TV:** a dark room (0x0AC), a bright one, and a void (End of Time, 0x1D0). If everything is too strong or weak, try the presets first.
-- **Text boxes:** torches just below a box at the top go dark. Known (Section 5, #58).
+- **Leene Square by night, 0x051:** the bulbs were toned down and approved in `v0.5.4`. No `perf:` figures were noted there yet, with all 64 lights in use.
+- **Overall balance on the TV:** approved in `v0.5.4`. Good rooms to judge it: a dark room (0x0AC), a bright one, and a void (End of Time, 0x1D0). If everything is too strong or weak, try the presets first.
+- **Text boxes:** torches just below a box at the top stay lit when zoomed out; at 100% zoom they go dark (Section 5, #58).
 
 ### Rules
 
@@ -980,11 +993,7 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 
 ### What comes next, in this order
 
-1. **The PS5 test** and the adjustments after it: [checklist](LIGHTS.md#4-after-the-ps5-test).
-2. **The effects pass**, below. The static tagging is finished: all named areas are done, and the unnamed and unused rooms stay untouched.
-
-**Left for a separate pass, on purpose, after the static tagging:** animated flame flicker and ripples, and battle and magic
-effects, among them the Telepods' flash. Save points, time gates and teleporters were lit in `v0.5.4` step 3 (Section 7B). (`flame` already has the simple brightness flicker set by `flicker` and `speed`.)
+The static tagging, the effects pass (Section 7B) and the PS5 test are done. The unnamed and unused rooms stay untouched.
 
 **Still open:**
 
@@ -993,17 +1002,24 @@ effects, among them the Telepods' flash. Save points, time gates and teleporters
   there have none either). It cannot be tagged, so only the lower half of the flame gives light. No seam shows in the PC pictures.
 - **Blue and white blobs below the room in 0x133** (renderer, not tags; not fixed). The room ends above the bottom of the taller picture, and
   a moving layer, probably the time gate's, shows in the strip below it, with bloom. Seen with and without the lights.
-- The live test on a PS5 for 60 fps frame pacing. Look at the lamps beside the moving belts of 0x07E, 0x27D and 0x293 too.
-- **Torches go dark while a text box is open at the top** (renderer, not tags). **Fixed for the zoomed-out view on `dev/v0.5.4-effects`** (Section 7B); as it was in `v0.5.3`: The lighting mask marks the box's
+- The lamps beside the moving belts of 0x07E, 0x27D and 0x293 on the console, and `perf:` figures for 0x051, lava rooms and an HD pack.
+- Queen Zeal's and most other boss fights, the Telepods' scripted flash, and spells other than those listed in Section 7B: not seen on the PC.
+- **Torches go dark while a text box is open at the top** (renderer, not tags). **Fixed for the zoomed-out view in `v0.5.4`** (Section 7B); as it was in `v0.5.3`: The lighting mask marks the box's
   rows, 30-93 of the picture's 248, as interface, but the room shown there still has its torches, just below the box as
   drawn. Those give no light until the box closes. Seen at `15 25 9` and `78 25 9`, where the guards stop Crono, and in 0x0F9 and 0x0FA. Likely
   place: `ui_px` and `mask_box_bgs` in `video.c` (`ps5/patches/egg-of-time.patch`).
 
 ---
 
-## 7B. `v0.5.4` Work in Progress (branch `dev/v0.5.4-effects`)
+## 7B. The `v0.5.4` Effects Pass
 
-**Status 2026-12-31:** steps 1 and 2 (tuning, logging, text box fix, lights in their own time) are done and ran on a PS5 at 60 fps. **Step 3** (save points, time gates, teleporters, Telepods, arcs) is done and checked on the PC, not yet on a PS5. **The 2300 AD fog** stays in its room at 60 fps (below), not yet on a PS5. **Step 4** (reactive light for battles, bosses and effects) is done and checked on the PC, not yet on a PS5. Next: step 5, ripples and shimmer (approach D).
+**Status 2026-12-31: released, and approved on a PS5.** The parts below stand in the order they were made; "checked on the PC" there is what was known at that step.
+
+### Final live PS5 test (`416319b`, from the Windows Builder Kit)
+- **Build:** `eboot.bin` 68,490,682 bytes; `1009 tiles, 1246 tags, 69 kinds`, no line left out.
+- **Approved on the TV** in Subtle and Rich, with xBRZ 4x and with an EggHD Studio `hd_pack.bin` (Mods: On): window and ray contrast, the bulbs of 0x051, independent flames, the step 3 world effects, the fog's black sides, the step 4 reactive light, and the step 5 ripples and shimmer.
+- **Headroom,** from the two measured builds before the ripples (tables below): `upload`, `lights` and `draw` together leave about 5 ms or more of a 16.7 ms frame at the 60 fps setting. `lines` runs beside them on its own thread, 8.2-11.0 ms on average.
+- **No figures noted** for this last build, for an HD pack, for lava rooms, or for 0x051 with 64 lights.
 
 ### Tuning: windows, sun rays, 0x051
 The live PS5 test of `v0.5.3` confirmed the light map; windows and rays washed the rooms out. The new values were tried on the TV as an override file in Subtle, approved, and are now in `lights_def.py`, `ps5/lights.txt` and `ps5_lightmap.c` (`sunwindow` is a built-in kind). `solid`, `skew`, `reach`, colours and all tile lines are as in `v0.5.3`: still `1,011` tags, `793` tiles, `59` kinds, no line left out.
@@ -1089,7 +1105,7 @@ The stepping is the game's own: the fog moves a whole DS pixel every 8 frames (b
 60 fps stays the target. `lines` and `upload` run side by side on different threads. Not visited: 0x051, or any room with 64 lights.
 
 ### Step 3: save points, gates, teleporters, arcs
-`lights.txt` now has **1,141 tags on 904 tiles, 68 kinds** (75,313 B); the game leaves no line out. Only added lines: none of the 1,011 older tags changed. No code or shader changed. **Not yet on a PS5.**
+`lights.txt` now has **1,141 tags on 904 tiles, 68 kinds** (75,313 B); the game leaves no line out. Only added lines: none of the 1,011 older tags changed. No code or shader changed.
 
 | Kind | What | Rooms |
 | :--- | :--- | :--- |
@@ -1151,7 +1167,7 @@ In the rooms looked at, a room's own BGs sit on 512x256 maps, so sun shafts and 
 | `EGG_RENDER_CHECK`, four spells | 0 of 14,880 lines differ in each |
 | Tags | 904 tiles, 1,141 tags, 68 kinds, none left out |
 
-**Cost of `lm_build_atlas()` on the development PC**, synthetic full-size picture: 0.2 ms without effects, about 1.0-1.1 ms with them, however many there are. The PS5 has not been measured: compare `lights` in the `perf:` line in and out of a fight.
+**Cost of `lm_build_atlas()` on the development PC**, synthetic full-size picture: 0.2 ms without effects, about 1.0-1.1 ms with them, however many there are. On the PS5 `lights` averaged 0.93-1.13 ms in 0x0E4 with a battle (next table). To measure a room, compare `lights` in the `perf:` line in and out of a fight.
 
 **Not seen**
 - The Telepods' scripted flash. 0x008 and 0x055 are listed for it, but nothing additive appeared there. The blue swirl in 0x055 is lit by its step 3 tag.
@@ -1172,7 +1188,7 @@ In the rooms looked at, a room's own BGs sit on 512x256 maps, so sun shafts and 
 | 0x0E2, 0x0E3, 0x1D0 | 59.8-60.0 | 0 in play | 1-4 late frames only when the HD-2D preset is switched |
 
 ### Step 5: ripples and shimmer (approach D)
-Lava and water sway, open gates and the End of Time's pillars tremble, and the air above lava shimmers. **Not yet on a PS5.** Settings and limits: [LIGHTS.md](LIGHTS.md#ripples-and-shimmer-v054).
+Lava and water sway, open gates and the End of Time's pillars tremble, and the air above lava shimmers. Settings and limits: [LIGHTS.md](LIGHTS.md#ripples-and-shimmer-v054).
 
 - **No new pass:** the strength travels in the alpha byte of the layer mask, which was unused. Time, strength and camera scroll use spare push constants of the final pass. Of the four shaders only `hd2d_composite` changed; `spirv-val` passes.
 - **Tags:** `lights.txt` has **1,246 tags on 1,009 tiles, 69 kinds**; new are the kind `water` and its 105 lines. Of the older lines only `lava`, `portal`, `timegate` and `gateopen` changed (settings added).
@@ -1191,7 +1207,7 @@ Lava and water sway, open gates and the End of Time's pillars tremble, and the a
 
 **Cost of `lm_build_atlas()` on the development PC**, synthetic full-size picture: 0.17 ms with nothing in view, 0.59 with water everywhere, 1.62 with lava everywhere (0.16 and 1.24 before for the first and last). On the PS5 compare `lights` in the `perf:` line in 0x266.
 
-**Not tested with ripples:** a dialogue box over water or lava, an HD pack, a frame rate above 60, `EGG_RENDER_CHECK`.
+**Not tested with ripples on the PC:** a dialogue box over water or lava, an HD pack (approved on the PS5 since), a frame rate above 60, `EGG_RENDER_CHECK`.
 
 ### Findings for the effects pass
 - **Tile sources** are recorded for unrotated tiled sprites only (`!affine` in `render_objs_cols`), so rotated or scaled sprites and the 3D layer cannot be tagged.
@@ -1203,30 +1219,29 @@ Lava and water sway, open gates and the End of Time's pillars tremble, and the a
 - **RADV is not rebuilt:** its 2,080 paths stand in debug sections only. The packagers overwrite the home folder with `/build////...` of the same length in the staged copy, so the driver's code is the one tested on the console. `PROVENANCE.txt` in the kit gives both checksums.
 - **The guard** reads every file and file name, also inside ZIPs and compressed debug sections and as UTF-16, for the user name, the workspace and any home folder. Allowed are only the public build machines' `runner` and PuTTY's author in the SDK's `plink.exe`. Tried on planted leaks of each sort: all refused. The `v0.5.3` stages are refused too.
 
-### `v0.5.4` Builder Kits, built and checked (not released)
-Packaged from the branch, not merged, tagged or published. **The final PS5 test from the Windows kit is still open.**
+### `v0.5.4` Builder Kits, as published
 
 | | Windows | Linux |
 | :--- | :--- | :--- |
-| ZIP | 165,661,353 bytes, 3,461 files | 108,620,284 bytes, 3,299 files |
-| SHA-256 | `abce1ef8b7ed0f7c7e826a255e47b14a84d5d6e271726372c0409a3679002713` | `3cb3a40709a2b29f99b93112fba2d6d536a67320f0b7276bacdaec46689eb0d6` |
+| ZIP | 165,661,745 bytes, 3,461 files | 108,620,676 bytes, 3,299 files |
+| SHA-256 | `2577e782ffec735fb30f42c74686173a8f72050974cdf03f7bf5db5b53efb655` | `4f95be351c2666aeb5b8aaa3d68ebb5dd350d78817ac9f50c741e1899613fe07` |
 | Unpacked, ROM added, built | In a folder with spaces, by `build.cmd` | In `/tmp`, by `build.sh` |
 
+- **Packed again for the release,** as `LIGHTS.md` is in both kits and changed after the PS5 test. By name, size and checksum, every other file is the same as in the tested kits (Windows `abce1ef8...`, Linux `3cb3a407...`), and the Windows kit builds byte for byte the `eboot.bin` tested on the PS5 (`6586fda4...`).
 - **Both results:** `eboot.bin` 68,490,682 bytes, the same size as the development build; the checksums differ, so this is parity of size, not of content. `self --inspect`: signed, integrity valid. `lights.txt` the same as in the repository, 1,246 tile lines.
 - **Paths:** none in either unpacked kit, and none in the title folders they build.
 - **The same files** in each kit as in `v0.5.3`, none added or gone.
-- **Patches:** `egg-of-time.patch` 159,790 B, 30 files, `+1,673 / -121`, in sync with the working tree and reverse-applies; `sdl.patch` unchanged. No `gen/` dependency in the 71 `runtime/*.o`.
-- **Left for the release:** the PS5 test, `README.md` and `CHANGELOG.md`, the counts in Section 3 and the save state below (all still `v0.5.3`), merge, tag, GitHub Release.
+- **Patches:** `egg-of-time.patch` 159,790 B, 30 files, `+1,673 / -121`, in sync with the working tree and reverse-applies; `sdl.patch` unchanged.
 
 ---
 
 ## 8. Copy-Paste Master Save-State Block (Paste as Message #1 in Any Future Chat)
 
 ```markdown
-=== PS5_EggOfTime MASTER SAVE STATE — v0.5.3 (2026-12-31) ===
-Repo:       https://github.com/saltentrepreneur8534/PS5_EggOfTime (PRIVATE, branch: main, release commit: 547816f, tag: v0.5.3, 77 tracked files; documentation commits follow it)
-Release:    https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases/tag/v0.5.3
-Title:      v0.5.3 — Full-Game HD-2D Light Map
+=== PS5_EggOfTime MASTER SAVE STATE — v0.5.4 (2026-12-31) ===
+Repo:       https://github.com/saltentrepreneur8534/PS5_EggOfTime (PRIVATE, branch: main, release tag: v0.5.4, 78 tracked files; documentation commits follow it)
+Release:    https://github.com/saltentrepreneur8534/PS5_EggOfTime/releases/tag/v0.5.4
+Title:      v0.5.4: HD-2D Effects Pass
 Title ID:   PPSA99395 | Content ID: UP9000-PPSA99395_00-EGGOFTIME0000000 | flexibleMemorySize: 1073741824 (1 GiB)
 Git Author: SaltEntrepreneur8534 <SaltEntrepreneur8534@users.noreply.github.com>
 
@@ -1239,35 +1254,36 @@ HOST & TARGET STACK:
 
 TOOLCHAIN & PATCHES (`~/ps5-recomp/`):
 - `PS5_Vulkan` (`7f492b4`), Payload SDK (`b83202be`), Mesa 26.2.0 RADV (`1ba9874f478`), `libc.prx` (`1,284,674 B`), SDL3 `3.4.10`, FFmpeg `8.1.4` (`EGG_MEDIA=ON`, 6 threads), xBRZ `1.9` (4-thread pool), `.deps/win-tools/` (static `ps5-native-tool.exe`, `dsd.exe 0.12.1` + `vcruntime140.dll`, Python `3.13.13`, UCRT `llvm-mingw 18.1.8`), 12 licenses in `licenses/`.
-- `ps5/patches/egg-of-time.patch`: `146,920 B`, 30 files, `+1,539 / -118`, against `power-pudu/egg-of-time` `fa13b7b` (`v1.9.0`, branch `ps5-port`), in sync with the working tree.
+- `ps5/patches/egg-of-time.patch`: `159,790 B`, 30 files, `+1,673 / -121`, against `power-pudu/egg-of-time` `fa13b7b` (`v1.9.0`, branch `ps5-port`), in sync with the working tree.
 - `ps5/patches/sdl.patch`: `11,882 B`, 10 files, `+167 / -0` (unchanged since v0.5.2).
 
 FEATURES SO FAR:
 - v0.1.0-v0.4.4: static recompilation, `/app0/` vs `/data/eggoftime/` split, xBRZ 4x, FFmpeg cutscenes and custom audio, 32 offline trophies + chimes, `crash.log`, zero-install Windows kit + Linux kit.
 - v0.5.0-v0.5.1: `EGGHD01` `hd_pack.bin` streamer (128 MiB Clock-LRU), Dual-Index Live-Palette, Dual-Layer HD Alpha-Blending, curated 4K defaults (`cfgver = 2`), `Auto` filter, `OLED` profile.
 - v0.5.2: 6-pass RADV HD-2D Lite post-processor (bloom, relief, tilt-shift, era grade; `Off`/`Subtle`/`Rich`/`Custom`), opaque-tile pinhole seal.
-- v0.5.3: full-game HD-2D light map. `ps5/lights.txt`: `67,444 B`, `1,216` lines, `1,011` tags, `793` tiles, `59` kinds; all `136` listed areas complete (Present, Middle Ages, Future, Prehistory, Antiquity, End of Time, Black Omen, Lost Sanctum, Dimensional Vortex, Time's Eclipse, Arena of the Ages, scripted scenes). Code: `ps5/src/ps5_lightmap.{h,c}`. Override: `/data/eggoftime/mods/lights/lights.txt`, live in ~2 s with Light tools on.
+- v0.5.3: full-game HD-2D light map (`1,011` tags, `793` tiles, `59` kinds); all `136` listed areas complete (Present, Middle Ages, Future, Prehistory, Antiquity, End of Time, Black Omen, Lost Sanctum, Dimensional Vortex, Time's Eclipse, Arena of the Ages, scripted scenes). Code: `ps5/src/ps5_lightmap.{h,c}`. Override: `/data/eggoftime/mods/lights/lights.txt`, live in ~2 s with Light tools on.
+- v0.5.4: effects pass. `ps5/lights.txt`: `82,111 B`, `1,481` lines, `1,246` tags, `1,009` tiles, `69` kinds. World effects (save points, gates, teleporters, arcs), reactive battle/boss light, lava/water/gate ripples and shimmer, independent flame waves (`wave=`), toned-down windows and rays, 2300 AD fog kept in its room at 60 fps, torches lit below text boxes when zoomed out, `lights:` and `perf:` lines in `eggoftime.log`, build paths stripped from the kits with a leak guard (`kit-paths.py`).
 - Light map limits: max 8 rooms per `loc=` line; `radius` 4-300 even on kinds that give no light; `pool` > 0 and `radius` wider than the bloom beside black (exceptions: `thruster`, `festoon` in 0x051); 64 cast lights at once; `grow()` lights big areas from their bounding box; keep the `RECOLOR` and `SKIP` guards in `tag.py`; never run `elc.py` (26 GB RAM), use `crop.py`/`chk.py`/`last.py`.
 - Companion tool: **EggHD Studio** `v0.2.1` (`72e9fa4`, private repo), compatible with `EGGHD01` v2 packs.
 
-VERIFIED v0.5.3 ARTIFACTS:
-- Windows Builder Kit: `PS5_EggOfTime-BuilderKit-Windows-v0.5.3.zip` (`158.0 MiB` / `165,631,754 B`), SHA-256 `51f923961470b2ea3b2f23ef4e9ef9cfe0f5b4dc85978dec9d52a22936a66db6`.
-- Linux Builder Kit: `PS5_EggOfTime-BuilderKit-Linux-v0.5.3.zip` (`103.6 MiB` / `108,590,685 B`), SHA-256 `25d4af7e1a61abed055e735a1f761c5c2c32597f24980fe01b331acd772db8e5`.
-- Clean-room `eboot.bin` (`68,462,522 B` on both): Windows `317eab6e017d20485e424b825ae4bdc694e1c347dce56843ffdfa4e9ff69da29` (`182s`, native, path with spaces); Linux `c595ec5618270ffa09f35baac3d58ad5900ce668971a5fb87cbe023e94f39c21` (`183s`, isolated `/tmp`).
-- Local dev `dist/PPSA99395/eboot.bin`: `68,462,458 B`, SHA-256 `b1f6689ff9c7a7b12f4df915052755403161b6fae715b9de968ce8e11d75f4bf`.
-- Known, not blocking: compiled files in both kits contain build paths with the dev PC's Linux username. Strip them in the next release.
+VERIFIED v0.5.4 ARTIFACTS:
+- Windows Builder Kit: `PS5_EggOfTime-BuilderKit-Windows-v0.5.4.zip` (`158.0 MiB` / `165,661,745 B`), SHA-256 `2577e782ffec735fb30f42c74686173a8f72050974cdf03f7bf5db5b53efb655`.
+- Linux Builder Kit: `PS5_EggOfTime-BuilderKit-Linux-v0.5.4.zip` (`103.6 MiB` / `108,620,676 B`), SHA-256 `4f95be351c2666aeb5b8aaa3d68ebb5dd350d78817ac9f50c741e1899613fe07`.
+- Clean-room `eboot.bin` (`68,490,682 B` on both): Windows `6586fda45aa5ac488422b2b4bb39267c70ce807949586e695d0ab40ad0608308` (`140.7s`, native, path with spaces); Linux `97de7dda052c41a70ca15f72d9e37e564f4e9b19d5179f3df0366bf058254388` (`141s`, isolated `/tmp`).
+- Local dev `dist/PPSA99395/eboot.bin`: `68,490,682 B`, SHA-256 `01ea91cb0b65284b86db67752322c866c246a4b16a1fb6f0a5eb021fc1c814dc`.
+- Live PS5 test PASSED (Subtle and Rich; `xBRZ 4x` and `hd_pack.bin`). The published kits differ from the tested ones only in `LIGHTS.md`.
 
 RULES:
 - Clean room: never commit `CT.nds`, extracted ROM data, generated C (`gen/`), `eboot.bin`, room captures or pictures from them, saves, `hd_pack.bin` or `.ttf` fonts, and never put them in a Builder Kit.
-- Do not modify the published v0.5.3 tag or its archives.
+- Do not modify the published v0.5.3 and v0.5.4 tags or their archives.
 - `ps5/lights.txt` is written whole by `tag.py`: make lasting changes in `lights_def.py`, or the next run loses them.
 - `build/pc-capture/` (git-ignored, exists ONLY on the dev PC; ~21 GB of captures, ~37 GiB in all): generator `lights_def.py` + `tag.py`, PC game, captures. NEVER wipe it, never `git clean -x`.
 - Full references: `docs/MASTER_REFERENCE.md` and `docs/LIGHTS.md` on `main`.
 
-NOT DONE: v0.5.3 has NOT run on a real PS5 yet; 60 fps is untested.
+NOT MEASURED: `perf:` figures for the final build, an HD pack, lava rooms, and 0x051 with 64 lights.
 CONTINUE FROM HERE:
-1. Live PS5 test and TV tuning (checklist: `docs/LIGHTS.md`, section 4): 60 fps, overall balance, belt lamps in 0x07E / 0x27D / 0x293, night bulbs in 0x051.
-2. Effects pass: time gates, Skyway pads, Telepods, save points, boss/battle/magic FX, animated flicker and ripples.
-3. Strip build paths from the kits' compiled files.
+1. Read `perf:` lines on the console in 0x051, 0x266 and with `hd_pack.bin`; look at the belt lamps in 0x07E / 0x27D / 0x293.
+2. Open points: "What comes next" in Section 7A.
+3. Graphics overhaul with EggHD Studio.
 === END SAVE STATE ===
 ```

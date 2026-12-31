@@ -2,17 +2,42 @@
 
 All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this file.
 
-## [Unreleased]
+## [v0.5.4] — 2026-12-31 — HD-2D Effects Pass
+
+`lights.txt` now holds `1,246` tags on `1,009` tiles, in `69` kinds (`1,011`, `793` and `59` in `v0.5.3`).
 
 ### HD-2D light map
 - **Windows, sun rays and the bulbs of Leene Square by night** toned down after the first test on a PS5: less haze and bloom, more contrast.
 - **Every flame, lamp and orb flickers in its own time.** Lights of one kind no longer bloom in step, and the flicker no longer repeats: `flame`, `pulse` and `hum`, chosen with the new `wave=` setting in `lights.txt`.
-- **Save points, time gates, teleporters and electric arcs give light:** save points' sparkles, closed and open gates, the red teleporters of the Skyway and Land Bridge, Leene Square's Telepods, the Black Omen's beam pads, the foot of the shaft of light in the Small Cave, and the arcs of the Temporal Research Lab. 130 new tags; no older one changed.
-- **Torches stay lit below an open text box** at the top of the screen, when zoomed out.
+- **Save points, time gates, teleporters and electric arcs give light:** save points' sparkles, closed and open gates, the red teleporters of the Skyway and Land Bridge, Leene Square's Telepods, the Black Omen's beam pads, the foot of the shaft of light in the Small Cave, and the arcs of the Temporal Research Lab. 130 new tags.
+- **Reactive light:** spells, battle effects and bosses light the floor, walls and fighters around them in their own colours, as do the effects of eleven listed rooms, among them the Mammon Machine's and Lavos'. It needs no tags, takes none of the 64 lights, and fades out as an effect fills or whitens the picture.
+- **Ripples and shimmer:** lava and water sway, open gates and the End of Time's pillars tremble, and the air above lava shimmers. Characters, text boxes, shores and black stay still. New settings `ripple=` and `shimmer=`, the kind `water` and its 105 tags.
+
+### Fixed
+- **2300 AD fog:** at 60 fps the domes' fog no longer spills onto the black sides beside the room. Above 60 fps it can still do so when a fight starts.
+- **Torches stay lit below an open text box** at the top of the screen, when zoomed out. At 100% zoom they still go dark.
 
 ### Logging
 - The light map's `lights:` lines now reach `eggoftime.log` too, not only klog.
 - **`perf:` line** every 10 seconds: frame rate, late frames and milliseconds for each step of a frame. `EGG_PERF_LOG=<seconds>` in `env.txt` changes the interval, `0` turns it off.
+
+### Builder Kits
+- **Build paths removed:** the kits' compiled files no longer hold the build PC's folders or user name.
+- **Leak guard:** `ps5/tools/kit-paths.py`, run by both packagers, refuses a kit that names a local path or user, also inside archives and compressed debug sections.
+
+### Verification
+- **Hardware:** passed on a PS5, built from the Windows Builder Kit, in `Subtle` and `Rich`, with `xBRZ 4x` and with an EggHD Studio `hd_pack.bin` (Mods: On). The log shows `1009 tiles, 1246 tags, 69 kinds` and no line left out.
+- **Performance on the PS5** (`perf:` lines of two builds from before the ripples, with up to 34 lights and in a battle): 59.8 to 60.2 fps at the 60 fps setting. `upload`, `lights` and `draw` together leave about 5 ms or more of a 16.7 ms frame; `lights` averages up to 1.15 ms. No figures were noted for the final build, an HD pack, lava rooms, or Leene Square by night with its 64 lights.
+- **The published kits** were packed again after that test. They differ from the tested ones only in `LIGHTS.md`; every other file is identical, and the Windows kit builds exactly the `eboot.bin` that was tested.
+- **Windows Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Windows-v0.5.4.zip` (`158.0 MiB` / `165661745` bytes, `3461` entries)
+- **Windows Builder Kit SHA-256:** `2577e782ffec735fb30f42c74686173a8f72050974cdf03f7bf5db5b53efb655`
+- **Linux/WSL2 Builder Kit Archive:** `PS5_EggOfTime-BuilderKit-Linux-v0.5.4.zip` (`103.6 MiB` / `108620676` bytes, `3299` entries)
+- **Linux/WSL2 Builder Kit SHA-256:** `4f95be351c2666aeb5b8aaa3d68ebb5dd350d78817ac9f50c741e1899613fe07`
+- **Clean-Room Verification** (both builds run at the same time on one PC):
+  - Native Windows `cmd.exe /d /c build.cmd` inside a folder path with spaces (zero WSL2): passed in `140.7s` (`eboot.bin` `68490682` bytes, SHA-256 `6586fda45aa5ac488422b2b4bb39267c70ce807949586e695d0ab40ad0608308`).
+  - Isolated Linux `/tmp` extraction + `build.sh`: passed in `141s` (`eboot.bin` `68490682` bytes, SHA-256 `97de7dda052c41a70ca15f72d9e37e564f4e9b19d5179f3df0366bf058254388`; same size as Windows).
+  - `PPSA99395/lights.txt` from both builds is byte for byte `ps5/lights.txt` (`82111` bytes, `1246` tags).
+  - No local path or user name in either unpacked kit or in the title folders they build.
 
 ## [v0.5.3] — 2026-12-31 — Full-Game HD-2D Light Map
 
