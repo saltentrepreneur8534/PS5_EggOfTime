@@ -7,6 +7,7 @@ All notable changes to **PS5_EggOfTime** (`PPSA99395`) are documented in this fi
 ### HD-2D light map
 - **Windows, sun rays and the bulbs of Leene Square by night** toned down after the first test on a PS5: less haze and bloom, more contrast.
 - **Every flame, lamp and orb flickers in its own time.** Lights of one kind no longer bloom in step, and the flicker no longer repeats: `flame`, `pulse` and `hum`, chosen with the new `wave=` setting in `lights.txt`.
+- **Save points, time gates, teleporters and electric arcs give light:** save points' sparkles, closed and open gates, the red teleporters of the Skyway and Land Bridge, Leene Square's Telepods, the Black Omen's beam pads, the foot of the shaft of light in the Small Cave, and the arcs of the Temporal Research Lab. 130 new tags; no older one changed.
 - **Torches stay lit below an open text box** at the top of the screen, when zoomed out.
 
 ### Logging

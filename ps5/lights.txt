@@ -53,6 +53,15 @@ light bonfire like=campfire pool=1.5 radius=120 dim=0.1
 light lairflame like=flame pool=1.6 radius=96 dim=0.12
 light zealcandle like=candle pool=1.2 radius=60 dim=0.12 solid=1
 light zealwindow like=sunwindow color=fff0c8 pool=0.6 radius=75 skew=0 haze=0.05 dim=0.3 glow=0.06 solid=1
+light savepoint like=magic color=9cffb4 glow=1.3 pool=0.7 radius=40 flicker=0.2 speed=0.5 dim=0.05 haze=0.12 reach=0.5 solid=1
+light timegate like=magic color=4c9cff glow=1.6 pool=1.1 radius=52 flicker=0.2 dim=0.1 haze=0.15 reach=0.5 solid=1
+light gateopen like=timegate glow=0.35 pool=1.4 radius=96 flicker=0.12 dim=0.2 haze=0.12
+light runepad like=magic color=ff5040 glow=0.8 pool=0.8 radius=56 flicker=0.08 dim=0.05 haze=0.08 reach=0.5 solid=1
+light telepod like=neon color=auto glow=0.5 pool=0.8 radius=52 flicker=0.08 dim=0.05 haze=0.06 reach=0.5 solid=1
+light sunfoot like=magic color=ffe2a0 glow=0.12 pool=0.9 radius=48 flicker=0.15 dim=0 haze=0 solid=1
+light elecarc like=neon color=9ceeff glow=1.3 pool=1.2 radius=56 flicker=0.6 speed=8 dim=0.05 haze=0.12 reach=0.5 solid=1
+light omenpad like=magic color=ffc060 glow=0.6 pool=1.2 radius=52 flicker=0.1 dim=0.05 haze=0.18 reach=0.6 solid=1
+light gateoff like=neon glow=0 pool=0 radius=4 flicker=0 dim=0 haze=0
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -768,6 +777,23 @@ tile 93894ab2f8413f31 4 f0e0c00000000000 palaceorb
 tile 98ded4afe2e605d5 4 c080000000000000 palaceorb
 tile a86f2bcefdd719b7 4 0000000080c0e0e0 palaceorb
 
+# Beam pads (Black Omen)
+tile 06d402cc05035061 4 0400000000000000 omenpad
+tile 27a868c8661837e4 4 ff3f000000000000 omenpad
+tile 3da93363b1b5f2fe 4 fffc000000000000 omenpad
+tile 3e09d20bbfac1786 4 fffc000000000000 omenpad
+tile 614852fcfed34310 4 00000080c0c0c040 omenpad
+tile 68cff3582654c8d0 4 ff3f000000000000 omenpad
+tile 7036e43481b5f1c6 4 0404000000000000 omenpad
+tile 763225d8d92e5104 4 0404000000000000 omenpad
+tile 7fad2bf8ba4f0df4 4 fffc000000000000 omenpad
+tile 8929f888e1414a9e 4 ff37000000000000 omenpad
+tile 8f4959d5a97e5eb6 4 2000000000000000 omenpad
+tile a05d8dab7cc427fb 4 fffc000000000000 omenpad
+tile a07d5f23ea84eecb 4 00000000000000f0 omenpad
+tile bb0a9dc0f536d040 4 fcffffffffffffff omenpad
+tile dabd08cc2bc0fa08 4 ff3f000000000000 omenpad
+
 # Capsule bases (Black Omen); Tubes in the hall of the Mammon Machine (Ocean Palace)
 tile 0a30be21384db3b5 4 0000030f1f1f1f1f halltube loc=19f,1c3
 tile 0ede992d8143f66e 4 0000c0f0f8f8f8f8 halltube loc=19f,1c3
@@ -1092,6 +1118,137 @@ tile fa187dbbcd141beb 4 7f7f7f7f7f7f7f0e dreamwindow loc=285,287,18f
 # Wall lamps (scripted scenes in the houses)
 tile 1e13c7ae727d8ad9 4 0000010302030100 dreamlamp loc=287,159,18f
 tile 7ee3ddca73c14192 4 000080c040c08000 dreamlamp loc=287,159,18f
+
+# Save points
+tile 0928b472bc8aba65 4 000808087f080808 savepoint
+tile 861f6787ad1fb27e 4 0000120c0c120000 savepoint
+tile b92215f1c1aaa7b3 4 000008081c080000 savepoint
+tile e1b359a475ff6ed3 4 0021120c0c122100 savepoint
+
+# Time gates, closed
+tile 26f01cf9992c0075 4 e0c0c28004082000 timegate
+tile 74a485306e5d1501 4 c080000000000000 timegate
+tile 7c40070cb2c3d9b1 4 000000000080c0e0 timegate
+tile 868f49f63667be4c 4 200804000280c0c0 timegate
+tile a7954fb485d408d8 4 20080480c280e0e0 timegate
+tile bc2a1cfe120e2e24 4 c080220004082000 timegate
+
+# Time gates, open
+tile 04437efb884fcc70 4 ffffffffffffffff gateopen
+tile 04a5a9ed1934e6a6 4 ffffffffff070000 gateopen
+tile 171b4f9dc8e0d44b 4 c000000000000000 gateopen
+tile 1b7af7dddab57386 4 ffffffffffffffff gateopen
+tile 1c89a5f047780d81 4 ffffffffffffffff gateopen
+tile 1e10fe907495c96e 4 fcf8f8f0f0f0e0e0 gateopen
+tile 1eae4aa0263a7a42 4 ffffffffffffffff gateopen
+tile 1f3b26ed1ed4eefb 4 ffff3f0700000000 gateopen
+tile 209b283dd72da06d 4 ffffffffffffffff gateopen
+tile 25412922fa33841a 4 1f1f3f3f3f3f3f3f gateopen
+tile 2c30ebb26f95f62e 4 030307070f0f1f1f gateopen
+tile 356e2b75d915e5d0 4 ffffffffffffffff gateopen
+tile 3d81b14fe55947c3 4 000007ffffffffff gateopen
+tile 40da1fb9c5e7a9a1 4 fefefefefefefcfc gateopen
+tile 46a66f94c5202d73 4 ffffffffffffffff gateopen
+tile 49cada125e4d2604 4 ffffffffffffffff gateopen
+tile 50dadafaf769d778 4 ffffffffffffffff gateopen
+tile 51eb6786c9764a8e 4 0000000000000001 gateopen
+tile 5ba141c61e408c77 4 3f3f3f3f3f1f1f1f gateopen
+tile 5e4c362b79bf7ef2 4 ffffffffffffffff gateopen
+tile 5edee867a2474dad 4 c080000000000000 gateopen
+tile 61b7f51200374327 4 ffffffffffffffff gateopen
+tile 626ab43baca2991b 4 00000000000080c0 gateopen
+tile 62bfbb58d280b371 4 fffffef080000000 gateopen
+tile 6a0204e6eb44f434 4 fc7e7e3e3f1f1f1f gateopen
+tile 6a5f2c9dbf082f84 4 ffffffffffffffff gateopen
+tile 6b512cc35895fe5e 4 ffffffffffffffff gateopen
+tile 6d9e53e8e3b5507e 4 ffffffffffffffff gateopen
+tile 6e6c34f2b3127089 4 fcfcfefefefefefe gateopen
+tile 73b93b2142a7deaf 4 ffffffffffffffff gateopen
+tile 8aeaeb79f34f0544 4 0000f0ffffffffff gateopen
+tile 90e384da6d781690 4 ffffffffffffffff gateopen
+tile 91711f9eadf702a6 4 ffffffffffffffff gateopen
+tile 9e32dd2b20867af5 4 ffffffffffffffff gateopen
+tile 9e345afc9bec3240 4 fffffffffefcf8e0 gateopen
+tile 9f19fc7c85b8d515 4 f8f8f0e0c0000000 gateopen
+tile a3b313fa9bfee7de 4 ffffffffffffffff gateopen
+tile a6e7e5be1a097674 4 ffffffffffffffff gateopen
+tile aba1175723d4cf43 4 ffffffffffffffff gateopen
+tile acdfed1236ae46d9 4 ffffffffffffffff gateopen
+tile ae947ce95f56e59e 4 ffffffffffffffff gateopen
+tile aef06457d8a9dd2b 4 e0e0f0f0f8f8fcfc gateopen
+tile afc558e5deca3352 4 ffffffffffffffff gateopen
+tile b0500264d130e250 4 00000080f0feffff gateopen
+tile b43bbdab75943f30 4 ffffffffffffffff gateopen
+tile b47dc628e390e2c7 4 ffffffffffffffff gateopen
+tile b5fd9a20ccdd4a96 4 ffffffffffffffff gateopen
+tile b8785a1815dad7d6 4 01071ffffffffef0 gateopen
+tile bce592fb14a8a70d 4 ffffffffffffffff gateopen
+tile bee49d7620cdbab8 4 070f1f3f7fffffff gateopen
+tile cdbc6ed858c91c9a 4 f0f8fcfeffffffff gateopen
+tile cf17b445d18d5a2f 4 ffff7f7f3f1f0f03 gateopen
+tile d0ee2a93714b38c2 4 ffffffffffffffff gateopen
+tile d7265f8d1c760be1 4 0100000000000000 gateopen
+tile e5be37d80d646ca2 4 1f1f0f0f07070303 gateopen
+tile e8f1022631cb9d64 4 00000000073fffff gateopen
+tile e8f74e0928e74e4c 4 00000000000000c0 gateopen
+tile ea78cfa886364ec7 4 fffffffffff00000 gateopen
+tile ec48e02392a5457c 4 0000000000000103 gateopen
+tile f1d0d3caf7a33cc6 4 ffffffffffffffff gateopen
+tile f4aee43dd54916c4 4 ffffffffffffffff gateopen
+tile f6987838a1bbef2c 4 ffffffffffffffff gateopen
+tile f70bbbb6cb82bab6 4 0100000000000000 gateopen
+
+# Open gate rim that also shows as blobs below the room in 0x133: no light
+tile 6a0204e6eb44f434 4 fcfefefeffffffff gateoff
+tile 8f8ced43575ed923 4 ffffffffffffffff gateoff loc=133
+tile 9f19fc7c85b8d515 4 f8f8f0e0c0000000 gateoff
+tile b8785a1815dad7d6 4 fffffffffffffef0 gateoff
+
+# Teleporters (Skyway, Land Bridge)
+tile 0049ba4c928fe270 4 402020d010100808 runepad
+tile 2aeac4f50fbfe1f8 4 1e10111806818680 runepad
+tile 2f8216a7aec656c1 4 0080e0783cb6a1a2 runepad
+tile 9e280396637ffc02 4 180402c17150cf48 runepad
+tile c00032992a4b74f9 4 820704fc404040e0 runepad
+tile c82a0fd6d6ad6015 4 08081010d0202040 runepad
+tile d8ca2b705e1f2355 4 f80f8487919070a3 runepad
+tile d8ddbed3690aa529 4 8000000000000000 runepad
+tile dcc26026ac8ba93b 4 0000000000000080 runepad
+tile dfbf519d2660ed1a 4 a4e8a8abbae22e22 runepad
+tile e042e8135eddd6a2 4 1c6c840404040408 runepad
+tile f43701ba8fb754d9 4 0864040404846c1c runepad
+
+# Telepods (Leene Square)
+tile 0b6a268d53476077 4 ffffffffffffff7f telepod
+tile 378f357890401cdf 4 0008080800010307 telepod
+tile 39331ef02df4e0b5 4 fcf8fcfcfcf8f0e0 telepod
+tile 6a9c8d53f6593b9f 4 0000003fffffffff telepod
+tile 75d99d1ff54f65b8 4 fff8000000000000 telepod
+tile 85995723f2c0b0aa 4 0000e0ffffffffff telepod
+tile 8a3b91cebd136e97 4 ffffffffffffffff telepod
+tile ab2796957a316bab 4 0000ffffffffffff telepod
+tile ba4ff532cadca753 4 00010101e0f0f8fc telepod
+tile da73a9783532d038 4 8000000000000000 telepod
+tile e5d5576675c0dd29 4 0703070707030100 telepod
+tile e9b47b504ce4e4df 4 fffb000000000000 telepod
+tile f99a51995eec9201 4 1f03000000000000 telepod
+
+# Foot of the shaft of light (Small Cave, Village)
+tile 0774ba4d903ead44 4 00000000ffffffff sunfoot
+tile 9bd25da6752a08e7 4 0000ffffffffffff sunfoot
+
+# Electric arcs (Temporal Research Lab)
+tile 1518659af7b191c0 4 0000000000030202 elecarc
+tile 23988c60714fbc21 4 020509090f7ffcc3 elecarc
+tile 4ecaf2da4e5fbc93 4 ffe1380403010000 elecarc
+tile 63eb47963c5645c9 4 e7ff7b0498f0c000 elecarc
+tile 680f911359716927 4 10e00070f080f000 elecarc
+tile 6eab7d70e9455fb4 4 c0c08080f0404080 elecarc
+tile 7470bd31bb0a8e5d 4 f00d03f6fe0c0000 elecarc
+tile 9d1a16cb8051f676 4 5f7c70606060e0c0 elecarc
+tile a5961c68c58511d9 4 0081c6f87f1f0e00 elecarc
+tile c80e443444132b9f 4 00304040b07060c0 elecarc
+tile f7bd617444fe83ad 4 0007081010214347 elecarc
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=28c,281
