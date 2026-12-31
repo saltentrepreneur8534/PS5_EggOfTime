@@ -39,6 +39,7 @@ int lm_capturing(void);
 void lm_capture_frame(const uint32_t *px, const uint32_t *src, const uint32_t *party_px, const uint32_t *party_src,
                       int w, int h, int stride_src, int camera_moved);
 void lm_set_location(int loc);
+int lm_location(void);
 
 /* ---- the display ---- */
 

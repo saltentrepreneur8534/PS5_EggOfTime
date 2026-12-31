@@ -162,7 +162,7 @@ index a9a2ec2..13daeff 100644
 +int dp_ps5_era(void);
 +#endif
 diff --git a/runtime/display.c b/runtime/display.c
-index 9372515..b98d644 100644
+index 9372515..8bcab42 100644
 --- a/runtime/display.c
 +++ b/runtime/display.c
 @@ -45,6 +45,12 @@
@@ -786,7 +786,14 @@ index 9372515..b98d644 100644
 +            draw_ui(v, x, y, n, cw, ch);
 +            draw_battle_ui(v, x, y, n, cw, ch);
 +        }
-+    }
+     }
+-    if (minimap_shown(v)) draw_minimap(ren, (float)n * (main_shown(v) ? (float)ch / SCREEN_H : 1));
+-    SDL_Texture *grid = !shader && SETTING(SET_FILTER) == FILTER_LCD ? lcd_grid(v, n) : NULL;
+-    for (int i = 0; grid && i < nshown; i++) SDL_RenderTextureTiled(ren, grid, NULL, 1, &shown[i]);
+-    SDL_SetRenderTarget(ren, NULL);
+-    if (!shader || !draw_shaded(shown, screens, nshown, cw, ch, &dest)) {
+-        SDL_SetTextureScaleMode(internal, SETTING(SET_FILTER) == FILTER_PIXEL ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
+-        SDL_RenderTexture(ren, internal, NULL, &dest);
 +    int eff_filter = active_filter();
 +    if (!hd2d_active) {
 +        if (minimap_shown(v)) draw_minimap(ren, (float)n * (main_shown(v) ? (float)ch / SCREEN_H : 1));
@@ -798,13 +805,6 @@ index 9372515..b98d644 100644
 +            SDL_RenderTexture(ren, internal, NULL, &dest);
 +        }
      }
--    if (minimap_shown(v)) draw_minimap(ren, (float)n * (main_shown(v) ? (float)ch / SCREEN_H : 1));
--    SDL_Texture *grid = !shader && SETTING(SET_FILTER) == FILTER_LCD ? lcd_grid(v, n) : NULL;
--    for (int i = 0; grid && i < nshown; i++) SDL_RenderTextureTiled(ren, grid, NULL, 1, &shown[i]);
--    SDL_SetRenderTarget(ren, NULL);
--    if (!shader || !draw_shaded(shown, screens, nshown, cw, ch, &dest)) {
--        SDL_SetTextureScaleMode(internal, SETTING(SET_FILTER) == FILTER_PIXEL ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
--        SDL_RenderTexture(ren, internal, NULL, &dest);
 +#ifdef EGG_PS5
 +    else {
 +        int out_w = SDL_max((int)SDL_roundf(dest.w), 64);
@@ -836,7 +836,7 @@ index 9372515..b98d644 100644
 +        if (minimap_shown(v)) draw_minimap_dest(ren, dest);
 +        SDL_Texture *grid = eff_filter == FILTER_LCD ? lcd_grid(v, n) : NULL;
 +        if (grid) SDL_RenderTextureTiled(ren, grid, NULL, dest.h / (float)(ch * n), &dest);
-     }
++    }
 +#endif
      SDL_FRect m;
      if (tm_on && v == &primary && menu_rect(v, &m)) /* System Settings by touch: over everything, the window wide */
@@ -899,7 +899,7 @@ index 9372515..b98d644 100644
          scale2x(px, w, h, scale2x_tmp);
          scale2x(scale2x_tmp, w * 2, h * 2, scaled);
          base = scaled, w *= SMOOTH_SCALE, h *= SMOOTH_SCALE;
-@@ -1627,7 +2070,11 @@ static void submit_second(const uint32_t *bottom) {
+@@ -1627,11 +2070,49 @@ static void submit_second(const uint32_t *bottom) {
          }
      }
      /* Sharp and LCD: the Internal resolution, Auto for this display's own size (internal_scale) */
@@ -911,7 +911,45 @@ index 9372515..b98d644 100644
      second_display_submit(base, w, h, enlarge, hd, k, part, filter == FILTER_LCD);
      reupload_second = 0;
  }
-@@ -1655,6 +2102,10 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
+ 
++#ifdef EGG_PS5
++/* Frame times: a line in the log every PERF_EVERY seconds (EGG_PERF_LOG=<seconds>, 0: none; the console's env.txt).
++ * Wall time of the CPU's work, average / longest in ms: present to present; the game's lines (its own thread); the
++ * pictures uploaded, xBRZ included; the light map; the drawing recorded; and present, which waits for the GPU and the
++ * screen. late: frames shown more than 25 ms after the one before. */
++enum { PERF_FRAME, PERF_UPLOAD, PERF_LIGHTS, PERF_DRAW, PERF_PRESENT, PERF_COUNT };
++#define PERF_EVERY 10
++static uint64_t perf_sum[PERF_COUNT], perf_max[PERF_COUNT];
++
++static void perf_add(int stage, uint64_t ns) { perf_sum[stage] += ns, perf_max[stage] = SDL_max(perf_max[stage], ns); }
++
++static void perf_shown(int nlights) {
++    static uint64_t last, since;
++    static int every = -1, frames, late, lights;
++    if (every < 0) every = getenv("EGG_PERF_LOG") ? SDL_max(atoi(getenv("EGG_PERF_LOG")), 0) : PERF_EVERY;
++    uint64_t now = SDL_GetTicksNS();
++    if (last) perf_add(PERF_FRAME, now - last), frames++, late += now - last > 25000000;
++    else since = now;
++    last = now, lights = SDL_max(lights, nlights);
++    if (!every || !frames || now - since < (uint64_t)every * SDL_NS_PER_SECOND) return;
++    uint64_t line_sum, line_max;
++    int line_frames;
++    video_ps5_line_times(&line_sum, &line_max, &line_frames);
++#define PERF_MS(k) (double)perf_sum[k] / frames / 1e6, (double)perf_max[k] / 1e6
++    rt_log("perf: loc 0x%03x, %.1f fps, %d late | ms avg/max: frame %.2f/%.2f, lines %.2f/%.2f, upload %.2f/%.2f, "
++           "lights %.2f/%.2f (%d), draw %.2f/%.2f, present %.2f/%.2f", (unsigned)lm_location() & 0xFFF,
++           frames * 1e9 / (double)(now - since), late, PERF_MS(PERF_FRAME), (double)line_sum / SDL_max(line_frames, 1) / 1e6,
++           (double)line_max / 1e6, PERF_MS(PERF_UPLOAD), PERF_MS(PERF_LIGHTS), lights, PERF_MS(PERF_DRAW), PERF_MS(PERF_PRESENT));
++#undef PERF_MS
++    memset(perf_sum, 0, sizeof perf_sum), memset(perf_max, 0, sizeof perf_max);
++    since = now, frames = late = lights = 0;
++}
++#endif
++
+ void display_frame(const uint32_t *const screens[3], const uint32_t *party, const uint32_t *still, const uint32_t *ui,
+                    int width, int height, int new_frame, float slide_dx, float slide_dy, const VideoStill *still_at,
+                    const VideoHdFrame *hd) {
+@@ -1655,6 +2136,10 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
      video_set_bottom_shown(bottom_seen);
      video_set_camera_smoothing(asked_guard != 0);
      video_set_ui_edges(ui_tall());
@@ -922,7 +960,19 @@ index 9372515..b98d644 100644
      main_w = width;
      main_h = height;
      ui_on = ui != NULL;
-@@ -1681,10 +2132,27 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
+@@ -1662,6 +2147,11 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
+     still_on = main_guard && still;
+     still_over = still_on && still_at && still_at->over, still_x = still_over ? still_at->x : 0, still_y = still_over ? still_at->y : 0;
+     int bottom_away = second_display_on() || top_away();
++#ifdef EGG_PS5
++    uint64_t perf_t = SDL_GetTicksNS(), perf_now;
++    int perf_lights = 0;
++#define PERF(stage) (perf_now = SDL_GetTicksNS(), perf_add(stage, perf_now - perf_t), perf_t = perf_now)
++#endif
+     if (new_frame || reupload || (reupload_second && bottom_away)) {
+         hd_frame = hd;
+         if (bottom_away) submit_second(screens[1]);
+@@ -1681,10 +2171,29 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
          if (party_on) upload(&primary, 3, party, shown[2]);
          if (still_on) upload(&primary, 4, still_over ? clouds_corrected(still, screens[2], width, height) : still, shown[2]);
          if (ui_on) upload(&primary, 5, ui, shown[2]);
@@ -935,10 +985,11 @@ index 9372515..b98d644 100644
          reupload = 0;
      }
 +#ifdef EGG_PS5
++    PERF(PERF_UPLOAD);
 +    /* Each time the picture is shown, not each game frame: the party's place in it goes with the slide, and lights
 +     * flicker and fade by the clock. */
 +    if (hd2d_mask_valid && hd2d_mask_w == width && hd2d_mask_h == height) {
-+        lm_build_atlas(&(LmFrame){.mask = hd2d_mask_px, .party_mask = hd2d_party_on && party_on ? hd2d_party_px : NULL,
++        perf_lights = lm_build_atlas(&(LmFrame){.mask = hd2d_mask_px, .party_mask = hd2d_party_on && party_on ? hd2d_party_px : NULL,
 +                                  .px = screens[2], .party_px = party, .w = width, .h = height,
 +                                  .party_dx = (int)SDL_lroundf(slide_x), .party_dy = (int)SDL_lroundf(slide_y),
 +                                  .now_ns = SDL_GetTicksNS()}, hd2d_atlas, &hd2d_ambient);
@@ -946,11 +997,28 @@ index 9372515..b98d644 100644
 +    } else {
 +        hd2d_mask_valid = 0;
 +    }
++    PERF(PERF_LIGHTS);
 +#endif
      SDL_Renderer *ren = primary.ren;
      SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
      SDL_RenderClear(ren);
-@@ -1792,6 +2260,24 @@ int display_setting_shown(int id) {
+@@ -1703,7 +2212,15 @@ void display_frame(const uint32_t *const screens[3], const uint32_t *party, cons
+         }
+         capture_path[0] = 0;
+     }
++#ifdef EGG_PS5
++    PERF(PERF_DRAW);
++#endif
+     SDL_RenderPresent(ren);
++#ifdef EGG_PS5
++    PERF(PERF_PRESENT);
++#undef PERF
++    perf_shown(perf_lights);
++#endif
+     if (secondary.win) { /* the bottom screen there while a cutscene plays in the main window too */
+         SDL_SetRenderDrawColor(secondary.ren, 0, 0, 0, 255);
+         SDL_RenderClear(secondary.ren);
+@@ -1792,6 +2309,24 @@ int display_setting_shown(int id) {
      case SET_DISCORD: return 0; /* no Discord app pipe to reach */
      case SET_WINDOW: return 0; /* always full screen (apply_window_mode) */
      case SET_SECOND: return 1; /* the activity's second display (EggActivity), no window of its own */
@@ -975,7 +1043,7 @@ index 9372515..b98d644 100644
  #endif
      case SET_LANGUAGE: return !RT_JAPAN;
      case SET_LANGUAGE_JP: return RT_JAPAN;
-@@ -1819,7 +2305,9 @@ int display_setting_shown(int id) {
+@@ -1819,7 +2354,9 @@ int display_setting_shown(int id) {
      case SET_MINIMAP: return minimap_allowed(&primary);
      case SET_MINIMAP_SIZE:
      case SET_MINIMAP_BG: return SETTING(SET_MINIMAP) && minimap_allowed(&primary);
@@ -985,7 +1053,7 @@ index 9372515..b98d644 100644
      case SET_FONT_BIG: return SETTING(SET_MODS) && gfxfont_has_ttf(0);
      case SET_FONT_SMALL: return SETTING(SET_MODS) && gfxfont_has_ttf(1);
      case SET_RESOLUTION:
-@@ -1886,6 +2374,9 @@ void display_setting_set(int id, int v) {
+@@ -1886,6 +2423,9 @@ void display_setting_set(int id, int v) {
          return;
      }
      settings[id].value = v;
@@ -995,7 +1063,7 @@ index 9372515..b98d644 100644
      switch (id) {
      case SET_WINDOW:
          if (v != WINDOW_WINDOWED) last_full = v;
-@@ -1906,8 +2397,15 @@ void display_setting_set(int id, int v) {
+@@ -1906,8 +2446,15 @@ void display_setting_set(int id, int v) {
      case SET_VSYNC: SDL_SetRenderVSync(primary.ren, v); break;
      case SET_FRAMESKIP: video_set_frameskip(v); break;
      case SET_RESOLUTION: reupload_second = 1; break;
@@ -2389,7 +2457,7 @@ index d9f8ee7..7ce360f 100644
          }
          unsigned ch = next_char(&p);
 diff --git a/runtime/video.c b/runtime/video.c
-index ce36efb..e6bde40 100644
+index ce36efb..6424348 100644
 --- a/runtime/video.c
 +++ b/runtime/video.c
 @@ -11,6 +11,9 @@
@@ -2502,7 +2570,7 @@ index ce36efb..e6bde40 100644
              }
              continue;
          }
-@@ -3637,6 +3665,11 @@ typedef struct MixCtx {
+@@ -3637,6 +3665,12 @@ typedef struct MixCtx {
      VideoHd *hd;
      const uint8_t *a3d;
      uint32_t *dst;
@@ -2510,11 +2578,12 @@ index ce36efb..e6bde40 100644
 +    uint32_t *mask, *mask_src; /* mask_src: while the light tools capture */
 +    int mask_box_bgs;
 +    int mask_on_screen;
++    const HdLine *under_hd; /* under's sources, for the light map alone; NULL: none kept */
 +#endif
      const int *enabled;
      const int *evas;
      const int *evbs;
-@@ -3655,6 +3688,10 @@ typedef struct MixCtx {
+@@ -3655,6 +3689,10 @@ typedef struct MixCtx {
      MixAcc *acc; /* by chunk */
  } MixCtx;
  
@@ -2525,7 +2594,7 @@ index ce36efb..e6bde40 100644
  static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
      (void)worker;
      const MixCtx *c = ctx;
-@@ -3697,6 +3734,11 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3697,6 +3735,12 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
      VideoHd *hd = c->hd;
      const uint8_t *a3d = c->a3d;
      uint32_t *dst = c->dst;
@@ -2533,11 +2602,12 @@ index ce36efb..e6bde40 100644
 +    uint32_t *mask = c->mask, *mask_src = c->mask_src;
 +    int mask_box_bgs = c->mask_box_bgs;
 +    int mask_on_screen = c->mask_on_screen;
++    const HdLine *under_hd = c->under_hd;
 +#endif
      const int *enabled = c->enabled;
      const int *evas = c->evas;
      const int *evbs = c->evbs;
-@@ -3853,18 +3895,19 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3853,18 +3897,19 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
          int first = (bldcnt >> layer[0]) & 1, second = (bldcnt >> (8 + layer[1])) & 1;
          int sprite_shows = layer[0] == 4; /* the sprite on top, or seen through a translucent layer on top */
          int weight = 16;    /* the top layer's share, and the colour added (HD sources) */
@@ -2559,7 +2629,7 @@ index ce36efb..e6bde40 100644
          } else if ((ctl & 0x20) && first) {
              /* Beyond the room a layer blended over the room's has nothing under it but the void: blended over that
               * (black), as the fog drawn as a layer of its own is. At 60 fps Trann Dome's fog (BG0, over BG1-BG3)
-@@ -3873,7 +3916,7 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3873,7 +3918,7 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
              if (effect == 1 && second) {
                  blended = 1;
                  c = blend(col[0], col[1], eva, evb), sprite_shows |= layer[1] == 4;
@@ -2568,7 +2638,7 @@ index ce36efb..e6bde40 100644
              } else if (effect == 2) {
                  c = brighten(c, evy, 1);
                  weight = 16 - evy, added = blend(0x7FFF, 0, evy, 0);
-@@ -3914,12 +3957,48 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3914,12 +3959,50 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
          int to_still = !pass && e->still_bgs && !cut && still_layer(e, layer[0]) &&
                         (!blended || still_layer(e, layer[1]));
          if (to_still) still_frame[FROW(e, y) + x] = dst[x], dst[x] = 0;
@@ -2593,6 +2663,8 @@ index ce36efb..e6bde40 100644
 +                if (src_on) {
 +                    const HdLine *top = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
 +                    const HdLine *low = !blended || weight2 < 4 ? NULL : layer[1] == 4 ? &o->hd : layer[1] < 4 && src[layer[1]] == bgline[layer[1]] ? &bghd[layer[1]] : NULL; /* not through a sprite all but opaque */
++                    if (under_hd && layer[0] < 2 && src[layer[0]] == under[layer[0]]) top = &under_hd[layer[0]]; /* the room under a text box */
++                    if (under_hd && blended && weight2 >= 4 && layer[1] < 2 && src[layer[1]] == under[layer[1]]) low = &under_hd[layer[1]];
 +                    light = top ? (uint32_t)lm_light_at(top->src[x]) : 0;
 +                    if (!light && low) light = (uint32_t)lm_light_at(low->src[x]); /* a lamp in the fog */
 +                    if (light) mr = 0; /* the light map says how it glows */
@@ -2618,7 +2690,7 @@ index ce36efb..e6bde40 100644
              uint16_t below = found > 1 ? col[1] : backdrop;
              /* What shows there without the top layer: the second blended with the third as the screen blends
               * them (a translucent cloud over the world map, under a place name: its letters' clear texels showed
-@@ -3931,13 +4010,23 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
+@@ -3931,13 +4014,23 @@ static void mix_strip(void *ctx, int worker, int chunk, int x0, int x1) {
               * on a panel sprite). */
              if (layer[0] == 4 && (o->under[x] & OPAQUE) && (layer[1] > 3 || o->under_prio[x] <= pr[layer[1]]))
                  below = o->under[x] & 0x7FFF;
@@ -2646,7 +2718,7 @@ index ce36efb..e6bde40 100644
              }
          }
      }
-@@ -3978,6 +4067,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -3978,6 +4071,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
      if (on_screen) for (int i = 0; i < 2; i++) if (e->ref_reload[i]) reload_ref(e, i);
      VideoHd *hd_row = hd_on ? &hd_frame[e->id][FROW(e, y)] : NULL;
      if (hd_row) memset(hd_row, 0, (size_t)width * sizeof *hd_row);
@@ -2661,7 +2733,7 @@ index ce36efb..e6bde40 100644
  
      int disp_mode = (dispcnt >> 16) & (e->id ? 1 : 3);
      if (disp_mode == 0 || (dispcnt & 0x80)) {
-@@ -4008,7 +4105,7 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4008,7 +4109,7 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          ObjLine *ol_ui = &ol_by[e->id][2];                          /* with the sprites in screen coordinates (zoom out) */
          for (int bg = 0; bg < 4; bg++) {
              memset(bgline[bg], 0, (size_t)width * sizeof *bgline[bg]);
@@ -2670,7 +2742,7 @@ index ce36efb..e6bde40 100644
          }
          objline_clear(ol, width);
          uint32_t mode = dispcnt & 7;
-@@ -4071,14 +4168,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4071,14 +4172,14 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
              if (affine) PROF(PROF_BG, bg_affine(e, bg, dispcnt, 0, bgline[bg]));
              else {
                  bg_batches[e->id].on = 1;
@@ -2687,7 +2759,37 @@ index ce36efb..e6bde40 100644
          for (int bg = 0; bg < 4; bg++) if (enabled[bg] && m) fill_bg(e, bg, y, row[bg], dispcnt, bgline[bg]);
          /* Camera smoothing: the text box stays still while the field slides. On its lines (BG0/BG1 switched to
           * one-screen maps, margin_bg) the box's pixels go to the party layer, and the slid picture shows the room
-@@ -4104,7 +4201,7 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4086,17 +4187,27 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+         static uint16_t under_by[2][2][VIDEO_LINE_MAX];
+         uint16_t (*under)[VIDEO_LINE_MAX] = under_by[e->id];
+         int box = 0;
++#ifdef EGG_PS5
++        /* Zoomed out, the box is in a layer of its own and the picture shows the room there: with its tiles, or its
++         * torches went dark while a box was open. */
++        static HdLine under_hd_by[2][2];
++        HdLine *under_hd = src_on && want_mask && e->rows ? under_hd_by[e->id] : NULL;
++#define UNDER_HD(bg) (under_hd ? &under_hd[bg] : NULL)
++#else
++#define UNDER_HD(bg) NULL
++#endif
+         if (on_screen && y < e->box_top && ((enabled[0] && box_bg(e, 0)) || (enabled[1] && box_bg(e, 1)))) e->box_top = y;
+         if (on_screen && e->margin && !e->sel_shift && y == top_box_now && ((enabled[0] && box_bg(e, 0)) || (enabled[1] && box_bg(e, 1)))) top_box_now = y + 1;
+         for (int bg = 0; bg < 2; bg++) {
+             if (!(e->sliding || e->rows) || !enabled[bg] || !margin_bg(e, bg)) continue;
+             const uint16_t *f = e->frame_bg[bg], *scroll = room_scroll(e, bg, y);
+             memset(under[bg], 0, (size_t)width * sizeof *under[bg]);
++            if (UNDER_HD(bg)) memset(UNDER_HD(bg), 0, sizeof(HdLine));
+             int uy = (e->frame_solid >> bg & 1) && !on_screen ? y & 7 : y; /* a one-tile overlay: as bg_text has it */
+             /* A picture scaled to the view (bg_zoomed) scaled there too: drawn as the DS has it, the eclipse's moon (BG0)
+              * hung below the text box after Crono's return (#131). */
+-            if (frame_shown(e, bg) && (e->zoom_bgs >> bg & 1)) bg_zoomed(e, bg, y, dispcnt, f[0], scroll[0], scroll[1], under[bg], NULL);
+-            else if (frame_shown(e, bg)) bg_text_cols(e, bg, uy, dispcnt, f[0], scroll[0], scroll[1], 0, SCREEN_W, under[bg], NULL);
++            if (frame_shown(e, bg) && (e->zoom_bgs >> bg & 1)) bg_zoomed(e, bg, y, dispcnt, f[0], scroll[0], scroll[1], under[bg], UNDER_HD(bg));
++            else if (frame_shown(e, bg)) bg_text_cols(e, bg, uy, dispcnt, f[0], scroll[0], scroll[1], 0, SCREEN_W, under[bg], UNDER_HD(bg));
+             box |= 1 << bg;
+         }
+         /* The room's edges, beside the room on the screen's columns too where the box's BGs show the room (under). */
+@@ -4104,11 +4215,17 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
           * over the Zeal palace's Mammon Machine room, BG0) as on the room's lines: not hidden beside the room. */
          int margin_bgs = (margin_bg(e, 0) ? 1 : 0) | (margin_bg(e, 1) ? 2 : 0);
          if (m) steam_line(e, y, dispcnt, bgline, bghd, enabled, e->repeat_bgs | e->drift_bgs | own_bgs | e->solid_bgs | e->radial_bgs | e->radial_kept | e->overlay_bgs | e->zoom_bgs | pictures_behind(e) | (margin_bgs & e->frame_solid), under, box);
@@ -2696,7 +2798,17 @@ index ce36efb..e6bde40 100644
          for (int bg = 0; bg < 2; bg++) { /* the margins: the layer's own line there, the frame's layer with the room's edges on it */
              if (!(box >> bg & 1)) continue;
              memcpy(under[bg], bgline[bg], (size_t)m * sizeof *under[bg]);
-@@ -4274,7 +4371,15 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+             memcpy(under[bg] + m + SCREEN_W, bgline[bg] + m + SCREEN_W, (size_t)m * sizeof *under[bg]);
++#ifdef EGG_PS5
++            if (!under_hd) continue;
++            for (int x = m; x < m + SCREEN_W; x++) if (steam_edge[x]) under_hd[bg].src[x] = 0; /* not the room's any more */
++            memcpy(under_hd[bg].src, bghd[bg].src, (size_t)m * sizeof *bghd[bg].src);
++            memcpy(under_hd[bg].src + m + SCREEN_W, bghd[bg].src + m + SCREEN_W, (size_t)m * sizeof *bghd[bg].src);
++#endif
+         }
+         if (box && !e->party && !e->rows) { /* the party layer starts here: the lines above have nothing on it */
+             memset(party_frame, 0, (size_t)y * VIDEO_LINE_MAX * sizeof *party_frame);
+@@ -4274,7 +4391,15 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          int line_side = (!pass && box) || !on_screen;
          int still_box = pass == 2 || !e->rows ? box : 0; /* the box's BGs whose pixels are still (see still below) */
          MixAcc acc[STRIPS_CHUNKS_MAX] = {{0}};
@@ -2707,13 +2819,13 @@ index ce36efb..e6bde40 100644
 +#endif
 +        MixCtx mc = {.edge = m ? steam_edge : NULL, .e = e, .m = m, .y = y, .pass = pass, .line_side = line_side, .still_box = still_box, .box = box, .ui_own = ui_own, .win0 = win0, .win1 = win1, .winobj = winobj, .ring_row = ring_row, .ring_n = ring_n, .ray_row = ray_row, .vy = vy, .in_w0y = in_w0y, .in_w1y = in_w1y, .objs = objs, .is3d = is3d, .evy = evy, .margin_kept = margin_kept, .wy = wy, .own_bgs = own_bgs, .w0v = w0v, .w1v = w1v, .winin = winin, .winout = winout, .w0h = w0h, .w1h = w1h, .ui_h = ui_h, .backdrop = backdrop, .o = o, .ext0 = ext0, .ext1 = ext1, .hd = hd, .a3d = a3d, .dst = dst,
 +#ifdef EGG_PS5
-+                     .mask = pass_mask, .mask_src = pass_mask && lm_capturing() ? (pass ? &lm_src_party[FROW(e, y)] : &lm_src_eng[e->id][FROW(e, y)]) : NULL, .mask_box_bgs = mask_box_bgs, .mask_on_screen = on_screen,
++                     .mask = pass_mask, .mask_src = pass_mask && lm_capturing() ? (pass ? &lm_src_party[FROW(e, y)] : &lm_src_eng[e->id][FROW(e, y)]) : NULL, .mask_box_bgs = mask_box_bgs, .mask_on_screen = on_screen, .under_hd = under_hd,
 +#endif
 +                     .enabled = enabled, .evas = evas, .evbs = evbs, .effects = effects, .prio = prio, .bld = bld, .order = order, .order_prio = order_prio, .orders = orders, .ring_sp = ring_sp, .ray_sp = ray_sp, .src = src, .bgline = bgline, .under = under, .bghd = bghd, .acc = acc};
          int mx0 = e->draw_x0 + m, mx1 = e->draw_x1 + m;
          /* The party layer is transparent but where a party sprite shows (with no text box's still pixels on it): the
           * columns from the line's first party pixel to its last are mixed, the rest cleared. Mixed whole, the glide
-@@ -4304,6 +4409,11 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
+@@ -4304,6 +4429,11 @@ static void render_engine_line(Engine *e, int y, uint32_t *out) {
          if (hd_row) memset(hd_row, 0, (size_t)width * sizeof *hd_row);
          if (hd_on && e->party) memset(&hd_party[FROW(e, y)], 0, (size_t)width * sizeof *hd_party);
          if (hd_on && still_used(e)) memset(&hd_still[FROW(e, y)], 0, (size_t)width * sizeof *hd_still);
@@ -2725,7 +2837,7 @@ index ce36efb..e6bde40 100644
      }
  
  advance:
-@@ -4325,6 +4435,7 @@ advance:
+@@ -4325,6 +4455,7 @@ advance:
                  VideoHd *r = &hd[x];
                  if (!r->tile) continue;
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2733,7 +2845,7 @@ index ce36efb..e6bde40 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4338,6 +4449,7 @@ advance:
+@@ -4338,6 +4469,7 @@ advance:
              VideoHd *r = &hd_ui[y * VIDEO_LINE_MAX + x];
              if (hd_on && r->tile) {
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2741,7 +2853,7 @@ index ce36efb..e6bde40 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4422,7 +4534,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4422,7 +4554,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
          HdLine *bghd = bghd_by[e->id];
          ObjLine *ol = &ol_by[e->id][0], *ol_all = &ol_by[e->id][1], *ol_ui = &ol_by[e->id][2];
          memset(bgline, 0, sizeof bgline_by[0]);
@@ -2750,7 +2862,7 @@ index ce36efb..e6bde40 100644
          memset(ol, 0, sizeof *ol);
          uint32_t mode = dispcnt & 7;
          int enabled[4] = {0};
-@@ -4481,7 +4593,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4481,7 +4613,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
                  continue;
              }
              if (affine) bg_affine(e, bg, dispcnt, 0, bgline[bg]);
@@ -2759,7 +2871,7 @@ index ce36efb..e6bde40 100644
          }
          for (int bg = 0; bg < 4; bg++) if (enabled[bg] && m) fill_bg(e, bg, y, row[bg], dispcnt, bgline[bg]);
          /* Camera smoothing: the text box stays still while the field slides. On its lines (BG0/BG1 switched to
-@@ -4508,7 +4620,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4508,7 +4640,7 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
           * over the Zeal palace's Mammon Machine room, BG0) as on the room's lines: not hidden beside the room. */
          int margin_bgs = (margin_bg(e, 0) ? 1 : 0) | (margin_bg(e, 1) ? 2 : 0);
          if (m) steam_line_ref(e, y, dispcnt, bgline, bghd, enabled, e->repeat_bgs | e->drift_bgs | own_bgs | e->solid_bgs | e->radial_bgs | e->radial_kept | e->overlay_bgs | e->zoom_bgs | pictures_behind(e) | (margin_bgs & e->frame_solid), under, box);
@@ -2768,7 +2880,7 @@ index ce36efb..e6bde40 100644
          for (int bg = 0; bg < 2; bg++) { /* the margins: the layer's own line there, the frame's layer with the room's edges on it */
              if (!(box >> bg & 1)) continue;
              memcpy(under[bg], bgline[bg], (size_t)m * sizeof *under[bg]);
-@@ -4792,24 +4904,25 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4792,24 +4924,25 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
              }
              int first = (bldcnt >> layer[0]) & 1, second = (bldcnt >> (8 + layer[1])) & 1;
              int sprite_shows = layer[0] == 4; /* the sprite on top, or seen through a translucent layer on top */
@@ -2798,7 +2910,7 @@ index ce36efb..e6bde40 100644
                  } else if (effect == 2) {
                      c = brighten(c, evy, 1);
                      weight = 16 - evy, added = blend(0x7FFF, 0, evy, 0);
-@@ -4855,7 +4968,9 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4855,7 +4988,9 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
                                                (uint32_t)((bldcnt & 1) && effect == 1 ? eva * 255 / 16 : 255) << 24;
              if (hd) {
                  const HdLine *h = layer[0] == 4 ? &o->hd : layer[0] < 4 && src[layer[0]] == bgline[layer[0]] ? &bghd[layer[0]] : NULL;
@@ -2809,7 +2921,7 @@ index ce36efb..e6bde40 100644
                  uint16_t below = found > 1 ? col[1] : backdrop;
                  /* What shows there without the top layer: the second blended with the third as the screen blends
                   * them (a translucent cloud over the world map, under a place name: its letters' clear texels showed
-@@ -4867,13 +4982,23 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
+@@ -4867,13 +5002,23 @@ static void render_engine_line_ref(Engine *e, int y, uint32_t *out) {
                   * on a panel sprite). */
                  if (layer[0] == 4 && (o->under[x] & OPAQUE) && (layer[1] > 3 || o->under_prio[x] <= pr[layer[1]]))
                      below = o->under[x] & 0x7FFF;
@@ -2837,7 +2949,7 @@ index ce36efb..e6bde40 100644
                  }
              }
          }
-@@ -4907,6 +5032,7 @@ advance:
+@@ -4907,6 +5052,7 @@ advance:
                  VideoHd *r = &hd[x];
                  if (!r->tile) continue;
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2845,7 +2957,7 @@ index ce36efb..e6bde40 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -4920,6 +5046,7 @@ advance:
+@@ -4920,6 +5066,7 @@ advance:
              VideoHd *r = &hd_ui[y * VIDEO_LINE_MAX + x];
              if (hd_on && r->tile) {
                  r->weight = (uint8_t)(r->weight * (16 - f) >> 4);
@@ -2853,7 +2965,7 @@ index ce36efb..e6bde40 100644
                  r->added = (uint16_t)(blend(r->added, mmode == 1 ? 0x7FFF : 0, 16 - f, f));
                  r->below = brighten(r->below, f, mmode == 1);
              }
-@@ -5064,7 +5191,7 @@ static void snap_restore(const RenderSnap *s, Engine *e, int y) {
+@@ -5064,7 +5211,7 @@ static void snap_restore(const RenderSnap *s, Engine *e, int y) {
  }
  
  static int hd_differs(const VideoHd *a, const VideoHd *b) {
@@ -2862,7 +2974,13 @@ index ce36efb..e6bde40 100644
  }
  
  /* 1 when what the line wrote differs from ref (taken after the reference drew it); what: the first difference. */
-@@ -5255,6 +5382,9 @@ void video_render_line(int line) {
+@@ -5250,11 +5397,14 @@ static void side_line(void *ctx) {
+     draw_engine_rows(&engines[1], *(const int *)ctx);
+ }
+ 
+-void video_render_line(int line) {
++static void render_line_now(int line) {
+     if (line == 0) gx_frame_start(), skip_frame = frame_skipped();
      if (skip_frame) return;
      if (line == 0) sampler_start();
      if (line == 0) hd_on = gfxmod_hd_scale() > 0;
@@ -2872,7 +2990,45 @@ index ce36efb..e6bde40 100644
      if (line && engines_apart && own_rows(&engines[0], line) && own_rows(&engines[1], line) && strips_side(side_line, &line)) {
          draw_engine_rows(&engines[0], line);
          strips_side_wait();
-@@ -5392,6 +5522,23 @@ void video_end_frame(void) {
+@@ -5268,6 +5418,27 @@ void video_render_line(int line) {
+     if (line == 0) engines_apart = frame_apart();
+ }
+ 
++#ifdef EGG_PS5
++/* The time the game thread takes to draw each frame's lines (its waits for the workers included), for display.c's log. */
++static uint64_t lines_ns, lines_sum, lines_max; /* this frame's (game thread); the frames' since last asked (present_lock) */
++static int lines_frames;
++void video_render_line(int line) {
++    uint64_t t = SDL_GetTicksNS();
++    if (line == 0) lines_ns = 0;
++    render_line_now(line);
++    lines_ns += SDL_GetTicksNS() - t;
++}
++
++void video_ps5_line_times(uint64_t *sum, uint64_t *max, int *frames) {
++    SDL_LockMutex(present_lock);
++    *sum = lines_sum, *max = lines_max, *frames = lines_frames;
++    lines_sum = lines_max = 0, lines_frames = 0;
++    SDL_UnlockMutex(present_lock);
++}
++#else
++void video_render_line(int line) { render_line_now(line); }
++#endif
++
+ void video_set_fill_sides(int on) { SDL_SetAtomicInt(&fill_sides, on); }
+ void video_set_steam_edges(int on) { SDL_SetAtomicInt(&steam_edges, on); }
+ 
+@@ -5358,6 +5529,9 @@ void video_end_frame(void) {
+     int m = et->margin, mb = eb->margin, w = SCREEN_W + 2 * m;
+     int rows = et->rows, h = SCREEN_H + 2 * rows; /* the top screen's picture, with the zoom out's rows */
+     SDL_LockMutex(present_lock);
++#ifdef EGG_PS5
++    lines_sum += lines_ns, lines_max = SDL_max(lines_max, lines_ns), lines_frames++;
++#endif
+     for (int y = 0; y < SCREEN_H; y++) {
+         memcpy(&present[0][y * SCREEN_W], &ft[(y + rows) * VIDEO_LINE_MAX + m], SCREEN_W * 4);
+         memcpy(&present[1][y * SCREEN_W], &fb[y * VIDEO_LINE_MAX + mb], SCREEN_W * 4);
+@@ -5392,6 +5566,23 @@ void video_end_frame(void) {
      } else {
          ui_to_edges(w, rows, SDL_max(rows - (SDL_GetAtomicInt(&party_wanted) ? VIDEO_SLIDE_ROWS : 0), 0));
      }
@@ -2896,7 +3052,7 @@ index ce36efb..e6bde40 100644
      present_hd_on = hd_on;
      if (hd_on) {
          const VideoHd *ht = hd_frame[a_top ? 0 : 1], *hb = hd_frame[a_top ? 1 : 0];
-@@ -5432,8 +5579,8 @@ void video_end_frame(void) {
+@@ -5432,8 +5623,8 @@ void video_end_frame(void) {
              }
          }
          memcpy(present_palette, rt_palette, sizeof present_palette);
@@ -2906,7 +3062,7 @@ index ce36efb..e6bde40 100644
      present_bottom_top_on = eb->track_top;
      if (eb->track_top) {
          for (int i = 0; i < 256; i++) bottom_top.palette[i] = pal16(eb->pal + (uint32_t)i * 2) & 0x7FFF;
-@@ -5478,6 +5625,24 @@ int video_copy_frame(uint32_t *top, uint32_t *bottom, uint32_t *main, int *main_
+@@ -5478,6 +5669,24 @@ int video_copy_frame(uint32_t *top, uint32_t *bottom, uint32_t *main, int *main_
      return w;
  }
  
@@ -2932,7 +3088,7 @@ index ce36efb..e6bde40 100644
      SDL_LockMutex(present_lock);
      for (Uint64 t; present_serial == serial && (t = SDL_GetTicksNS()) < until_ns;) {
 diff --git a/runtime/video.h b/runtime/video.h
-index 9291382..3866760 100644
+index 9291382..06a8ef6 100644
 --- a/runtime/video.h
 +++ b/runtime/video.h
 @@ -23,9 +23,12 @@
@@ -2949,7 +3105,7 @@ index 9291382..3866760 100644
      uint16_t below;    /* BGR555 under it: shown where the HD art is transparent */
  } VideoHd;
  /* The shown screens' sources (as video_copy_frame's buffers) and the palette RAM of the frame. */
-@@ -108,3 +111,11 @@ uint64_t video_frame_serial(int *camera_dx, int *camera_dy, int *cut, uint64_t *
+@@ -108,3 +111,13 @@ uint64_t video_frame_serial(int *camera_dx, int *camera_dy, int *cut, uint64_t *
  /* Sleeps until a frame newer than serial is published, or until the host time until_ns (SDL_GetTicksNS; up to a
   * millisecond after it). From the display thread. */
  void video_wait_frame(uint64_t serial, uint64_t until_ns);
@@ -2960,6 +3116,8 @@ index 9291382..3866760 100644
 + * A=255 - the light map's light) and the party layer's own (0 where the party is not), which is not slid with it.
 + * Returns 1 if valid (play scene), 0 otherwise. Host thread. */
 +int video_ps5_copy_hd2d_mask(uint32_t *dst, uint32_t *party, int *party_on, int *w, int *h);
++/* The time spent drawing the game's lines, summed over the frames since the last call, and the longest. Host thread. */
++void video_ps5_line_times(uint64_t *sum, uint64_t *max, int *frames);
 +#endif
 diff --git a/tools/battle_ui_test.c b/tools/battle_ui_test.c
 index cb92e55..ff0e6fd 100644

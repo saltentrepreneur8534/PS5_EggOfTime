@@ -9,7 +9,8 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include "platform.h"
+/* The game's logger (runtime/main.c): klog and eggoftime.log. */
+void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
 /* ---- lights.txt ---- */
 
@@ -221,10 +222,10 @@ static void load_file(LmTable *t, const char *path) {
     while (fgets(line, sizeof line, f)) {
         n++;
         if (parse_line(t, line)) continue;
-        if (bad++ < 8) say("lights: %s:%d not understood, left out", path, n);
+        if (bad++ < 8) rt_log("lights: %s:%d not understood, left out", path, n);
     }
     fclose(f);
-    say("lights: %s: %d tiles, %d tags, %d kinds%s", path, t->ntiles, t->ntags, t->ncls, bad ? " (some lines left out)" : "");
+    rt_log("lights: %s: %d tiles, %d tags, %d kinds%s", path, t->ntiles, t->ntags, t->ncls, bad ? " (some lines left out)" : "");
 }
 
 static LmTable *load_tables(const char *install_dir, const char *user) {
@@ -269,6 +270,7 @@ void lm_poll(const char *install_dir, const char *data_dir, int tools) {
 }
 
 void lm_set_location(int loc) { atomic_store(&location, loc); }
+int lm_location(void) { return atomic_load(&location); }
 
 /* ---- the renderer's tiles ---- */
 
@@ -374,7 +376,7 @@ int lm_frame_start(void) {
         shot_px = malloc((size_t)CAP_SHOTS * LM_W * LM_H * 2);
         shot_src = malloc((size_t)CAP_SHOTS * LM_W * LM_H * 4);
         if (!cap_tiles || !cap_slots || !shot_px || !shot_src) {
-            say("lights: no memory for captures");
+            rt_log("lights: no memory for captures");
             free(cap_tiles), free(cap_slots), free(shot_px), free(shot_src);
             cap_tiles = NULL, cap_slots = NULL, shot_px = NULL, shot_src = NULL;
             want = 0, cap_files = CAP_FILES;
@@ -410,7 +412,7 @@ static void write_capture(void) {
     do snprintf(path, sizeof path, "%s/loc%03x_%03d.elc", capture_dir, (unsigned)shot_loc & 0xFFFu, number++);
     while (!stat(path, &st));
     FILE *f = fopen(path, "wb");
-    if (!f) { say("lights: cannot write %s", path); cap_files = CAP_FILES; return; }
+    if (!f) { rt_log("lights: cannot write %s", path); cap_files = CAP_FILES; return; }
     fwrite("EGGLCAP1", 8, 1, f);
     put32(f, (uint32_t)shot_loc), put32(f, (uint32_t)shot_w), put32(f, (uint32_t)shot_h), put32(f, CAP_SHOTS);
     put32(f, (uint32_t)cap_count);
@@ -430,7 +432,7 @@ static void write_capture(void) {
     }
     int ok = !ferror(f);
     if (fclose(f)) ok = 0;
-    say("lights: capture %s%s", path, ok ? "" : " failed");
+    rt_log("lights: capture %s%s", path, ok ? "" : " failed");
     cap_files = ok ? cap_files + 1 : CAP_FILES;
 }
 
