@@ -40,6 +40,8 @@ light omenorb like=neon color=auto glow=1 pool=1.1 radius=48 flicker=0 dim=0.05 
 light omenpipe like=neon color=ff8a20 glow=0.2 pool=0.2 radius=64 flicker=0 dim=0 haze=0 solid=1
 light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
 light cavetorch like=flame color=d8ff50 pool=1.7 radius=90
+light lava like=neon color=ff5a1c glow=0.04 pool=0.45 radius=48 flicker=0 dim=0 haze=0 solid=1
+light lavaflame like=flame color=ff7a28 glow=0.6 pool=1.2 radius=56 dim=0 haze=0.15 solid=1
 light unlit like=neon glow=0 pool=0 radius=4 flicker=0 dim=0 haze=0
 light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
 light feasttorch like=flame pool=1.6 radius=96 dim=0.1
@@ -878,6 +880,56 @@ tile f3e2353b94bb1ca8 4 00000000000f0707 cavetorch loc=242
 # Bare rock in the colours of Winding Passage, a flame in the Reptite Lair
 tile a8e1f2ac35f6fb29 4 3f3f3f3f3f3f0000 unlit loc=242
 tile efdff1d89cd2fb10 4 e0f0e0e0e0e00000 unlit loc=242
+
+# Lava (Volcano)
+tile 0216a1c7ccad7e8a 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 0e7b106fb1de42b7 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 1cc718fd43d03c29 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 2215d80fa5ffc187 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 293f0361dc8a65e8 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 3349a2bfefc5e034 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 35f9e5a503e5a261 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 41edb499b9bd6403 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 4f805408b8bf7ab5 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 6497f62bd3ee4b64 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 87568ed1b9d2a7db 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile 999300329ab9b6e3 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile ad778ebee0e690bf 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile b4d2c1af295e3e03 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile b6e32297b1907b0d 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile c0934fb013798d43 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile c5971719db259f4e 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile ceb5b899c82c21c5 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile d8d6413119b5b698 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile dc22016420398354 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile f0b99b47bbc38400 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+tile f7e3955bb308df26 4 ffffffffffffffff lava loc=260,261,262,263,266,267,28f
+
+# Fires (Volcano)
+tile 0b20c82cfed20dcb 4 f8f8f8fceceef4f2 lavaflame loc=266,28f
+tile 103ac7de35ae587b 4 3830202000020080 lavaflame loc=266,28f
+tile 1445ec8837e35004 4 0f060505070c0801 lavaflame loc=266,28f
+tile 1c49d7f001c960b9 4 030f1f1f3f1f3f7f lavaflame loc=266,28f
+tile 2f01bfdb296ae9cb 4 fefefefeecccc4c6 lavaflame loc=266,28f
+tile 42b006a078b73ba1 4 ecf8f8f87c3e1c18 lavaflame loc=266,28f
+tile 47d793024c2fabaa 4 4f1f3f1f1f3d3e1e lavaflame loc=266,28f
+tile 482844c03f6356e2 4 e2e2e2c2c4828000 lavaflame loc=266,28f
+tile 4f7ef0933f7b2c75 4 000240c080808000 lavaflame loc=266,28f
+tile 51931af8cd2db89b 4 72e4c4e06060c080 lavaflame loc=266,28f
+tile 58eb25fd5418b13c 4 8080c08000000000 lavaflame loc=266,28f
+tile 5aa28a57216c8831 4 7f7f6f6347c78f8f lavaflame loc=266,28f
+tile 75390189e64b0a87 4 c0e0f8fcfcfefcfc lavaflame loc=266,28f
+tile 7ad49fb84d02010a 4 87476361313120c0 lavaflame loc=266,28f
+tile 8bfb7fe7425abb44 4 0020406020200100 lavaflame loc=266,28f
+tile 914ce09a016d9a72 4 01010f1f3f3f7f7f lavaflame loc=266,28f
+tile 96d4941260166f14 4 c060202001000000 lavaflame loc=266,28f
+tile a340a5cba1486351 4 0101010000000000 lavaflame loc=266,28f
+tile ab046691321ed141 4 c0f0fcfcfefcfcfc lavaflame loc=266,28f
+tile bbd0f75b902cf111 4 01070f3f3f7f7f7f lavaflame loc=266,28f
+tile d2d7e05ad66a8721 4 fede9e2c5c3878fc lavaflame loc=266,28f
+tile db9eea38137c50ee 4 3f3f1f1f3f776644 lavaflame loc=266,28f
+tile f0d41ec0f5783497 4 80e0f0f8fcfcfcfe lavaflame loc=266,28f
+tile f540ddec8d1fbdda 4 44440c08080c0400 lavaflame loc=266,28f
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=28c

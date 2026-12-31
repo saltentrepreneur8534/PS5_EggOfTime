@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 799 tags shipped, ninety-nine areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
-the whole of Antiquity, the Black Omen, the whole Lost Sanctum (Prehistory and Middle Ages sides) and the Dimensional Vortex' Batch 1. **Next: the Dimensional Vortex, Batch 2** (listed under "What comes next").
+**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 845 tags shipped, a hundred and two areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
+the whole of Antiquity, the Black Omen, the whole Lost Sanctum (Prehistory and Middle Ages sides) and the Dimensional Vortex' Batches 1 and 2. **Next: the Dimensional Vortex, Batch 3** (listed under "What comes next").
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
 (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
@@ -212,6 +212,12 @@ the whole of Antiquity, the Black Omen, the whole Lost Sanctum (Prehistory and M
   circuit floors (like the Black Omen's; the user's decision) and wall panels, flowers in vases, stoves and food in the village, the Keep's blue patterned pillars (still), pale floor markings, armour statues,
   enemies, save points. Fog drifts over the Planar Interstice, Hallowed Falls and the Nameless Cave, so `anim.py` is no use there and two pictures never match. Not checked: the fights, other points of the
   story, every screen of the big rooms, and **the rest of the Planar Interstice: its view was the same from every position tried**, so anything beyond it, such as past the door at the top, is unseen.
+- **Dimensional Vortex, Batch 2 (Volcano, Temporal Research Lab, Twilight Grotto), 46 more tags:** the Volcano's lava (`lava`, 22 tags, by `LOCS` in 0x260-0x263, 0x266, 0x267 and 0x28F) and its moving fires
+  (`lavaflame`, 24 tags, 0x266 and 0x28F only). The fires roam near Crono and are probably enemies; they are lit all the same, as they are plain flames (the user's decision). The rock's glowing crust has the lava's colours, so `ONLY`
+  in `tag.py` holds `lava` to the lava's own full tiles. `lava` is weak on purpose, see "A big light is a box" below. 0x264 and 0x265 have no lights. The Lab is built from the Factory's and Geno Dome's tiles, so its green pads,
+  floor LEDs and door panels were lit already (`liftpad`, `led`, `laser`). One lamp there is not lit: the teal bar on the wall of 0x26F, 5 still texels, is Geno Dome's `gatelamp` tile, and `LOCS` does not name 0x26F. The Grotto's three rooms are one map in three colours; its green patches are dull, rippling pools under mist, so they have no tags, and `anim.py` is no use there. At most 0.36% of the dark
+  texels became visibly brighter in the final pictures. Left untagged on purpose: the bright exit in 0x260 (still), the glowing rock, the Lab's red floor strips, dull red grating dots, the monitor in 0x26E and item sparkles, chests, enemies. For the
+  effects pass: the electric arc in 0x26F. Not checked: the fights (0x26B and 0x26E open with a text box), other points of the story, and every screen of the big rooms.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -238,6 +244,19 @@ light goes dark in every room it names, not only in those past the eighth. Ozzie
 - Measured on the Omen's pipes in 0x135, dark texels more than 8 brighter: 6.3% with `glow=0.7 pool=0.2 radius=20`, 12.3% with `glow=0.3 pool=0 radius=12`, 0.6% with `glow=0.3 pool=0.15 radius=56`,
   0.16% with `glow=0.2 pool=0.2 radius=64`, which ships.
 - `thruster` has `pool=0` on purpose: the engines stand before a bright sky, not black, and any cast light stained the clouds.
+
+### A big light is a box
+
+`grow()` in `ps5_lightmap.c` joins all touching texels of a kind into one light, and `light_pool()` lights from the **box around it**, not from its shape. A lava lake with bays and islands is one box as big as the lake,
+and it changes as the camera scrolls.
+
+- Everything inside the box gets the full `pool`, rock and islands too. Keep `pool` low (`lava`: 0.45, `glow` 0.04, `haze` 0): the lava brightens a little, the rock beside it barely, and no edge of the box shows.
+- More `glow` also washes out the ripples, as the lava is nearly full bright by itself.
+
+### Two traps in the tagging scripts
+
+- **Names in `lights_def.py` are shared:** a new predicate with an old one's name changes the old kind's tags. `blaze` did so to `idolflame`. After tagging, `diff OLD.txt ps5/lights.txt | grep '^<'` must show only lines you meant to change.
+- **Crono in the box:** a fire's colours are also those of Crono's face and hands. Take the box where nobody stands (`lavaflame` comes from 0x28F alone) and let `LOCS` name the other rooms.
 
 ### Checked, and not checked
 
@@ -421,15 +440,18 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Curious Village, Dimensional Vortex | 0x257-0x258 | **Complete** |
 | Nameless Cave, Dimensional Vortex | 0x259, 0x297-0x298 | **Complete** (without lights; checked at several positions, not every screen) |
 | Frozen Cliffs, Dimensional Vortex | 0x25A-0x25F | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Volcano, Dimensional Vortex | 0x260-0x267, 0x28F | **Complete** (0x264 and 0x265 have no lights; checked at several positions, not every screen; the fights not seen) |
+| Temporal Research Lab, Dimensional Vortex | 0x268-0x26F | **Complete** (the electric arc in 0x26F is for the effects pass; checked at several positions, not every screen; the fights not seen) |
+| Twilight Grotto, Dimensional Vortex | 0x270, 0x299-0x29A | **Complete** (without lights; checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - The places new in the DS version (0x214-0x29C). The Lost Sanctum is done, both sides. **The Dimensional Vortex, 65 rooms in three batches, is under way: Batch 1 is done, Batch 2 is next** (save points in brackets):
+   - The places new in the DS version (0x214-0x29C). The Lost Sanctum is done, both sides. **The Dimensional Vortex, 65 rooms in three batches, is under way: Batches 1 and 2 are done, Batch 3 is next** (save points in brackets):
      - **Batch 1, areas of its own, 17 rooms (done):** Planar Interstice 0x253, 0x295-0x296; Strath 0x254; Hallowed Falls 0x255; Ancient Keep 0x256; Curious Village 0x257-0x258;
        Nameless Cave 0x259, 0x297-0x298 (`259 29 20`, `297 29 20`, `298 29 20`); Frozen Cliffs 0x25A-0x25F.
-     - **Batch 2, areas of its own, 20 rooms (next):** Volcano 0x260-0x267, 0x28F; Temporal Research Lab 0x268-0x26F; Twilight Grotto 0x270, 0x299-0x29A (`270 24 41`, `299 24 41`, `29a 24 41`).
-     - **Batch 3, areas used again, 28 rooms** (25 clones of areas already mapped, and three Dreamscapes): Dactyl Nest 0x271; Mountain of Woe 0x272; Manolia Cathedral 0x273; Guardia Forest 0x274;
+     - **Batch 2, areas of its own, 20 rooms (done):** Volcano 0x260-0x267, 0x28F; Temporal Research Lab 0x268-0x26F; Twilight Grotto 0x270, 0x299-0x29A (`270 24 41`, `299 24 41`, `29a 24 41`).
+     - **Batch 3, areas used again, 28 rooms (next)** (25 clones of areas already mapped, and three Dreamscapes): Dactyl Nest 0x271; Mountain of Woe 0x272; Manolia Cathedral 0x273; Guardia Forest 0x274;
        Site 16 0x275; Sunken Desert 0x276; Fiendlord's Keep 0x277, 0x281; Tyranno Lair 0x278; Ocean Palace 0x279; Truce Canyon 0x27A; Prison Towers 0x27B; Abandoned Sewers 0x27C (`27c 16 29`);
        Geno Dome 0x27D, 0x293-0x294; Black Omen 0x27E; Forest Maze 0x27F; Mudbeast Den 0x280; Heckran Cave 0x282; Arris Dome Substructure 0x283; Denadoro Mountains 0x284; Castle, Leene
        Square and Household Dreamscape 0x285-0x287; Winding Passage 0x288; Mount Emerald 0x289; Millennia Wood 0x28A. Kinds held to their rooms by `LOCS` do not reach a clone until it is
