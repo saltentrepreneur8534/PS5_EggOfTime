@@ -15,6 +15,8 @@ void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 /* ---- lights.txt ---- */
 
 enum { SHAPE_POOL, SHAPE_SHAFT };
+enum { WAVE_FLAME, WAVE_PULSE, WAVE_HUM, WAVES };
+static const char *const wave_names[WAVES] = {"flame", "pulse", "hum"};
 typedef struct LmClass {
     char name[24];
     int shape;
@@ -24,6 +26,7 @@ typedef struct LmClass {
     float haze;     /* the light seen in the air: a halo, or a shaft's rays */
     float reach;    /* how far a halo goes, as a share of the radius */
     float solid;    /* how much the light keeps to what can be seen: at 1 black stays black */
+    int wave;       /* how its brightness moves (flicker()) */
 } LmClass;
 typedef struct LmTag { uint64_t texels; int32_t next; uint8_t light, nlocs; uint16_t locs[8]; } LmTag;
 typedef struct LmTile { uint64_t hash; int32_t tag; uint8_t bpp8; } LmTile;
@@ -46,13 +49,13 @@ static LmTable *frame_table; /* the render thread's, for one frame */
 static atomic_int location = -1, tools_mode;
 
 static const LmClass builtin[] = {
-    /*  name       shape         colour (linear)          glow   pool  radius flick  speed skew  dim    haze   reach solid */
-    {"flame",     SHAPE_POOL,  {1.00f, 0.52f, 0.20f},     1.20f, 2.20f, 104, 0.20f, 1.0f, 0,     0.45f, 0.26f, 0.42f, 1},
-    {"lamp",      SHAPE_POOL,  {1.00f, 0.66f, 0.30f},     1.30f, 1.50f,  84, 0.00f, 1.0f, 0,     0.35f, 0.34f, 1.00f, 0},
-    {"litwindow", SHAPE_POOL,  {1.00f, 0.64f, 0.28f},     0.90f, 0.60f,  44, 0.00f, 1.0f, 0,     0.10f, 0.12f, 1.00f, 0},
-    {"sunwindow", SHAPE_SHAFT, {1.00f, 0.90f, 0.68f},     0.06f, 1.00f, 110, 0.00f, 1.0f, 0.35f, 0.45f, 0.18f, 1.00f, 0},
-    {"neon",      SHAPE_POOL,  {-1, -1, -1},              1.40f, 0.60f,  44, 0.04f, 3.0f, 0,     0.25f, 0.12f, 1.00f, 0},
-    {"magic",     SHAPE_POOL,  {-1, -1, -1},              1.60f, 0.90f,  64, 0.14f, 0.35f, 0,    0.25f, 0.20f, 1.00f, 0},
+    /*  name       shape         colour (linear)          glow   pool  radius flick  speed skew  dim    haze   reach solid wave */
+    {"flame",     SHAPE_POOL,  {1.00f, 0.52f, 0.20f},     1.20f, 2.20f, 104, 0.20f, 1.0f, 0,     0.45f, 0.26f, 0.42f, 1, WAVE_FLAME},
+    {"lamp",      SHAPE_POOL,  {1.00f, 0.66f, 0.30f},     1.30f, 1.50f,  84, 0.00f, 1.0f, 0,     0.35f, 0.34f, 1.00f, 0, WAVE_FLAME},
+    {"litwindow", SHAPE_POOL,  {1.00f, 0.64f, 0.28f},     0.90f, 0.60f,  44, 0.00f, 1.0f, 0,     0.10f, 0.12f, 1.00f, 0, WAVE_FLAME},
+    {"sunwindow", SHAPE_SHAFT, {1.00f, 0.90f, 0.68f},     0.06f, 1.00f, 110, 0.00f, 1.0f, 0.35f, 0.45f, 0.18f, 1.00f, 0, WAVE_FLAME},
+    {"neon",      SHAPE_POOL,  {-1, -1, -1},              1.40f, 0.60f,  44, 0.04f, 3.0f, 0,     0.25f, 0.12f, 1.00f, 0, WAVE_HUM},
+    {"magic",     SHAPE_POOL,  {-1, -1, -1},              1.60f, 0.90f,  64, 0.14f, 0.35f, 0,    0.25f, 0.20f, 1.00f, 0, WAVE_PULSE},
 };
 
 static uint64_t tile_hash(const uint8_t *t, int bpp8) { /* as gfx_mod.c */
@@ -158,6 +161,11 @@ static int parse_line(LmTable *t, char *line) {
             } else if (!strcmp(w, "shape")) {
                 if (strcmp(v, "pool") && strcmp(v, "shaft")) return 0;
                 c.shape = !strcmp(v, "shaft") ? SHAPE_SHAFT : SHAPE_POOL;
+            } else if (!strcmp(w, "wave")) {
+                int k = 0;
+                while (k < WAVES && strcmp(v, wave_names[k])) k++;
+                if (k == WAVES) return 0;
+                c.wave = k;
             }
             else if (!strcmp(w, "glow")) c.glow = number(v, 0, 4, &bad);
             else if (!strcmp(w, "pool")) c.pool = number(v, 0, 4, &bad);
@@ -469,10 +477,11 @@ void lm_capture_frame(const uint32_t *px, const uint32_t *src, const uint32_t *p
 #define CELLS_H ((LM_H + CELL - 1) / CELL)
 #define LIGHTS_MAX 64
 typedef struct Cell { int light, n, sx, sy, x0, y0, x1, y1; float col[3]; } Cell;
-typedef struct Light { int light, seen; float x, y, hw, hh, col[3], level, seed; } Light;
+typedef struct Light { int light, seen, found; float x, y, hw, hh, col[3], level; uint32_t seed; } Light;
 
 static Light lit[LIGHTS_MAX];
 static int nlit;
+static int16_t cell_light[CELLS_W * CELLS_H]; /* this frame: the light (lit[]) a cell's texels belong to, or -1 */
 
 static float lin8(uint32_t v) {
     static float t[256];
@@ -480,12 +489,13 @@ static float lin8(uint32_t v) {
     return t[v & 255];
 }
 
-/* Joins cell i's neighbours of the same light into c (cells emptied as they are taken). */
-static void grow(Cell *cells, int first, Cell *c) {
+/* Joins cell i's neighbours of the same light into c (cells emptied as they are taken, and named n in cell_light). */
+static void grow(Cell *cells, int first, Cell *c, int n) {
     static int stack[CELLS_W * CELLS_H];
     int top = 0;
     *c = cells[first];
     cells[first].n = 0;
+    cell_light[first] = (int16_t)n;
     stack[top++] = first;
     while (top) {
         int i = stack[--top], cx = i % CELLS_W, cy = i / CELLS_W;
@@ -500,6 +510,7 @@ static void grow(Cell *cells, int first, Cell *c) {
                 if (o->y1 > c->y1) c->y1 = o->y1;
                 for (int k = 0; k < 3; k++) c->col[k] += o->col[k];
                 o->n = 0;
+                cell_light[y * CELLS_W + x] = (int16_t)n;
                 stack[top++] = y * CELLS_W + x;
             }
         }
@@ -511,10 +522,12 @@ static void grow(Cell *cells, int first, Cell *c) {
 static void track(Cell *cells, float dt) {
     Light found[LIGHTS_MAX];
     int n = 0, match[LIGHTS_MAX];
+    static uint32_t births;
+    memset(cell_light, -1, sizeof cell_light);
     for (int i = 0; i < CELLS_W * CELLS_H && n < LIGHTS_MAX; i++) {
         if (!cells[i].n) continue;
         Cell c;
-        grow(cells, i, &c);
+        grow(cells, i, &c, n);
         Light l = {.light = c.light, .x = (float)(c.x0 + c.x1) * 0.5f, .y = (float)(c.y0 + c.y1) * 0.5f,
                    .hw = (float)(c.x1 - c.x0 + 1) * 0.5f, .hh = (float)(c.y1 - c.y0 + 1) * 0.5f};
         for (int k = 0; k < 3; k++) l.col[k] = c.col[k] / (float)c.n;
@@ -522,7 +535,7 @@ static void track(Cell *cells, float dt) {
     }
     float mx = 0, my = 0;
     int pairs = 0;
-    for (int i = 0; i < nlit; i++) lit[i].seen = 0;
+    for (int i = 0; i < nlit; i++) lit[i].seen = 0, lit[i].found = -1;
     for (int i = 0; i < n; i++) {
         float best = 18 * 18;
         match[i] = -1;
@@ -542,10 +555,11 @@ static void track(Cell *cells, float dt) {
         if (match[i] < 0) {
             if (nlit == LIGHTS_MAX) continue;
             found[i].seen = 1, found[i].level = 0;
-            found[i].seed = (float)(((int)found[i].x * 37 + (int)found[i].y * 91) & 255);
+            found[i].seed = ++births * 2654435761u; /* no two alike: each light has a time of its own */
             lit[match[i] = nlit++] = found[i];
         }
         Light *l = &lit[match[i]];
+        l->found = i;
         l->x += (found[i].x - l->x) * soft, l->y += (found[i].y - l->y) * soft;
         l->hw += (found[i].hw - l->hw) * soft, l->hh += (found[i].hh - l->hh) * soft;
         for (int k = 0; k < 3; k++) l->col[k] += (found[i].col[k] - l->col[k]) * soft;
@@ -554,16 +568,55 @@ static void track(Cell *cells, float dt) {
     int kept = 0;
     for (int j = 0; j < nlit; j++) if (lit[j].level > 0) lit[kept++] = lit[j];
     nlit = kept;
-}
-
-static float flicker(const LmClass *c, float seed, double t) {
-    if (c->flicker <= 0) return 1;
-    double s = t * c->speed;
-    double v = sin(s * 9.1 + seed) * 0.5 + sin(s * 15.7 + seed * 2.3) * 0.3 + sin(s * 27.3 + seed * 4.1) * 0.2;
-    return 1 + c->flicker * (float)v * 0.8f;
+    int16_t at[LIGHTS_MAX]; /* cell_light from the lights found to their places in lit[] */
+    memset(at, -1, sizeof at);
+    for (int j = 0; j < nlit; j++) if (lit[j].found >= 0) at[lit[j].found] = (int16_t)j;
+    for (int i = 0; i < CELLS_W * CELLS_H; i++) if (cell_light[i] >= 0) cell_light[i] = at[cell_light[i]];
 }
 
 static float smooth01(float v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }
+
+/* Smooth noise, -1 to 1: a new value each whole x, by the light's seed. */
+static float noise(uint32_t seed, double x) {
+    double cell = floor(x);
+    float v[2];
+    for (int i = 0; i < 2; i++) {
+        uint32_t h = seed ^ (uint32_t)((int64_t)cell + i) * 0x9E3779B1u;
+        h = (h ^ h >> 15) * 0x2C1B3C6Du, h = (h ^ h >> 12) * 0x297A2D39u, h ^= h >> 15;
+        v[i] = (float)(h >> 8) / 8388608.0f - 1;
+    }
+    return v[0] + (v[1] - v[0]) * smooth01((float)(x - cell));
+}
+
+/* A light's brightness at time t (seconds), about 1. Never a plain repeating wave, and no two lights in step.
+ * flame: slow swells, quick licks over them, now and then a short sinking; pulse: a long breath, never quite even;
+ * hum: a fine shiver, now and then a dip, as of a worn tube. */
+static float flicker(const LmClass *c, uint32_t seed, double t) {
+    if (c->flicker <= 0) return 1;
+    double s = t * c->speed * (0.9 + 0.2 * (double)(seed >> 24) / 255) + (double)(seed >> 8 & 0xFFF);
+    float v;
+    if (c->wave == WAVE_PULSE) {
+        v = 0.55f * sinf((float)fmod(s * 0.9, 1) * 6.2832f + 0.9f * noise(seed, s * 0.45)) + 0.25f * noise(seed + 1, s * 2.1);
+    } else if (c->wave == WAVE_HUM) {
+        v = 0.45f * noise(seed, s * 5.3) + 0.45f * noise(seed + 1, s * 1.1) - 0.7f * smooth01((noise(seed + 2, s * 0.5) - 0.75f) * 5);
+    } else {
+        v = 0.60f * noise(seed, s * 1.6) + 0.45f * noise(seed + 1, s * 4.3) + 0.28f * noise(seed + 2, s * 9.5)
+          - 0.55f * smooth01((noise(seed + 3, s * 0.7) - 0.55f) * 2.5f) + 0.06f;
+    }
+    return 1 + c->flicker * 0.8f * fmaxf(-1.2f, fminf(1, v));
+}
+
+/* The tagged texels' part of the atlas for a kind at this brightness: the texels' own colour, leaning to the light's. */
+static uint32_t glow_texel(const LmClass *c, float flick) {
+    float g = c->glow * flick / 4 * 255, top = 1;
+    uint32_t p = 0xFF000000u;
+    if (c->color[0] >= 0) top = fmaxf(c->color[0], fmaxf(c->color[1], c->color[2]));
+    for (int k = 0; k < 3; k++) {
+        float v = c->color[0] < 0 || top <= 0 ? 1 : 0.55f + 0.45f * c->color[k] / top;
+        p |= (uint32_t)fminf(255, g * v + 0.5f) << (8 * k);
+    }
+    return p;
+}
 
 #define POOL_W (LM_W / 2)
 #define POOL_H (LM_H / 2)
@@ -663,24 +716,13 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
     const LmTable *t = atomic_load(&table);
     int loc = atomic_load(&location), w = f->w < LM_W ? f->w : LM_W, h = f->h < LM_H ? f->h : LM_H, any = 0;
     float dt = last_ns && f->now_ns > last_ns ? (float)(f->now_ns - last_ns) * 1e-9f : 1.0f / 60;
-    double sec = (double)(f->now_ns / 1000000 % 3600000) * 1e-3;
+    double sec = (double)f->now_ns * 1e-9;
     if (dt > 0.1f) dt = 0.1f;
     last_ns = f->now_ns;
     if (loc != last_loc) nlit = 0, last_loc = loc;
     memset(atlas, 0, (size_t)LM_W * LM_ATLAS_H * 4);
     memset(cells, 0, sizeof cells);
 
-    uint32_t gain[256] = {0};
-    for (int i = 1; t && i <= t->ncls; i++) {
-        const LmClass *c = &t->cls[i];
-        float g = c->glow * flicker(c, 0, sec) / 4 * 255, top = 1;
-        if (c->color[0] >= 0) top = fmaxf(c->color[0], fmaxf(c->color[1], c->color[2]));
-        for (int k = 0; k < 3; k++) { /* the texels' own colour, leaning to the light's */
-            float v = c->color[0] < 0 || top <= 0 ? 1 : 0.55f + 0.45f * c->color[k] / top;
-            gain[i] |= (uint32_t)fminf(255, g * v + 0.5f) << (8 * k);
-        }
-        gain[i] |= 0xFF000000u;
-    }
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {
             uint32_t m = f->mask[y * w + x], c = f->px[y * w + x];
@@ -689,9 +731,9 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
                 m = f->party_mask[py * w + px], c = f->party_px ? f->party_px[py * w + px] : c;
             atlas[y * LM_W + x] = m | 0xFF000000u;
             int l = m >> 24 ? 255 - (int)(m >> 24) : 0;
-            if (!l || !gain[l]) continue;
+            if (!l || !t || l > t->ncls) continue;
             any = 1;
-            atlas[(LM_H + y) * LM_W + x] = gain[l];
+            atlas[(LM_H + y) * LM_W + x] = (uint32_t)l; /* its kind for now: its brightness is its light's, below */
             Cell *e = &cells[y / CELL * CELLS_W + x / CELL];
             if (!e->n) *e = (Cell){.light = l, .x0 = x, .x1 = x, .y0 = y, .y1 = y};
             if (e->light != l) continue;
@@ -702,15 +744,36 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
             e->col[0] += lin8(c), e->col[1] += lin8(c >> 8), e->col[2] += lin8(c >> 16);
         }
     }
+    static uint8_t used[CELLS_W * CELLS_H];
+    for (int i = 0; i < CELLS_W * CELLS_H; i++) used[i] = cells[i].n > 0;
     track(cells, dt);
 
-    float dim = 0, set = -1;
+    float dim = 0, set = -1, flick[LIGHTS_MAX];
+    uint32_t glow[LIGHTS_MAX], still[256] = {0};
+    for (int i = 0; t && i < nlit; i++) {
+        flick[i] = flicker(&t->cls[lit[i].light], lit[i].seed, sec);
+        glow[i] = glow_texel(&t->cls[lit[i].light], flick[i]);
+    }
+    /* Each texel blooms in time with the light it is part of; those of no light tracked (past the 64th) together. */
+    for (int i = 0; any && i < CELLS_W * CELLS_H; i++) {
+        if (!used[i]) continue;
+        int at = cell_light[i], x0 = i % CELLS_W * CELL, y0 = i / CELLS_W * CELL;
+        for (int y = y0; y < y0 + CELL && y < h; y++) {
+            for (int x = x0; x < x0 + CELL && x < w; x++) {
+                uint32_t *p = &atlas[(LM_H + y) * LM_W + x], l = *p;
+                if (!l) continue;
+                if (at >= 0 && (int)l == lit[at].light) { *p = glow[at]; continue; }
+                if (!still[l]) still[l] = glow_texel(&t->cls[l], flicker(&t->cls[l], 0, sec));
+                *p = still[l];
+            }
+        }
+    }
     memset(pool, 0, sizeof pool);
     memset(haze, 0, sizeof haze);
     memset(solid, 0, sizeof solid);
     for (int i = 0; t && i < nlit; i++) {
         const LmClass *c = &t->cls[lit[i].light];
-        light_pool(&lit[i], c, flicker(c, lit[i].seed, sec));
+        light_pool(&lit[i], c, flick[i]);
         dim = fmaxf(dim, c->dim * lit[i].level);
     }
     for (int i = 0; t && i < t->nrooms; i++) if (t->rooms[i].loc == loc) set = t->rooms[i].ambient;
