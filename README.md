@@ -15,33 +15,6 @@ An unofficial native PlayStation 5 homebrew port of [power-pudu/egg-of-time](htt
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/1a.webp" alt="Screenshot 1a" /></td>
-    <td width="50%"><img src="docs/screenshots/1b.webp" alt="Screenshot 1b" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/2a.webp" alt="Screenshot 2a" /></td>
-    <td width="50%"><img src="docs/screenshots/2b.webp" alt="Screenshot 2b" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/3a.webp" alt="Screenshot 3a" /></td>
-    <td width="50%"><img src="docs/screenshots/3b.webp" alt="Screenshot 3b" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/4a.webp" alt="Screenshot 4a" /></td>
-    <td width="50%"><img src="docs/screenshots/4b.webp" alt="Screenshot 4b" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/5a.webp" alt="Screenshot 5a" /></td>
-    <td width="50%"><img src="docs/screenshots/5b.webp" alt="Screenshot 5b" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/6a.webp" alt="Screenshot 6a" /></td>
-    <td width="50%"><img src="docs/screenshots/6b.webp" alt="Screenshot 6b" /></td>
-  </tr>
-</table>
-
 ---
 
 ## Features & Status (`v0.5.4`)
