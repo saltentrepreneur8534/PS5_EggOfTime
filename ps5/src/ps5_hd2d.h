@@ -26,6 +26,10 @@ typedef struct Ps5Hd2dParams {
     float light_dir_y;
     float ambient;        /* light map: the scene's own light left (1: all) */
     float light_strength; /* light map: how strongly its lights fall on the scene */
+    float ripple;         /* light map: how strongly tagged liquids, hot air and gates ripple (0: nothing does) */
+    float ripple_t;       /* ... the time, wrapped at 20 pi seconds */
+    float ripple_x;       /* ... the camera's place, native pixels: the waves stay with the water */
+    float ripple_y;
     int show_lights;      /* light tools: show what counts as light */
     int nearest_world; /* 1 for Off (Pixel) mode, 0 for Sharp/Smooth/xBRZ/HD */
 } Ps5Hd2dParams;

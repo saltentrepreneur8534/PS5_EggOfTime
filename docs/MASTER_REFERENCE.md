@@ -409,9 +409,9 @@ bash ps5/tools/package-builder-kit.sh "$VER"
 #              run printf "\r\n\r\n" | (cd "$WIN_DIR_WSL" && cmd.exe /d /c build.cmd)
 #   - lights.txt (v0.5.3+), in BOTH clean-room results:
 #       cmp ps5/lights.txt <kit>/dist/PPSA99395/lights.txt      (must be silent)
-#       grep -c '^tile ' <kit>/dist/PPSA99395/lights.txt        (1011 at v0.5.3, 1141 since v0.5.4 step 3)
+#       grep -c '^tile ' <kit>/dist/PPSA99395/lights.txt        (1011 at v0.5.3, 1141 from v0.5.4 step 3, 1246 since step 5)
 #     and in the game's log (console: /data/eggoftime/eggoftime.log):
-#       "793 tiles, 1011 tags, 59 kinds" at v0.5.3, "904 tiles, 1141 tags, 68 kinds" since v0.5.4 step 3, never "(some lines left out)"
+#       "793 tiles, 1011 tags, 59 kinds" at v0.5.3, "1009 tiles, 1246 tags, 69 kinds" since v0.5.4 step 5, never "(some lines left out)"
 #   - Build paths: until #57 is fixed, the kits' prebuilt files still name the home folder.
 #   - Confirm exact eboot.bin byte-size parity + ps5-native-tool.exe self --inspect valid.
 #   - Hardware test on PS5: ShadowMountPlus -> Uninstall -> Delete source -> PS5Upload dist/PPSA99395 -> Remount.
@@ -1160,6 +1160,37 @@ In the rooms looked at, a room's own BGs sit on 512x256 maps, so sun shafts and 
 - Lightning II's large solid wedges bloom while they are bright. Watch them in Rich.
 
 **PS5 build:** `eboot.bin` 68,483,258 bytes, no warnings, no `gen/` dependency in `runtime/*.o`.
+
+### Live PS5 test of `3f1ef42` (Subtle and Rich, 60 fps)
+`904 tiles, 1141 tags, 68 kinds`, no line left out. Approved on the TV: the fog's black sides, the step 3 world effects and the step 4 reactive light. Milliseconds:
+
+| Rooms | fps | Late frames | Steps |
+| :--- | :--- | :--- | :--- |
+| 0x0E7 (34 lights), 0x1F2 (32 lights) | 59.9-60.1 | 0 | `lights` 0.89 average (1.38 max) |
+| 0x0E4 (16-19 lights, with a battle) | 59.8-60.0 | 0 in play | `lines` 8.75-11.00, `upload` 6.63-8.90, `lights` 0.93-1.13 (1.99 max), `draw` 0.08-0.12, `present` 0.07-0.08 |
+| 0x0E2, 0x0E3, 0x1D0 | 59.8-60.0 | 0 in play | 1-4 late frames only when the HD-2D preset is switched |
+
+### Step 5: ripples and shimmer (approach D)
+Lava and water sway, open gates and the End of Time's pillars tremble, and the air above lava shimmers. **Not yet on a PS5.** Settings and limits: [LIGHTS.md](LIGHTS.md#ripples-and-shimmer-v054).
+
+- **No new pass:** the strength travels in the alpha byte of the layer mask, which was unused. Time, strength and camera scroll use spare push constants of the final pass. Of the four shaders only `hd2d_composite` changed; `spirv-val` passes.
+- **Tags:** `lights.txt` has **1,246 tags on 1,009 tiles, 69 kinds**; new are the kind `water` and its 105 lines. Of the older lines only `lava`, `portal`, `timegate` and `gateopen` changed (settings added).
+- **Where:** lava in 0x262, 0x266, 0x267, 0x28F; the gate in 0x055 (0x071 has the same tag, but no gate was open there when captured); pillars in 0x054 and 0x1D0; water in 0x08E, 0x08F, 0x090, 0x1DA, 0x214, 0x218, 0x255, 0x284. Barely visible in 0x15F, 0x1D0 and 0x218.
+- **Tyranno Lair:** no liquid lava in the captures looked at, only red rock, so nothing moves there.
+- **Strength:** at most 1.1 native pixels (lava), 0.7 (water), times 0.80 in Subtle.
+
+**Checked on the PC** (the same frame with and without ripples, Subtle; four of the rooms also in Rich)
+
+| Check | Result |
+| :--- | :--- |
+| Rooms above | Only the surfaces change; sprites, shores and black do not. Exception: the heat over the lava slightly moves the ladder in 0x266 |
+| Battle window and fighters over the falls in 0x08F | Still |
+| 0x1B2 and 0x031, which must not change | 0.00%, at most 1 of 255 |
+| Guard, brute force over synthetic pictures | No pixel reads across a border |
+
+**Cost of `lm_build_atlas()` on the development PC**, synthetic full-size picture: 0.17 ms with nothing in view, 0.59 with water everywhere, 1.62 with lava everywhere (0.16 and 1.24 before for the first and last). On the PS5 compare `lights` in the `perf:` line in 0x266.
+
+**Not tested with ripples:** a dialogue box over water or lava, an HD pack, a frame rate above 60, `EGG_RENDER_CHECK`.
 
 ### Findings for the effects pass
 - **Tile sources** are recorded for unrotated tiled sprites only (`!affine` in `render_objs_cols`), so rotated or scaled sprites and the 3D layer cannot be tagged.

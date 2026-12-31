@@ -27,6 +27,8 @@ typedef struct LmClass {
     float reach;    /* how far a halo goes, as a share of the radius */
     float solid;    /* how much the light keeps to what can be seen: at 1 black stays black */
     int wave;       /* how its brightness moves (flicker()) */
+    float ripple;   /* how far its texels sway as a liquid's surface, in native pixels */
+    float shimmer;  /* how far they tremble; with ripple, the air over them does instead, as over lava */
 } LmClass;
 typedef struct LmTag { uint64_t texels; int32_t next; uint8_t light, nlocs; uint16_t locs[8]; } LmTag;
 typedef struct LmTile { uint64_t hash; int32_t tag; uint8_t bpp8; } LmTile;
@@ -49,13 +51,13 @@ static LmTable *frame_table; /* the render thread's, for one frame */
 static atomic_int location = -1, in_battle, tools_mode;
 
 static const LmClass builtin[] = {
-    /*  name       shape         colour (linear)          glow   pool  radius flick  speed skew  dim    haze   reach solid wave */
-    {"flame",     SHAPE_POOL,  {1.00f, 0.52f, 0.20f},     1.20f, 2.20f, 104, 0.20f, 1.0f, 0,     0.45f, 0.26f, 0.42f, 1, WAVE_FLAME},
-    {"lamp",      SHAPE_POOL,  {1.00f, 0.66f, 0.30f},     1.30f, 1.50f,  84, 0.00f, 1.0f, 0,     0.35f, 0.34f, 1.00f, 0, WAVE_FLAME},
-    {"litwindow", SHAPE_POOL,  {1.00f, 0.64f, 0.28f},     0.90f, 0.60f,  44, 0.00f, 1.0f, 0,     0.10f, 0.12f, 1.00f, 0, WAVE_FLAME},
-    {"sunwindow", SHAPE_SHAFT, {1.00f, 0.90f, 0.68f},     0.06f, 1.00f, 110, 0.00f, 1.0f, 0.35f, 0.45f, 0.18f, 1.00f, 0, WAVE_FLAME},
-    {"neon",      SHAPE_POOL,  {-1, -1, -1},              1.40f, 0.60f,  44, 0.04f, 3.0f, 0,     0.25f, 0.12f, 1.00f, 0, WAVE_HUM},
-    {"magic",     SHAPE_POOL,  {-1, -1, -1},              1.60f, 0.90f,  64, 0.14f, 0.35f, 0,    0.25f, 0.20f, 1.00f, 0, WAVE_PULSE},
+    /*  name       shape         colour (linear)          glow   pool  radius flick  speed skew  dim    haze   reach solid wave, ripple, shimmer */
+    {"flame",     SHAPE_POOL,  {1.00f, 0.52f, 0.20f},     1.20f, 2.20f, 104, 0.20f, 1.0f, 0,     0.45f, 0.26f, 0.42f, 1, WAVE_FLAME, 0, 0},
+    {"lamp",      SHAPE_POOL,  {1.00f, 0.66f, 0.30f},     1.30f, 1.50f,  84, 0.00f, 1.0f, 0,     0.35f, 0.34f, 1.00f, 0, WAVE_FLAME, 0, 0},
+    {"litwindow", SHAPE_POOL,  {1.00f, 0.64f, 0.28f},     0.90f, 0.60f,  44, 0.00f, 1.0f, 0,     0.10f, 0.12f, 1.00f, 0, WAVE_FLAME, 0, 0},
+    {"sunwindow", SHAPE_SHAFT, {1.00f, 0.90f, 0.68f},     0.06f, 1.00f, 110, 0.00f, 1.0f, 0.35f, 0.45f, 0.18f, 1.00f, 0, WAVE_FLAME, 0, 0},
+    {"neon",      SHAPE_POOL,  {-1, -1, -1},              1.40f, 0.60f,  44, 0.04f, 3.0f, 0,     0.25f, 0.12f, 1.00f, 0, WAVE_HUM, 0, 0},
+    {"magic",     SHAPE_POOL,  {-1, -1, -1},              1.60f, 0.90f,  64, 0.14f, 0.35f, 0,    0.25f, 0.20f, 1.00f, 0, WAVE_PULSE, 0, 0},
 };
 
 static uint64_t tile_hash(const uint8_t *t, int bpp8) { /* as gfx_mod.c */
@@ -177,6 +179,8 @@ static int parse_line(LmTable *t, char *line) {
             else if (!strcmp(w, "haze")) c.haze = number(v, 0, 1, &bad);
             else if (!strcmp(w, "reach")) c.reach = number(v, 0.1f, 1, &bad);
             else if (!strcmp(w, "solid")) c.solid = number(v, 0, 1, &bad);
+            else if (!strcmp(w, "ripple")) c.ripple = number(v, 0, LM_RIPPLE_MAX, &bad);
+            else if (!strcmp(w, "shimmer")) c.shimmer = number(v, 0, LM_RIPPLE_MAX, &bad);
             else return 0;
             if (bad) return 0;
         }
@@ -380,6 +384,15 @@ int lm_light_at(uint32_t src) {
     }
     return 0;
 }
+
+/* A kind that gives light of any sort, or one that says there is none (unlit). Not one that only ripples. */
+static int glows(const LmClass *c) {
+    return c->glow > 0 || c->pool > 0 || c->haze > 0 || c->dim > 0 || (c->ripple <= 0 && c->shimmer <= 0);
+}
+int lm_glows(int light) { return !frame_table || light > frame_table->ncls || glows(&frame_table->cls[light]); }
+
+static atomic_int scroll_x, scroll_y;
+void lm_scrolled(int dx, int dy) { atomic_fetch_add(&scroll_x, dx), atomic_fetch_add(&scroll_y, dy); }
 
 /* ---- captures, for tools/light_tagger.html ----
  * CAP_SHOTS pictures CAP_EVERY frames apart (an animated flame's frames are tiles of their own) with the camera
@@ -823,6 +836,73 @@ static void react_pool(const LmFrame *f, int w, int h, const uint32_t *atlas) {
     }
 }
 
+/* ---- ripples ---- */
+
+#define HEAT_RISE 16 /* how far up the air trembles over lava, in pixels */
+enum { CALM, LIQUID, GATE, HEAT };
+static uint8_t surf[LM_H][LM_W], surf_kind[LM_H][LM_W]; /* what ripples in this frame, and of which kind */
+static int rippling;
+
+int lm_ripples(float *x, float *y) {
+    *x = (float)atomic_load(&scroll_x), *y = (float)atomic_load(&scroll_y);
+    return rippling;
+}
+
+static uint8_t steps127(float px) { return (uint8_t)(fminf(1, px / LM_RIPPLE_MAX) * 127 + 0.5f); }
+
+/* Writes the mask's alpha from surf[]. A pixel moves by at most half its distance to the nearest one of another sort,
+ * the first pixel in not at all (the upscaler blends colours across there). So what ripples never takes a colour from
+ * a sprite, the shore, the interface, the black around the room or past the picture's edge, and those stay as they are. */
+static void ripple_mask(const LmFrame *f, const LmTable *t, int w, int h, uint32_t *atlas) {
+    static uint8_t amp[LM_H][LM_W], in[3][LM_H][LM_W];
+    uint8_t sway[256] = {0}, tremble[256] = {0}, rise[LM_W] = {0}, over[LM_W] = {0};
+    for (int i = 1; i <= t->ncls; i++) sway[i] = steps127(t->cls[i].ripple), tremble[i] = steps127(t->cls[i].shimmer);
+    for (int y = h - 1; y >= 0; y--) {
+        for (int x = 0; x < w; x++) {
+            int kind = surf_kind[y][x];
+            if (surf[y][x] == LIQUID) {
+                amp[y][x] = sway[kind], over[x] = tremble[kind], rise[x] = over[x] ? HEAT_RISE : 0;
+            } else if (surf[y][x] == GATE) {
+                amp[y][x] = tremble[kind], rise[x] = 0;
+            } else if (rise[x]) { /* the hot air: only before the room's own layers, and never over black */
+                uint32_t m = atlas[y * LM_W + x], c = f->px[y * f->w + x];
+                rise[x]--;
+                if (!(m >> 8 & 255) || m >> 16 & 255 || atlas[(LM_H + y) * LM_W + x] & 0xFFFFFFu) continue;
+                if ((c & 255) < 24 && (c >> 8 & 255) < 24 && (c >> 16 & 255) < 24) continue;
+                surf[y][x] = HEAT, amp[y][x] = (uint8_t)(over[x] * rise[x] / HEAT_RISE);
+            }
+        }
+    }
+    /* How many pixels in, diagonals counting one, so never more than the true distance: a pixel is one further in than
+     * the shallowest around it. Three steps reach LM_RIPPLE_MAX. */
+    memset(in, 0, sizeof in);
+    for (int y = 1; y < h - 1; y++) {
+        const uint8_t *restrict u = surf[y - 1], *restrict s = surf[y], *restrict d = surf[y + 1];
+        uint8_t *restrict o = in[0][y];
+        for (int x = 1; x < w - 1; x++)
+            o[x] = (s[x] != CALM) & (s[x - 1] == s[x]) & (s[x + 1] == s[x]) & (u[x - 1] == s[x]) & (u[x] == s[x]) &
+                   (u[x + 1] == s[x]) & (d[x - 1] == s[x]) & (d[x] == s[x]) & (d[x + 1] == s[x]);
+    }
+    for (int k = 1; k < 3; k++) {
+        for (int y = 1; y < h - 1; y++) {
+            const uint8_t *restrict u = in[k - 1][y - 1], *restrict s = in[k - 1][y], *restrict d = in[k - 1][y + 1];
+            uint8_t *restrict o = in[k][y];
+            for (int x = 1; x < w - 1; x++)
+                o[x] = u[x - 1] & u[x] & u[x + 1] & s[x - 1] & s[x] & s[x + 1] & d[x - 1] & d[x] & d[x + 1];
+        }
+    }
+    const int half = (int)(0.5f / LM_RIPPLE_MAX * 127); /* half a pixel */
+    for (int y = 0; y < LM_H; y++) {
+        uint32_t *restrict p = &atlas[y * LM_W];
+        for (int x = 0; x < LM_W; x++) { /* past the picture surf and in are 0 */
+            int v = (in[0][y][x] + in[1][y][x] + in[2][y][x]) * half;
+            v = v < amp[y][x] ? v : amp[y][x];
+            v = surf[y][x] == LIQUID ? v : -v;
+            p[x] = (p[x] & 0xFFFFFFu) | (uint32_t)(LM_STILL + v) << 24;
+        }
+    }
+}
+
 int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
     static Cell cells[CELLS_W * CELLS_H];
     static uint64_t last_ns;
@@ -838,6 +918,8 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
     memset(rg_in, 0, sizeof rg_in);
     memset(atlas, 0, (size_t)LM_W * LM_ATLAS_H * 4);
     memset(cells, 0, sizeof cells);
+    if (rippling) memset(surf, 0, sizeof surf);
+    rippling = 0;
 
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {
@@ -854,6 +936,11 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
             }
             int l = m >> 24 ? 255 - (int)(m >> 24) : 0;
             if (!l || !t || l > t->ncls) continue;
+            const LmClass *k = &t->cls[l];
+            if (k->ripple > 0 || k->shimmer > 0) {
+                if (!(m >> 16 & 255)) surf[y][x] = k->ripple > 0 ? LIQUID : GATE, surf_kind[y][x] = (uint8_t)l, rippling = 1;
+                if (!glows(k)) continue;
+            }
             any = 1;
             atlas[(LM_H + y) * LM_W + x] = (uint32_t)l; /* its kind for now: its brightness is its light's, below */
             Cell *e = &cells[y / CELL * CELLS_W + x / CELL];
@@ -921,5 +1008,6 @@ int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient) {
     }
     /* Where a room's lights are tagged, white pixels are no longer taken for windows. */
     if (any) for (int i = 0; i < LM_W * h; i++) if ((atlas[i] & 0xFFu) == 64) atlas[i] &= ~0xFFu;
+    if (rippling) ripple_mask(f, t, w, h, atlas); /* last: up to here alpha 0 names the effects' own pixels */
     return nlit;
 }

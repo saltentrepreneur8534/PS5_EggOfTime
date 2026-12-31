@@ -16,9 +16,17 @@
 #define LM_H 248
 #define LM_ATLAS_H (LM_H * 2 + LM_H / 2)
 /* rows 0..: the layer mask (R emissive layer, G relief, B UI); rows LM_H..: tagged light (RGB: tint * gain / 4);
- * (R 64: the room's layers, 255: light the DS blends in, LM_EFFECT: the same, and it lights what is around it)
+ * (R 64: the room's layers, 255: light the DS blends in, LM_EFFECT: the same, and it lights what is around it;
+ * A: how far the picture ripples there, LM_STILL: not at all, above: a liquid, below: heat or a gate, 127 steps of
+ * LM_RIPPLE_MAX native pixels each way)
  * rows 2 * LM_H..: at half size, left the light falling on the scene (RGB: sqrt(light / 4)), right the light seen in
  * the air (RGB: sqrt(light); A: how much of the light here keeps off black). */
+
+#define LM_STILL 128
+#define LM_RIPPLE_MAX 1.5f
+/* The mask's B where a translucent sprite, a shadow say, is on top: nothing ripples under it. Too little to be taken for
+ * the interface (255). */
+#define LM_UNDER_SPRITE 1u
 
 enum { LM_TOOLS_OFF = 0, LM_TOOLS_SHOW = 1, LM_TOOLS_CAPTURE = 2 };
 
@@ -35,6 +43,10 @@ int lm_frame_start(void);
 uint32_t lm_tile(const uint8_t *tile, int bpp8, uint32_t hd_n);
 /* The light (1-254) of the texel a pixel's source names, or 0. */
 int lm_light_at(uint32_t src);
+/* 0 for a light (lm_light_at) of a kind that only ripples, as water does: its texels look as the room does. */
+int lm_glows(int light);
+/* The camera's move into this frame, in native pixels: the ripples stay with the water. */
+void lm_scrolled(int dx, int dy);
 int lm_capturing(void);
 /* A finished frame while capturing: BGR555 comes from px (ABGR8888), over it party's non-zero pixels. */
 void lm_capture_frame(const uint32_t *px, const uint32_t *src, const uint32_t *party_px, const uint32_t *party_src,
@@ -67,3 +79,6 @@ typedef struct LmFrame {
 /* Builds the atlas (LM_W x LM_ATLAS_H). *ambient: the share of the scene's own light left (1: all). Returns the
  * number of lights. Display thread. */
 int lm_build_atlas(const LmFrame *f, uint32_t *atlas, float *ambient);
+/* Whether anything ripples in the atlas built last (if not, its mask's alpha means nothing), and how far the camera has
+ * come so far. Display thread. */
+int lm_ripples(float *x, float *y);

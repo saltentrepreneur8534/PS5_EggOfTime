@@ -847,6 +847,11 @@ int ps5_hd2d_run(SDL_Renderer *ren,
     pc.p0[3] = 1.0f / (float)ctx.out_h;
     pc.p1[2] = params->bloom_intensity;
     pc.p7[2] = 0.0f;
+    /* What this pass has no other use for: the ripples' time, strength and place in the world */
+    pc.p1[0] = params->ripple_t;
+    pc.p1[1] = params->ripple;
+    pc.p0[2] = params->ripple_x;
+    pc.p0[3] = params->ripple_y;
     run_pass(cmd, G.rp_comp, G.cached_out_fb, ctx.out_w, ctx.out_h,
              G.pipe_comp, G.pl_3, G.ds_comp[fi], &pc);
 

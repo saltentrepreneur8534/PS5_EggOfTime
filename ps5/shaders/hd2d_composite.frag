@@ -7,8 +7,8 @@ layout(set = 0, binding = 1) uniform sampler2D u_mask;
 layout(set = 0, binding = 2) uniform sampler2D u_bloom;
 
 layout(push_constant) uniform PC {
-    vec4 p0; /* inv_src_w, inv_src_h, inv_dst_w, inv_dst_h */
-    vec4 p1; /* bloom_thresh, bloom_knee, bloom_intensity, kawase_offset */
+    vec4 p0; /* inv_src_w, inv_src_h, camera_x, camera_y (native pixels, for the ripples) */
+    vec4 p1; /* ripple time, ripple strength (0: none), bloom_intensity, kawase_offset */
     vec4 p2; /* sobel_strength, sobel_step_x, sobel_step_y, tilt_strength */
     vec4 p3; /* mask_u0, mask_v0, mask_du, mask_dv */
     vec4 p4; /* era_shadow_rgb, era_strength */
@@ -40,10 +40,35 @@ float srgb_luma(vec2 uv) {
     return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
+/* The mask's alpha: how far the picture ripples here, in native pixels (ps5_lightmap.h, LM_STILL and LM_RIPPLE_MAX).
+ * Above 0 a liquid's slow sway, below it the quicker, rising tremble of hot air and gates. xy: the shift, never longer
+ * than that; z: the crest, for a faint gleam. Every rate is a multiple of 0.1, as the time wraps at 20 pi. */
+vec3 ripple_at(float a, vec2 p) {
+    float t = pc.p1.x, amt = (a * 255.0 - 128.0) / 127.0;
+    if (abs(amt) < 0.004) return vec3(0.0);
+    p += pc.p0.zw;
+    vec2 w;
+    if (amt > 0.0) {
+        w.x = 0.62 * sin(p.y * 0.40 - t * 2.6 + 1.2 * sin(p.x * 0.11 + t * 0.6)) + 0.38 * sin(p.y * 0.23 + p.x * 0.27 - t * 1.7);
+        w.y = 0.65 * sin(p.x * 0.31 - t * 1.3 + 1.1 * sin(p.y * 0.17 + t * 0.8));
+        return vec3(w * 0.83 * amt * 1.5, w.x * amt) * pc.p1.y;
+    }
+    w.x = sin(p.y * 0.72 + t * 5.3 + 0.9 * sin(p.x * 0.23 + t * 1.1));
+    w.y = 0.45 * sin(p.y * 0.47 + p.x * 0.29 + t * 3.7);
+    return vec3(w * 0.91 * -amt * 1.5, 0.0) * pc.p1.y;
+}
+
 void main() {
-    vec3 base_srgb = texture(u_world, v_uv).rgb;
     vec2 m_uv = pc.p3.xy + clamp(v_uv, vec2(0.0), vec2(1.0)) * pc.p3.zw;
-    vec3 m = texture(u_mask, mask_uv(m_uv)).rgb;
+    vec4 m = texture(u_mask, mask_uv(m_uv));
+    vec2 uv = v_uv; /* where the picture is taken from: the mask, the light and the interface stay put */
+    float crest = 0.0;
+    if (pc.p1.y > 0.0 && pc.p7.w < 0.5) {
+        vec3 r = ripple_at(m.a, m_uv * LM);
+        uv += r.xy / (LM * pc.p3.zw);
+        crest = r.z;
+    }
+    vec3 base_srgb = texture(u_world, uv).rgb;
 
     /* Protect in-frame dialogue boxes and UI sprites (even at Zoom = 100%) */
     float ui_prot = smoothstep(0.15, 0.55, m.b);
@@ -83,7 +108,7 @@ void main() {
             vec3 acc = base_srgb * 1.5;
             float wsum = 1.5;
             for (int i = 0; i < 4; i++) {
-                vec2 nuv = clamp(v_uv + offs[i], vec2(0.0), vec2(1.0));
+                vec2 nuv = clamp(uv + offs[i], vec2(0.0), vec2(1.0));
                 vec2 nmuv = pc.p3.xy + nuv * pc.p3.zw;
                 float n_ui = smoothstep(0.15, 0.55, texture(u_mask, mask_uv(nmuv)).b);
                 float nw = (1.0 - n_ui);
@@ -94,7 +119,7 @@ void main() {
         }
     }
 
-    vec3 col = pow(max(sampled_srgb, vec3(0.0)), vec3(2.2));
+    vec3 col = pow(max(sampled_srgb, vec3(0.0)), vec3(2.2)) * (1.0 + 0.09 * crest);
     vec3 bloom = texture(u_bloom, v_uv).rgb * (pc.p1.z * world_w);
 
     /* The light map's light, on the ground, the walls and whoever stands there; the room a little darker around it */
@@ -110,14 +135,14 @@ void main() {
     float relief_amt = pc.p2.x * m.g * world_w;
     if (relief_amt > 0.001) {
         vec2 st = pc.p2.yz;
-        float tl = srgb_luma(v_uv + vec2(-st.x, -st.y));
-        float tc = srgb_luma(v_uv + vec2(  0.0, -st.y));
-        float tr = srgb_luma(v_uv + vec2( st.x, -st.y));
-        float ml = srgb_luma(v_uv + vec2(-st.x,   0.0));
-        float mr = srgb_luma(v_uv + vec2( st.x,   0.0));
-        float bl = srgb_luma(v_uv + vec2(-st.x,  st.y));
-        float bc = srgb_luma(v_uv + vec2(  0.0,  st.y));
-        float br = srgb_luma(v_uv + vec2( st.x,  st.y));
+        float tl = srgb_luma(uv + vec2(-st.x, -st.y));
+        float tc = srgb_luma(uv + vec2(  0.0, -st.y));
+        float tr = srgb_luma(uv + vec2( st.x, -st.y));
+        float ml = srgb_luma(uv + vec2(-st.x,   0.0));
+        float mr = srgb_luma(uv + vec2( st.x,   0.0));
+        float bl = srgb_luma(uv + vec2(-st.x,  st.y));
+        float bc = srgb_luma(uv + vec2(  0.0,  st.y));
+        float br = srgb_luma(uv + vec2( st.x,  st.y));
 
         float gx = (tr + 2.0 * mr + br) - (tl + 2.0 * ml + bl);
         float gy = (bl + 2.0 * bc + br) - (tl + 2.0 * tc + tr);

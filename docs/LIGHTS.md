@@ -35,7 +35,7 @@ One entry a line; `#` starts a comment line. A line not understood is left out a
 
 ```
 tile <hash, 16 hex digits> <4|8 bits per pixel> <texels, 16 hex digits> <kind> [loc=1c,2f]
-light <name> [like=<kind>] [color=ffb060|auto] [shape=pool|shaft] [glow=] [pool=] [radius=] [flicker=] [speed=] [skew=] [dim=] [haze=] [reach=] [solid=] [wave=flame|pulse|hum]
+light <name> [like=<kind>] [color=ffb060|auto] [shape=pool|shaft] [glow=] [pool=] [radius=] [flicker=] [speed=] [skew=] [dim=] [haze=] [reach=] [solid=] [ripple=] [shimmer=] [wave=flame|pulse|hum]
 room <location, hex> ambient=<0.2-1>
 ```
 
@@ -58,6 +58,8 @@ room <location, hex> ambient=<0.2-1>
 | `haze` | 0-1 | How much of the light shows in the air: a halo around a `pool`, rays in a `shaft`. Never in the flat dark outside a room |
 | `reach` | 0.1-1 | How far the halo of a `pool` goes, as a share of `radius` |
 | `solid` | 0-1 | How much the light keeps to what can be seen: at 1, as for `flame`, black stays black. Works only where the light is cast: with `pool=0` the bloom is not held back |
+| `ripple` | 0-1.5 | Since v0.5.4: the texels sway like a liquid, by at most about this many native pixels (`water` 0.7, `lava` 1.1). Only the picture moves, never the light |
+| `shimmer` | 0-1.5 | Since v0.5.4: the texels tremble (gates). With `ripple` on the same kind, the air up to 16 pixels above trembles instead, as over lava |
 
 | Built-in kind | For |
 |---|---|
@@ -107,6 +109,17 @@ The picture is cut into cells of 4x4 pixels. `grow()` joins cells of the **same 
 - Things 8 pixels or more apart with a gap of a whole cell stay apart. Each bulb in 0x051 is a light of its own, hundreds in all.
 - A cell holds one kind only, the first found. Two kinds within the same 4 pixels: one of them casts nothing there.
 - `track()` matches a light to the frame before if it moved less than 18 pixels; otherwise it fades in anew, over about a sixth of a second. Fast lamps can so stay dim (the belts, section 4).
+
+### Ripples and shimmer (v0.5.4)
+
+`ripple_mask()` in `ps5_lightmap.c` writes a strength for every native pixel into the alpha byte of the layer mask: 128 is still, above it a liquid, below it a tremble. `hd2d_composite.frag` shifts where it reads the scene by that much. No extra pass, and no work at all when nothing in view ripples.
+
+- **What never moves:** sprites, text boxes and menus, black, the shore, and the picture's edge. A pixel moves less the nearer it is to anything of another sort (half the distance less one), so no colour crosses a border. Narrow streams therefore hardly move.
+- **Under a translucent sprite** a surface keeps still too. Waterfalls drawn as blended layers do ripple.
+- **The preset scales it:** x0.80 in Subtle, 1.0 in Rich. Off with HD-2D Lighting off.
+- **A kind with `glow=0 pool=0`** that only ripples (`water`) gives no light and takes none of the 64 lights.
+- **Water lines are written by hand:** the 105 `water` tile lines stand in `HEAD` in `lights_def.py`, right after the kinds, so any light tag on the same texel wins. `ripple_tiles.c` found them: tiles that are water in full wherever the room draws them.
+- **Left out on purpose:** Heckran Cave (0x031) draws its water with the same tiles as dry floor in the same room. The still pools in 0x053 and 0x214 and the Twilight Grotto are not tagged either.
 
 ### Hard limits
 
@@ -275,16 +288,16 @@ tiles there. Up to v0.5.3 this was so zoomed out too. Capture zoomed out, or wit
 
 ## 3. Checklist for every edit
 
-1. **Tags printed:** note the number `tag.py` prints (1141 as shipped).
+1. **Tags printed:** note the number `tag.py` prints (1141 as shipped; the 105 `water` lines in `HEAD` are not counted, so the file holds 1246).
 2. **Only the intended lines changed:** `diff OLD.txt ps5/lights.txt | grep '^<'` shows nothing you did not mean to change.
 3. **Regression over all captures:** `python3 $W/last.py OLD.txt` names every capture in which a texel's kind changed. Only rooms you meant may appear.
    It compares kinds, not settings: a new `glow` or `radius` shows only in pictures.
 4. **No stray tiles:** `python3 $W/where.py KIND` for each new or changed kind. A few texels in many rooms means a sprite was caught: use `SKIP`.
 5. **Pictures:** `bash $W/ba.sh subtle "name loc x y" ...` gives 1080p, xBRZ 4x, Subtle, in `run/ba-subtle.png`. Look at the changed rooms and at one unchanged room with the same kind. Rooms with blinking lights or fog never match exactly.
 6. **The game took every line:** `grep 'lights:' $W/run/after-subtle-NAME/out.txt` must end in the same number of tags, **without** `(some lines left out)`; the lines before it name what was left out. The overlays do not know the limits; only the game tells.
-   Shipped now: `904 tiles, 1141 tags, 68 kinds`.
+   Shipped now: `1009 tiles, 1246 tags, 69 kinds`.
 7. **Black stays black:** `python3 $W/void.py NAME`. Beside a void aim for under about 0.5% of dark texels more than 8 brighter; more needs a reason you can see, such as moving mist, a blinking light or dark foliage beside a lamp.
-8. **On the console** the same line is in `/data/eggoftime/eggoftime.log`, new at each start. With a file in `mods/lights` there are two lines, the second counting both files: a full copy of the shipped file shows as 2022 tags.
+8. **On the console** the same line is in `/data/eggoftime/eggoftime.log`, new at each start. With a file in `mods/lights` there are two lines, the second counting both files: a full copy of the shipped file shows as 2492 tags.
 9. **Commit** `ps5/lights.txt` and the documents only. Never the ROM, captures, pictures from them, saves or `gen/`.
 
 **Do not wipe `build/pc-capture/`.** It holds the generator (`tag.py`, `lights_def.py`), all helper scripts, the headless PC game and the captures. `build/` is git-ignored, so **it exists only on this PC**: a fresh clone does not have it, and
