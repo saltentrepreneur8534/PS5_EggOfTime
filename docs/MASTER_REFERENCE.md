@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 703 tags shipped, seventy-six areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory
-and the whole of Antiquity. **Next: Black Omen** (listed under "What comes next").
+**State, 2026-12-31** (branch `claude/bold-meitner-8gca9v`): static glow approved, 763 tags shipped, seventy-seven areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
+the whole of Antiquity and the Black Omen. **Next: the places new in the DS version, from the Lost Sanctum (Prehistory side)** (listed under "What comes next").
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
 (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
@@ -183,6 +183,15 @@ and the whole of Antiquity. **Next: Black Omen** (listed under "What comes next"
   change. Left untagged on purpose: the bright vents and hatches in the ducts, 0x178 (still, and the game already paints their light; the user's decision), the glowing canisters and
   the orange bars beside the arrows (still), consoles (some have a tiny pulsing light), turrets, guards, chests, the save point. Not checked: every screen of the big rooms, and other
   points of the story.
+- **Black Omen, 60 more tags:** the pulsing green bands over the wall reliefs (`omenarc`, 8 tags: 4 tiles, split in two lines each for nine rooms, by `LOCS`), the pulsing orange
+  orbs in the alcoves (`omenorb`, 4 tags: 0x1C2, 0x1C3), the glowing pipes in the shafts (`omenpipe`, 33 tags: 0x134, 0x135, 0x137, 0x138, 0x144, 0x146, by `LOCS`) and the bright bases of
+  the capsules and small tubes in 0x1C3 (15 tags; Ocean Palace's `halltube`, whose `LOCS` now names 0x1C3 too). It is built mostly from the Sun Temple's and Ocean Palace's tiles, so
+  its column flames and door orbs (0x13C, 0x13D, 0x141-0x143) were lit already; it has none of Zeal's lights. At most 0.18% of the dark texels became visibly brighter in the final
+  pictures. A box round a pipe caught two of Crono's own tiles, which showed as 5 tagged texels in nearly every room of the game: they are in `SKIP` in `tag.py`, and `where.py`
+  after tagging finds such a mistake. 0x064's walls scroll, so its two pictures never match. Left untagged on purpose: the circuit floors and the reliefs' orange caps
+  (both pulse; the user's decision), the same green bands in Ocean Palace's 0x19F (the user's decision), chests, rail glints, the globes outside (0x1C1; still). For
+  the effects pass: the yellow beam pads (0x061, 0x062), the purple glow in 0x060, Queen Zeal, the Lavos figure in 0x1C3, the save points. Not checked: every screen of the big rooms,
+  the fights, and other points of the story.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -198,6 +207,16 @@ light goes dark in every room it names, not only in those past the eighth. Ozzie
 - The overlays (`marks.png`, `marked.py`) and `frames.py` do **not** know the limit and show such a tag as good. Only the game tells: after
   `ba.sh`, its line `lights: ... tiles, ... tags` must not end in `(some lines left out)`, and its tags must equal those `tag.py` printed. `run/after-*/out.txt`
   names the lines left out.
+
+### Never `pool=0` on a kind that blooms beside black
+
+`solid=1` does not guard the bloom by itself. `hd2d_composite.frag` multiplies the bloom by `seen`, which keeps it off black only by the share in the mask atlas' alpha, and
+`ps5_lightmap.c` works that share out as solid light / all cast light. With `pool=0` nothing is cast, the share is 0, and the bloom falls on black unguarded.
+
+- Give the kind a small `pool`, about 0.15-0.2, and a `radius` wider than its bloom: the guard reaches only as far as the cast light. The cast light itself adds nothing on black, as it multiplies the picture.
+- Measured on the Omen's pipes in 0x135, dark texels more than 8 brighter: 6.3% with `glow=0.7 pool=0.2 radius=20`, 12.3% with `glow=0.3 pool=0 radius=12`, 0.6% with `glow=0.3 pool=0.15 radius=56`,
+  0.16% with `glow=0.2 pool=0.2 radius=64`, which ships.
+- `thruster` has `pool=0` on purpose: the engines stand before a bright sky, not black, and any cast light stained the clouds.
 
 ### Checked, and not checked
 
@@ -357,11 +376,12 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Sun Shrine, Antiquity | 0x0FD | **Complete** |
 | Ocean Palace, Antiquity | 0x194-0x1A2, 0x1A6-0x1A7 | **Complete** (only 0x195-0x197, 0x19C, 0x19D and 0x19F have lights to tag; the Mammon Machine and Lavos are for the effects pass; 0x19F's south part not captured, 0x1A0 seen only in its fight; big rooms were checked at several positions, not every screen) |
 | Blackbird, Antiquity | 0x16A-0x178, 0x1BA-0x1BD, 0x1DE, 0x1E1-0x1E5 | **Complete** (only 0x16E-0x171 and 0x1BC have lights to tag; the vents of 0x178 stay dark; 0x170, 0x171 and 0x178 were checked at several positions, not every screen) |
+| Black Omen | 0x060-0x065, 0x134-0x146, 0x1C1-0x1C3 | **Complete** (0x060, 0x063-0x065, 0x136, 0x13B, 0x13E-0x140 and 0x1C1 have no lights to tag; the beam pads, Queen Zeal and the Lavos figure are for the effects pass; the fights not seen; big rooms were checked at several positions, not every screen) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Black Omen (0x060-0x065, 0x134-0x146, 0x1C1-0x1C3; save points `135 14 17`, `13b 4 17`, `143 38 44`, `145 2 23`, `1c2 3 9`), then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
+   - The places new in the DS version (0x214-0x29C): first the Lost Sanctum (Prehistory side), then the rest, from Mount Emerald to the
      Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
    - Rooms with an area name but no era in `regions.py`, not looked at: Leene Square (0x050-0x051, 0x055, 0x0FC, 0x10E, 0x18E), Death Peak (0x056, 0x1AD), Manolia Cathedral (0x057),
      Guardia Forest (0x0CC), Lucca's House (0x159), Crono's House (0x18F). Probably scripted scenes.

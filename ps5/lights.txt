@@ -35,6 +35,9 @@ light halltube like=magic color=40e8b8 glow=0.8 pool=1 radius=48 flicker=0 dim=0
 light thruster like=neon color=ff7a28 glow=0.4 pool=0 radius=20 flicker=0 dim=0 haze=0 solid=1
 light conduit like=neon color=30d8c0 glow=0.9 pool=0.5 radius=24 flicker=0 dim=0 haze=0 solid=1
 light beltsign like=neon color=auto glow=0.9 pool=0.7 radius=28 flicker=0 dim=0 haze=0 solid=1
+light omenarc like=neon color=auto glow=0.9 pool=0.7 radius=40 flicker=0 dim=0 haze=0 solid=1
+light omenorb like=neon color=auto glow=1 pool=1.1 radius=48 flicker=0 dim=0.05 haze=0.08 solid=1
+light omenpipe like=neon color=ff8a20 glow=0.2 pool=0.2 radius=64 flicker=0 dim=0 haze=0 solid=1
 light columnflame like=flame color=ffb45c glow=1 pool=1.2 radius=52 dim=0.08 haze=0.2 reach=0.4 solid=1
 light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
 light feasttorch like=flame pool=1.6 radius=96 dim=0.1
@@ -799,23 +802,23 @@ tile 93894ab2f8413f31 4 f0e0c00000000000 palaceorb
 tile 98ded4afe2e605d5 4 c080000000000000 palaceorb
 tile a86f2bcefdd719b7 4 0000000080c0e0e0 palaceorb
 
-# Tubes in the hall of the Mammon Machine (Ocean Palace)
-tile 0a30be21384db3b5 4 0000030f1f1f1f1f halltube loc=19f
-tile 0ede992d8143f66e 4 0000c0f0f8f8f8f8 halltube loc=19f
-tile 22abe82c05c4b9b9 4 0000c0f0f8f8f8f0 halltube loc=19f
-tile 26e68af5cc45905a 4 1700000000000000 halltube loc=19f
-tile 402407029f0fe8d4 4 0000030f1f1f1f1f halltube loc=19f
-tile 431871264087e750 4 e800000000000000 halltube loc=19f
-tile 44b8d7b4c412ae6a 4 a000000000000000 halltube loc=19f
-tile 477e3d660dafcfbd 4 1700000000000000 halltube loc=19f
-tile 51b058fd870e85eb 4 1700000000000000 halltube loc=19f
-tile 727b46e1417ce630 4 0000030f1f1f1f1f halltube loc=19f
-tile 7ad208abd0673560 4 0000c0f0f8f8f8f8 halltube loc=19f
-tile 9b8b0d17352cb22d 4 0000020f1f1f1f0f halltube loc=19f
-tile a0a7a90ac4149807 4 0f04000000000000 halltube loc=19f
-tile ae4c62a119be6a3b 4 e800000000000000 halltube loc=19f
-tile ce573536507b1913 4 0000c0f0f8f8f8f8 halltube loc=19f
-tile eafdb5c894a42ae8 4 e800000000000000 halltube loc=19f
+# Capsule bases (Black Omen); Tubes in the hall of the Mammon Machine (Ocean Palace)
+tile 0a30be21384db3b5 4 0000030f1f1f1f1f halltube loc=19f,1c3
+tile 0ede992d8143f66e 4 0000c0f0f8f8f8f8 halltube loc=19f,1c3
+tile 22abe82c05c4b9b9 4 0000c0f0f8f8f8f0 halltube loc=19f,1c3
+tile 26e68af5cc45905a 4 1700000000000000 halltube loc=19f,1c3
+tile 402407029f0fe8d4 4 0000030f1f1f1f1f halltube loc=19f,1c3
+tile 431871264087e750 4 e800000000000000 halltube loc=19f,1c3
+tile 44b8d7b4c412ae6a 4 a000000000000000 halltube loc=19f,1c3
+tile 477e3d660dafcfbd 4 1700000000000000 halltube loc=19f,1c3
+tile 51b058fd870e85eb 4 1700000000000000 halltube loc=19f,1c3
+tile 727b46e1417ce630 4 0000030f1f1f1f1f halltube loc=19f,1c3
+tile 7ad208abd0673560 4 0000c0f0f8f8f8f8 halltube loc=19f,1c3
+tile 9b8b0d17352cb22d 4 0000020f1f1f1f0f halltube loc=19f,1c3
+tile a0a7a90ac4149807 4 0f04000000000000 halltube loc=19f,1c3
+tile ae4c62a119be6a3b 4 e800000000000000 halltube loc=19f,1c3
+tile ce573536507b1913 4 0000c0f0f8f8f8f8 halltube loc=19f,1c3
+tile eafdb5c894a42ae8 4 e800000000000000 halltube loc=19f,1c3
 
 # Engines (Blackbird)
 tile 039d1f8b414f420c 4 e0c0000000000000 thruster loc=16e
@@ -833,6 +836,64 @@ tile 1189049e779cd2ff 4 6060606000000000 beltsign
 tile 68b7fe31c4984aaf 4 7870604000000000 beltsign
 tile 694b69271882e1d6 4 0000000060606060 beltsign
 tile c2c18992cc3374e6 4 0000000040607078 beltsign
+
+# Alcove orbs (Black Omen)
+tile 043e72889cce1c92 4 f0c0000000000000 omenorb
+tile 0e0920ddf6659175 4 0301000000000000 omenorb
+tile 1da17b366cfa908b 4 00070b0f0f1f0f0f omenorb
+tile 73a6d9f212133f3d 4 00c0f0f0f8fcfcf8 omenorb
+
+# Glowing pipes (Black Omen)
+tile 0548d4cd3bbef275 4 c0c0c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile 17c23556d1141c42 4 0000000000c0c080 omenpipe loc=134,135,137,138,144,146
+tile 2792a4e4b8c07133 4 c0c0c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile 2a8db64f7aa3d3d5 4 c0c0c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile 3281e6f2a3a3a428 4 c0c0c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile 3970064381467e12 4 0002000002000000 omenpipe loc=134,135,137,138,144,146
+tile 4190588d123ec94d 4 000000c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile 51fbad6240bee34a 4 c0c000c0c0c000c0 omenpipe loc=134,135,137,138,144,146
+tile 5758e26464c1b2b9 4 0300000303030003 omenpipe loc=134,135,137,138,144,146
+tile 64a3a7eb794cbeb2 4 0303030303030303 omenpipe loc=134,135,137,138,144,146
+tile 697c9b2ab24ecc27 4 0000000000020000 omenpipe loc=134,135,137,138,144,146
+tile 7561753fe682dbb5 4 0000010303010303 omenpipe loc=134,135,137,138,144,146
+tile 839348f7cce36cc1 4 0303030303030303 omenpipe loc=134,135,137,138,144,146
+tile 83fd81e67c2286d9 4 c0c0c080c0c000c0 omenpipe loc=134,135,137,138,144,146
+tile 845a3fa92749e5d9 4 0303030303030303 omenpipe loc=134,135,137,138,144,146
+tile 86626b72dbfc565b 4 c00000c0c0c000c0 omenpipe loc=134,135,137,138,144,146
+tile 91cf58258f0b5738 4 0303030303030003 omenpipe loc=134,135,137,138,144,146
+tile 97a118b75c7a8331 4 0000000000030303 omenpipe loc=134,135,137,138,144,146
+tile a005a7530667d9aa 4 0300000303030303 omenpipe loc=134,135,137,138,144,146
+tile a0e94a6b2429c63c 4 c0c0c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile a17a492f5da228d0 4 0040c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile ab8435ad04dd06da 4 c00000c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile b94140cffaf08fe7 4 c0c0c0c080000000 omenpipe loc=134,135,137,138,144,146
+tile bc7c33be9f3beb71 4 c0c0c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile c21bb88c8242d166 4 0303000303030003 omenpipe loc=134,135,137,138,144,146
+tile d705292993f1d9bb 4 0303030303030303 omenpipe loc=134,135,137,138,144,146
+tile e37e3bde23e8eb00 4 0303030303020000 omenpipe loc=134,135,137,138,144,146
+tile e79c88a75625ccfc 4 0000000303030303 omenpipe loc=134,135,137,138,144,146
+tile ed05aa6594b5fa71 4 c0c0c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile ed206c7129c6190f 4 c0c0c0c0c0c0c0c0 omenpipe loc=134,135,137,138,144,146
+tile ed4d8bbb6099d114 4 0002020000000000 omenpipe loc=134,135,137,138,144,146
+tile f6c975f392d08a9b 4 0303030303030303 omenpipe loc=134,135,137,138,144,146
+tile faef164211e01983 4 0303030303030303 omenpipe loc=134,135,137,138,144,146
+
+# Capsule bases (Black Omen)
+tile 06d402cc05035061 4 0400000000000000 halltube loc=19f,1c3
+tile 27a868c8661837e4 4 ff3f000000000000 halltube loc=19f,1c3
+tile 3da93363b1b5f2fe 4 fffc000000000000 halltube loc=19f,1c3
+tile 3e09d20bbfac1786 4 fffc000000000000 halltube loc=19f,1c3
+tile 614852fcfed34310 4 00000080c0c0c040 halltube loc=19f,1c3
+tile 68cff3582654c8d0 4 ff3f000000000000 halltube loc=19f,1c3
+tile 7036e43481b5f1c6 4 0404000000000000 halltube loc=19f,1c3
+tile 763225d8d92e5104 4 0404000000000000 halltube loc=19f,1c3
+tile 7fad2bf8ba4f0df4 4 fffc000000000000 halltube loc=19f,1c3
+tile 8929f888e1414a9e 4 ff37000000000000 halltube loc=19f,1c3
+tile 8f4959d5a97e5eb6 4 2000000000000000 halltube loc=19f,1c3
+tile a05d8dab7cc427fb 4 fffc000000000000 halltube loc=19f,1c3
+tile a07d5f23ea84eecb 4 00000000000000f0 halltube loc=19f,1c3
+tile bb0a9dc0f536d040 4 fcffffffffffffff halltube loc=19f,1c3
+tile dabd08cc2bc0fa08 4 ff3f000000000000 halltube loc=19f,1c3
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4
@@ -865,3 +926,13 @@ tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=12e,131
 tile 8060f915c6fb088e 4 0f01000000000000 clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
 tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=12e,131
 tile f4fe8598d22d58ac 4 1f1f1f1f1f1f1f0f clawwindow loc=6d,6e,6f,c5,128,129,1ea,12c
+
+# Green bands (Black Omen)
+tile 703798b2dc2455ec 4 3ffff80000000000 omenarc loc=1c3
+tile 703798b2dc2455ec 4 3ffff80000000000 omenarc loc=61,62,139,13a,144,145,146,1c2
+tile c026198851bbf204 4 c000000000000000 omenarc loc=1c3
+tile c026198851bbf204 4 c000000000000000 omenarc loc=61,62,139,13a,144,145,146,1c2
+tile df8b35c7d67cb824 4 000000008080c0e0 omenarc loc=1c3
+tile df8b35c7d67cb824 4 000000008080c0e0 omenarc loc=61,62,139,13a,144,145,146,1c2
+tile e3932ec24bd3b983 4 0000000000030fff omenarc loc=1c3
+tile e3932ec24bd3b983 4 0000000000030fff omenarc loc=61,62,139,13a,144,145,146,1c2
