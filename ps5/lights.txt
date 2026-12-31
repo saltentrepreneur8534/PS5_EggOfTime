@@ -35,6 +35,8 @@ light hutfire like=campfire glow=0.4 pool=0.8 radius=96 dim=0.1 haze=0.08
 light feasttorch like=flame pool=1.6 radius=96 dim=0.1
 light bonfire like=campfire pool=1.5 radius=120 dim=0.1
 light lairflame like=flame pool=1.6 radius=96 dim=0.12
+light zealcandle like=candle pool=1.2 radius=60 dim=0.12 solid=1
+light zealwindow like=sunwindow color=fff0c8 pool=1.2 radius=90 skew=0 haze=0.12 dim=0.15 solid=1
 
 # Braziers (Guardia dungeon); Torches (Norstein Bekkler's tent, 1b2)
 tile 04e37c9da6fb8cfb 4 0c00040e0f060000 flame
@@ -769,6 +771,21 @@ tile ca198dcab2fd841d 4 3f3f3f7f7f7f7f3f lairflame loc=12b,12c,12e,130,1ae
 tile d72ea7284cf00c43 4 3723230120000000 lairflame loc=12b,12c,12e,130,1ae
 tile f1f390f311f9eb6f 4 00000000c0f0f8f8 lairflame loc=12b,12c,12e,130,1ae
 tile f97db8739220e88d 4 fefdfefa60e04000 lairflame loc=12b,12c,12e,130,1ae
+
+# Candelabra (Zeal)
+tile c4b7ebe05311d25c 4 8c808c8c84808000 zealcandle
+
+# Curtained windows (Zeal)
+tile 48a91821590742ca 4 0700040505050405 zealwindow
+tile 527b8ec3ff39fae8 4 0505050505050505 zealwindow
+tile 6c3c95b4bc5410c8 4 0505050504030000 zealwindow
+tile 8be57ef0bdebbc6f 4 00000000000f0001 zealwindow
+tile 9b8ee8897af419c8 4 ff3f007efe7e7fff zealwindow
+tile a423511e146accc5 4 0505050504050505 zealwindow
+tile d38014027e729405 4 0000000000ff00ff zealwindow
+tile e00197ecfbed6bed 4 ffffffff00ff0000 zealwindow
+tile e79a200730be9e3a 4 fffffffefeffffff zealwindow
+tile fb6dae3e09e152c5 4 fffffffee0ffffff zealwindow
 
 # Candelabra (Fiendlord's Keep)
 tile 0645e0f11b6f8236 4 0000000000000006 candelabra loc=3c,7d,a6,a9,aa,b1,b3,b4

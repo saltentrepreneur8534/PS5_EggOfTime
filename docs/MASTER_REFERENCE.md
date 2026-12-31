@@ -3,10 +3,11 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 660 tags shipped, sixty-one areas complete: the whole Present, the whole Middle Ages, the whole Future, and the whole of Prehistory.
-**Next: Antiquity.** `regions.py` gives the ids.
-"Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. 0x1F2 and 0x1F3 are the world maps of
-the Future and Prehistory, without tags; 0x1F1 (Middle Ages) is likely the same, not checked.
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 671 tags shipped, sixty-six areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
+and Antiquity's Batch 1, Zeal and the sky. **Next: Antiquity, Batch 2** (listed under "What comes next").
+"Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
+0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
+(Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
 
 ## Rules
 
@@ -151,6 +152,14 @@ the Future and Prehistory, without tags; 0x1F1 (Middle Ages) is likely the same,
   checked: the fights, and every screen of the big rooms.
 - **Tyranno Lair Ruins and the Sun Shrine (Prehistory), no new tags:** the ruins have only a time gate (effects pass). The shrine's two torches are Heckran
   Cave's. Left untagged on purpose: the shrine's painted shaft of light.
+- **Enhasa, Kajar and Zeal Palace, 11 more tags:** the candelabra (`zealcandle`) and the bright curtained windows (`zealwindow`). One halo tile holds the
+  flames of every candelabrum, in Enhasa's and the palace's colours and in Kajar's, so one box does them all; it was taken over a dark table, as over a bright
+  wall the halo's colours catch the wall too. `zealwindow` is straight, with little `haze` and `solid` 1, as the windows stand right beside the void. The sealed
+  door in 0x149 has the Future domes' tiles and was lit already. Nothing here moves but people and effects, so `anim.py` does not find the lights. Left untagged
+  on purpose: the red and blue orbs on the tables, books, the brass globes, the twinkling sparkles on the table in 0x168, the blue floor discs (still), Nus, plants, beds,
+  the bright spots painted on the throne rooms' floors. For the effects pass: the Mammon Machine and its beam (0x14B), the moving red backdrops of 0x14B-0x14E.
+  Not checked: other points of the story.
+- **Skyway and Land Bridge, no tags:** the red circles are teleporters (effects pass): they pulse on the Skyway and are still on the Land Bridge, which is outdoors.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -306,12 +315,18 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Tyranno Lair, Prehistory | 0x12A-0x131, 0x1AE | **Complete** (0x12A and 0x12D are outdoors, without lights; the fights not seen; big rooms were checked at several positions, not every screen) |
 | Tyranno Lair Ruins, Prehistory | 0x133 | **Complete** (without lights; the time gate is for the effects pass) |
 | Sun Shrine, Prehistory | 0x147 | **Complete** |
+| Enhasa, Antiquity | 0x163, 0x169 | **Complete** |
+| Kajar, Antiquity | 0x165-0x168 | **Complete** |
+| Zeal Palace, Antiquity | 0x148-0x14E, 0x191-0x193 | **Complete** (0x14A-0x14E, 0x192 have no lights to tag; the Mammon Machine is for the effects pass; 0x191 was checked at several positions, not every screen) |
+| Skyway, Antiquity | 0x151, 0x162, 0x164 | **Complete** (without lights; the teleporters are for the effects pass) |
+| Land Bridge, Antiquity | 0x150, 0x160-0x161 | **Complete** (outdoors, without lights; the teleporters are for the effects pass) |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Antiquity: Enhasa, Kajar, Zeal Palace, Land Bridge, Skyway, Algetty, Terra Cave, Mudbeast Den, Mountain of Woe, Ocean
-     Palace, Blackbird, Surviving Village, North Cape, Sun Shrine.
+   - Antiquity, Batch 2: Small Cave (0x15F, 0x185), Algetty (0x17C-0x180), Terra Cave (0x182), Mudbeast Den (0x184), Mountain of Woe
+     (0x188-0x18B, 0x18D), Ocean Palace (0x194-0x1A2, 0x1A6-0x1A7), Blackbird (0x16A-0x178, 0x1BA-0x1BD, 0x1DE, 0x1E1-0x1E5), Surviving
+     Village (0x1A8-0x1AB), North Cape (0x1AC), Sun Shrine (0x0FD). Zeal's tags will reach any of them built from its tiles: run `where.py zealcandle zealwindow`.
    - Black Omen, then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
      Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
 
