@@ -3,8 +3,8 @@
 A self-contained handoff for mapping the lights of the whole game. The file format and the in-game tools are in
 [LIGHTS.md](LIGHTS.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 671 tags shipped, sixty-six areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
-and Antiquity's Batch 1, Zeal and the sky. **Next: Antiquity, Batch 2** (listed under "What comes next").
+**State, 2026-12-30** (branch `claude/bold-meitner-8gca9v`): static glow approved, 671 tags shipped, seventy-four areas complete: the whole Present, the whole Middle Ages, the whole Future, the whole of Prehistory,
+and Antiquity's Batch 1, Zeal and the sky, and Batch 2, the ground. **Next: Antiquity, Batch 3, Ocean Palace** (listed under "What comes next").
 "Complete" for an era leaves out the places new in the DS version (0x214 and up), which come last, and unnamed rooms. The unnamed rooms 0x1F1-0x1F6 are world maps, without tags:
 0x1F1 Middle Ages (known from its exits only, not looked at), 0x1F2 Future, 0x1F3 Prehistory, and three for Antiquity: 0x1F4 the frozen ground, 0x1F5 the sky
 (Zeal), 0x1F6 the ground after the disaster. On 0x1F4 the Skyway's domes pulse between purple and red (effects pass).
@@ -160,6 +160,12 @@ and Antiquity's Batch 1, Zeal and the sky. **Next: Antiquity, Batch 2** (listed 
   the bright spots painted on the throne rooms' floors. For the effects pass: the Mammon Machine and its beam (0x14B), the moving red backdrops of 0x14B-0x14E.
   Not checked: other points of the story.
 - **Skyway and Land Bridge, no tags:** the red circles are teleporters (effects pass): they pulse on the Skyway and are still on the Land Bridge, which is outdoors.
+- **Antiquity's ground (Batch 2: Small Cave, Algetty, Terra Cave, Mudbeast Den, Mountain of Woe, Surviving Village, North Cape, Sun Shrine), no new tags:** the fires in the
+  village's huts (0x1A9-0x1AB) are Ioka's, lit by `hutfire`, and the shrine's two torches are Heckran Cave's. In the huts the tags also stop the renderer's own
+  bloom from spilling past the wall. The rest has no lights, and none of Zeal's tiles. Left untagged on purpose: the crystal in 0x18D, the bright exits in
+  0x15F and the huts, pots, the yellow flowers and orange patches on the mountain, Nus, enemies, save points, sparkles, the shrine's painted shaft of light. For the
+  effects pass: the pulsing blue spark in 0x15F (probably a time gate) and the shimmering shaft of light in 0x185. The void of 0x188-0x18B is not black: the
+  game paints pale mist with a darker patch in the middle. 0x18D changes colour by itself, from deep blue to natural. Not checked: other points of the story.
 - **Flat tiles are tied to their room:** a tile of one colour index is loaded almost everywhere. One portal tile was tagged
   without `loc=`, as its blending hid that it is flat; it now has a line each for 0x054 and 0x1D0. `tag.py` knows flat tiles by hash.
 - **No light through a sprite in front of it** (`video.c`, in the patch): a tagged layer under a blended one gives light only if
@@ -320,13 +326,21 @@ Run these from the root of the repository, with `W=build/pc-capture`. `loc` is a
 | Zeal Palace, Antiquity | 0x148-0x14E, 0x191-0x193 | **Complete** (0x14A-0x14E, 0x192 have no lights to tag; the Mammon Machine is for the effects pass; 0x191 was checked at several positions, not every screen) |
 | Skyway, Antiquity | 0x151, 0x162, 0x164 | **Complete** (without lights; the teleporters are for the effects pass) |
 | Land Bridge, Antiquity | 0x150, 0x160-0x161 | **Complete** (outdoors, without lights; the teleporters are for the effects pass) |
+| Small Cave, Antiquity | 0x15F, 0x185 | **Complete** (without lights; the blue spark and the shaft of light are for the effects pass) |
+| Algetty, Antiquity | 0x17C-0x180 | **Complete** (without lights) |
+| Terra Cave, Antiquity | 0x182 | **Complete** (without lights) |
+| Mudbeast Den, Antiquity | 0x184 | **Complete** (without lights; checked at several positions, not every screen) |
+| Mountain of Woe, Antiquity | 0x188-0x18B, 0x18D | **Complete** (outdoors, without lights; checked at several positions, not every screen) |
+| Surviving Village, Antiquity | 0x1A8-0x1AB | **Complete** (0x1A8 is outdoors, without lights) |
+| North Cape, Antiquity | 0x1AC | **Complete** (outdoors, without lights) |
+| Sun Shrine, Antiquity | 0x0FD | **Complete** |
 
 ## What comes next, in this order
 
 1. **Everything else, region by region** (`regions.py` prints the full list with all ids and save points):
-   - Antiquity, Batch 2: Small Cave (0x15F, 0x185), Algetty (0x17C-0x180), Terra Cave (0x182), Mudbeast Den (0x184), Mountain of Woe
-     (0x188-0x18B, 0x18D), Ocean Palace (0x194-0x1A2, 0x1A6-0x1A7), Blackbird (0x16A-0x178, 0x1BA-0x1BD, 0x1DE, 0x1E1-0x1E5), Surviving
-     Village (0x1A8-0x1AB), North Cape (0x1AC), Sun Shrine (0x0FD). Zeal's tags will reach any of them built from its tiles: run `where.py zealcandle zealwindow`.
+   - Antiquity, Batch 3: Ocean Palace (0x194-0x1A2, 0x1A6-0x1A7; save points `194 10 23`, `19a 3 10`, `19d 13 6`). Zeal's tags will reach it if it is built from
+     Zeal's tiles: once it is captured, run `where.py zealcandle zealwindow`.
+   - Antiquity, Batch 4: Blackbird (0x16A-0x178, 0x1BA-0x1BD, 0x1DE, 0x1E1-0x1E5; save point `173 21 10`).
    - Black Omen, then the places new in the DS version (0x214-0x29C), from Mount Emerald to the
      Dimensional Vortex, Time's Eclipse and the Arena of the Ages.
 
