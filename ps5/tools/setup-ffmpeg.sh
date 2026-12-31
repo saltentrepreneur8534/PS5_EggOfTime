@@ -20,7 +20,7 @@ SHA256=8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac
 WORK="$root/.deps/ffmpeg-work"
 OUT="$root/.deps/ffmpeg-ps5"
 TAR="$WORK/ffmpeg-$VERSION.tar.xz"
-STAMP="$VERSION-znver2-static-v1"
+STAMP="$VERSION-znver2-static-v2"
 
 if [[ -f "$OUT/.ps5-ffmpeg" && $(<"$OUT/.ps5-ffmpeg") == "$STAMP" && -f "$OUT/lib/libavcodec.a" ]]; then
     echo "$OUT"
@@ -59,7 +59,7 @@ tar xf "$TAR" -C "$SRC" --strip-components=1
         --nm="$sdk/bin/prospero-nm" \
         --strip="$sdk/bin/prospero-strip" \
         --x86asmexe="$(command -v nasm)" \
-        --extra-cflags="-march=znver2 -O2 -g1 -ffunction-sections -fdata-sections -fno-omit-frame-pointer -fno-stack-protector -fno-plt -femulated-tls -fdenormal-fp-math=ieee" \
+        --extra-cflags="-march=znver2 -O2 -g1 -ffunction-sections -fdata-sections -fno-omit-frame-pointer -fno-stack-protector -fno-plt -femulated-tls -fdenormal-fp-math=ieee -ffile-prefix-map=$vulkan=/build/PS5_Vulkan -ffile-prefix-map=$root=/build/PS5_EggOfTime" \
         --enable-pic \
         --enable-static \
         --disable-shared \
@@ -80,6 +80,10 @@ tar xf "$TAR" -C "$SRC" --strip-components=1
         --enable-decoder=h264,hevc,aac,hca,vorbis,opus,flac,mp3float,alac,pcm_u8,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s32le,pcm_f32le,pcm_f64le \
         --enable-parser=h264,hevc,aac,vorbis,opus,flac,mpegaudio \
         >&2 || { tail -50 ffbuild/config.log >&2; exit 1; }
+
+    # FFmpeg keeps its configure line and data folder as strings in the libraries: neutral paths there too (#57)
+    sed -i -e "s#$vulkan#/build/PS5_Vulkan#g" -e "s#$root#/build/PS5_EggOfTime#g" config.h
+    if grep -F -e "$HOME" -e "$root" config.h >&2; then echo "setup-ffmpeg.sh: config.h still names a local path" >&2; exit 1; fi
 
     echo "==> Building FFmpeg $VERSION ($JOBS jobs)..." >&2
     make -j"$JOBS" >&2

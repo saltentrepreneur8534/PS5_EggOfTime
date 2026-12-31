@@ -190,7 +190,7 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 | `ps5/shaders/` | 5 | `hd2d_atlas.glsl` *(new in `v0.5.3`)*, `hd2d_composite.frag`, `hd2d_extract.frag`, `hd2d_kawase.frag`, `hd2d_vert.vert` |
 | `ps5/src/` | 11 | `crashlog.c`, `platform.{c,h}`, `ps5_hd2d.{c,h}`, `ps5_hd2d_spv.h`, `ps5_lightmap.{c,h}` *(new in `v0.5.3`)*, `ps5_vk_interop.h`, `shims.c`, `startup.c` |
 | `ps5/stubs/` | 1 | `libSceMouse_stub.c` |
-| `ps5/tools/` | 18 | listed below |
+| `ps5/tools/` | 19 | listed below |
 
 - **`ps5/lights.txt`** — `67,444 B`, `1,216` lines: `1,011` `tile` lines (tags) on `793` different tiles, `53` `light` lines, `76` comments, `76` blank. The game reports `793 tiles, 1011 tags, 59 kinds`: 6 built-in + 53. `56` kinds are used by tags (`litwindow`, `neon` and `magic` serve only as templates). `562` tags are held to rooms by `loc=`.
 - **CMake & patches:**
@@ -206,13 +206,14 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
   - `ps5/src/ps5_lightmap.{c,h}` *(v0.5.3; `32,804 B` + `2,885 B`)* — The light map: parser, tile lookup, captures, `grow()`, `track()`, `light_pool()`, atlas. Plain C without Vulkan or game headers.
   - `ps5/sdl/{SDL_ps5video.c,SDL_ps5audio.c,SDL_ps5joystick.c}` & `ps5/stubs/libSceMouse_stub.c`.
 - **PS5 dashboard metadata (`ps5/sce_sys/`):** `param.json` (`PPSA99395`, `1 GiB` `flexibleMemorySize`), `icon0.png` (`512×512`), `pic0.dds` & `pic1.dds` (`3840×2160` BC7).
-- **Build, packaging & clean-room host tools (`ps5/tools/` — 18 files):**
+- **Build, packaging & clean-room host tools (`ps5/tools/` — 19 files):**
   - `build.sh`, `cc-init-array.sh`, `link-title.sh`, `setup-sdl.sh`, `setup-ffmpeg.sh`, `setup-xbrz.sh`, `setup-sdk.sh`, `png-to-title-dds.py`, `edit-source.py`, `run.sh`.
   - `deploy.sh` — Uploads what changed over FTP, and `eboot.bin` and *(v0.5.3)* `lights.txt` always.
   - `build-shaders.sh` *(v0.5.3)* — Rebuilds `ps5_hd2d_spv.h` from `ps5/shaders/` (development only).
   - `light_tagger.html` *(v0.5.3)* — Offline page for tagging room captures; also in both kits.
   - `package-builder-kit.sh` — Packages lean Linux/WSL2 clean-room kit (`PS5_EggOfTime-BuilderKit-Linux-v<version>.zip`; pass `X.Y.Z` without leading `v`).
   - `build-win.py` — Pure-Python zero-WSL2 Windows build orchestrator bundled as `build.py` in the Windows Builder Kit.
+  - `kit-paths.py` — `scrub` blanks the build paths in the staged RADV archive, `check` refuses a staged kit that names this PC's folders or user (since `v0.5.4`; run by both packagers).
   - `package-windows-kit.sh` — Packages zero-install portable Windows x64 clean-room kit (`PS5_EggOfTime-BuilderKit-Windows-v<version>.zip`, including `MinGW-w64-winpthreads` `SOURCE.txt` provenance; pass `X.Y.Z` without leading `v`).
   - `pack_hd.py` *(added `v0.5.0`, fixed `v0.5.1`)* — Clean-room CLI packer converting `sheets/`/`frames/`/`screens/` 4× PNG trees in `sheets/ → screens/ → frames/` precedence with unpaletted sprite fallback into 4 KiB-aligned `EGGHD01` `hd_pack.bin` + SHA-256 stamping.
   - `convert_hd_livepal.c` *(added `v0.5.0`, `327` lines)* — Clean-room 8-thread C converter turning static-RGBA v1 packs into Dual-Index Live-Palette v2 (`indexed = 2`) packs.
@@ -318,7 +319,7 @@ Full handbook: [LIGHTS.md](LIGHTS.md). What was tagged where, and why: Section 7
 | 54 | `v0.5.3` | The torches of the Northern Ruins and Giant's Claw were lit orange, though blue and green | A tile's hash does not cover its palette: the same picture in other colours is the same tile | Own kinds held to their rooms (`LOCS`), with their lines after the general ones, as the last matching line wins |
 | 55 | `v0.5.3` | An End of Time portal lit the outline of a character standing before it | A tagged layer counted as light even under a nearly opaque blended sprite | `video.c`: the lower layer counts only with at least a quarter share (`weight2` 4 of 16) |
 | 56 | `v0.5.3` | Strong light from the Volcano's lava would flood the rock beside it | `grow()` merges a lake into one light, which falls from its bounding box | Big lights stay weak (`lava`: `glow=0.04 pool=0.45 haze=0`) |
-| 57 | **Open** (next release) | Files in both `v0.5.3` kits contain build paths from the development PC's home folder, and so its Linux username: 82 files in each (71 `runtime/*.o`, 10 static libraries, 1 text file) | Compiled with absolute source paths | **Not blocking; not fixed.** Strip build paths in the next release, for example with `-ffile-prefix-map`, and let the packagers refuse a kit that still has them. No such path was found in the local `eboot.bin` |
+| 57 | Fixed in `v0.5.4` | Files in both `v0.5.3` kits contain build paths from the development PC's home folder, and so its Linux username: 82 files in each (71 `runtime/*.o`, 10 static libraries, 1 text file) | Compiled with absolute source paths | `-ffile-prefix-map` in `ps5-game.cmake`, `setup-ffmpeg.sh` and `setup-xbrz.sh`; FFmpeg's `config.h` cleaned before it compiles; the staged RADV archive's debug paths overwritten at the same length by `kit-paths.py scrub`; both packagers run `kit-paths.py check` and refuse a kit with any local path or user name |
 | 58 | `v0.5.4` (in work) | Torches just below a text box at the top of the screen went dark until it closed | On the box's lines the room is drawn again into `under[]`, without tile sources, so no tag matched | `video.c` keeps the sources (`under_hd`). Zoomed out only; at 100% zoom the room there still counts as interface |
 
 ---
@@ -412,7 +413,7 @@ bash ps5/tools/package-builder-kit.sh "$VER"
 #       grep -c '^tile ' <kit>/dist/PPSA99395/lights.txt        (1011 at v0.5.3, 1141 from v0.5.4 step 3, 1246 since step 5)
 #     and in the game's log (console: /data/eggoftime/eggoftime.log):
 #       "793 tiles, 1011 tags, 59 kinds" at v0.5.3, "1009 tiles, 1246 tags, 69 kinds" since v0.5.4 step 5, never "(some lines left out)"
-#   - Build paths: until #57 is fixed, the kits' prebuilt files still name the home folder.
+#   - Build paths: both packagers print "Path check passed"; to check an unpacked kit: python3 ps5/tools/kit-paths.py check <kit>
 #   - Confirm exact eboot.bin byte-size parity + ps5-native-tool.exe self --inspect valid.
 #   - Hardware test on PS5: ShadowMountPlus -> Uninstall -> Delete source -> PS5Upload dist/PPSA99395 -> Remount.
 
@@ -435,7 +436,7 @@ gh release create "v${VER}" \
 - **Done: the static and pulsing HD-2D light map**, every named area of the game (`1,011` tags, `793` tiles, `59` kinds). Pulsing means lights that follow the game's own changing texels (door orbs, gate lamps) and the simple brightness `flicker`.
 1. **Live PS5 test and tuning on the TV:** a steady 60 fps, overall balance, and the spot checks in Section 7A. The light map has **not run on a console yet**.
 2. **Effects pass:** time gates, the Skyway's and Land Bridge's teleporters, the Telepods and the gate at Leene Square, all save points together, boss, battle and magic effects (Mammon Machine, Queen Zeal, Lavos, Dream Devourer), animated flame flicker and ripples.
-3. **Strip build paths** from the kits' compiled files (Section 5, #57).
+3. **Done in `v0.5.4`: build paths stripped** from the kits' compiled files (Section 5, #57).
 - **Later:** full graphics overhaul with **EggHD Studio** (`saltentrepreneur8534/EggHD_Studio` `v0.2.1`); optionally a clean-room all-in-one Windows builder GUI (`.exe`) without copyrighted assets.
 
 ---
@@ -1196,7 +1197,11 @@ Lava and water sway, open gates and the End of Time's pillars tremble, and the a
 - **Tile sources** are recorded for unrotated tiled sprites only (`!affine` in `render_objs_cols`), so rotated or scaled sprites and the 3D layer cannot be tagged.
 - **CPU cost of `lm_build_atlas()` on the development PC**, a synthetic full-size picture: 0.13 ms without lights, 1.1 ms with 16 flames, 3.5 ms with 64. No dearer than before (0.14, 1.4 and 4.0 ms, measured another way). The `perf:` line gives the PS5's.
 - **The game in `build/pc-capture/`** still has the `v0.5.3` `video.c` and `display.c`: `rebuild.sh` takes over `ps5_lightmap.c`, but neither the text box fix nor the `perf:` line. The checks above used a copy outside it.
-- **Before the `v0.5.4` kits:** strip the build paths and add the packagers' guard (#57).
+
+### Build paths out of the kits (#57)
+- **Own objects:** every compiler call maps the source folders to `/build/...`. Compared with the build before, all loaded sections of the 71 runtime objects, SDL3, `libps5_platform.a` and `libxbrz.a` are byte for byte the same; in FFmpeg only path strings differ.
+- **RADV is not rebuilt:** its 2,080 paths stand in debug sections only. The packagers overwrite the home folder with `/build////...` of the same length in the staged copy, so the driver's code is the one tested on the console. `PROVENANCE.txt` in the kit gives both checksums.
+- **The guard** reads every file and file name, also inside ZIPs and compressed debug sections and as UTF-16, for the user name, the workspace and any home folder. Allowed are only the public build machines' `runner` and PuTTY's author in the SDK's `plink.exe`. Tried on planted leaks of each sort: all refused. The `v0.5.3` stages are refused too.
 
 ---
 

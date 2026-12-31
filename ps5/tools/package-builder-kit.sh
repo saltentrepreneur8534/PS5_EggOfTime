@@ -120,6 +120,9 @@ if new_line not in s:
     p.write_text(s.replace(old_line, new_line, 1), encoding="utf-8", newline="\n")
 LLDPY
 
+# RADV's archive comes from PS5_Vulkan with this PC's build paths in its debug information: blank them in the staged copy
+python3 "$ps5/tools/kit-paths.py" scrub "$stage"
+
 # 6. Licenses & Provenance (GPL-3.0 / MIT / Zlib / OFL compliance)
 cp "$root"/licenses/* "$stage/licenses/"
 cp "$root/LICENSE" "$root/LICENSING.md" "$stage/"
@@ -368,6 +371,9 @@ if leaks:
     sys.exit(1)
 print("Audit passed: zero ROMs, generated game C files, or binaries in kit.")
 AUDITPY
+
+# No path or user name of this PC may leave with the kit: stop here if one is left (#57)
+python3 "$ps5/tools/kit-paths.py" check "$stage"
 
 # 10. Create ZIP using Python zipfile (no external zip package required)
 mkdir -p "$root/dist"

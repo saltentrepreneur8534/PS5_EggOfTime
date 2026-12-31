@@ -18,7 +18,7 @@ SHA256=b2dff73b3abd24a18a7cde78d5ff5ed8f0922296dce6ed734dce2264cd0a0fc9
 WORK="$root/.deps/xbrz"
 OUT="$root/.deps/xbrz-ps5"
 ZIP="$WORK/xBRZ_${VERSION}.zip"
-STAMP="xbrz-${VERSION}-znver2-abgr-mt-v1"
+STAMP="xbrz-${VERSION}-znver2-abgr-mt-v2"
 
 if [[ -f "$OUT/.ps5-xbrz" && $(<"$OUT/.ps5-xbrz") == "$STAMP" && -f "$OUT/lib/libxbrz.a" ]]; then
     echo "$OUT"
@@ -240,6 +240,7 @@ CXXFLAGS=(
     -fno-omit-frame-pointer -fno-stack-protector -fno-plt -femulated-tls
     -fdenormal-fp-math=ieee -fno-exceptions -fno-rtti
     "-I$SRC" "-I$OUT/include"
+    "-ffile-prefix-map=$vulkan=/build/PS5_Vulkan" "-ffile-prefix-map=$root=/build/PS5_EggOfTime"
 )
 
 echo "==> Compiling xBRZ $VERSION for PS5 (Zen 2, ABGR8888, 4-thread pool)..." >&2

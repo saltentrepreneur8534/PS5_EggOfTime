@@ -132,6 +132,9 @@ cp "$radv/PROVENANCE.txt" "$stage/toolchain/vulkan/.deps/native/radv-release/"
 cp -a "$sdk/target/include" "$stage/toolchain/sdk/target/include"
 cp -a "$sdk/target/lib" "$stage/toolchain/sdk/target/lib"
 
+# RADV's archive comes from PS5_Vulkan with this PC's build paths in its debug information: blank them in the staged copy
+python3 "$ps5/tools/kit-paths.py" scrub "$stage"
+
 # 7. Licenses & Provenance
 cp "$root"/licenses/* "$stage/licenses/"
 cp "$root/LICENSE" "$root/LICENSING.md" "$stage/"
@@ -209,6 +212,9 @@ if leaks:
     sys.exit(1)
 print("Audit passed: zero ROMs, generated game C files, or binaries in Windows kit.")
 AUDITPY
+
+# No path or user name of this PC may leave with the kit: stop here if one is left (#57)
+python3 "$ps5/tools/kit-paths.py" check "$stage"
 
 # 10. Create ZIP
 mkdir -p "$root/dist"

@@ -8,6 +8,10 @@ set(PS5 ON CACHE BOOL "" FORCE)
 set(ps5 ${PS5_PORT_DIR}/ps5)
 
 add_compile_options(-g1 -ffunction-sections -fdata-sections -fno-omit-frame-pointer -march=znver2)
+# The Builder Kits ship these objects: name the sources by neutral paths, not by where they lie on this PC (#57)
+add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}=/build/egg-of-time
+                    -ffile-prefix-map=${PS5_VULKAN_DIR}=/build/PS5_Vulkan
+                    -ffile-prefix-map=${PS5_PORT_DIR}=/build/PS5_EggOfTime)
 set(CMAKE_C_COMPILER_LAUNCHER sh ${ps5}/tools/cc-init-array.sh)
 set(CMAKE_CXX_COMPILER_LAUNCHER sh ${ps5}/tools/cc-init-array.sh)
 
