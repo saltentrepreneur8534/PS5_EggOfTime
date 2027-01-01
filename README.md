@@ -33,6 +33,9 @@
 
 ## Screenshots
 
+
+<img width="800" height="332" alt="demo" src="https://github.com/user-attachments/assets/efd53bf4-f4af-41c2-a47d-8cc271898af0" />
+
 ---
 
 ## Features & Status (`v0.5.4`)
